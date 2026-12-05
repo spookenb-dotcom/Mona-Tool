@@ -1,0 +1,19 @@
+// Gemmer appen og hentede OCR-filer (sprogdata m.m.), så den virker offline efter første brug.
+const CACHE = 'mona-tool-v1';
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'epub.js', 'manifest.json', 'icons/icon.svg'];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  const isCdn = url.hostname.endsWith('jsdelivr.net') || url.hostname.endsWith('unpkg.com');
+  if (isCdn) { // cache først (store, uforanderlige filer)
+    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+      const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res;
+    })));
+  } else if (url.origin === location.origin) { // netværk først, cache som reserve
+    e.respondWith(fetch(e.request).then(res => {
+      const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return res;
+    }).catch(() => caches.match(e.request)));
+  }
+});

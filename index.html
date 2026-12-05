@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mona Tool – bogscanner</title>
+<meta name="theme-color" content="#2f5d50">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Mona Tool</h1>
+  <p>Fotografér bogsider, få teksten genkendt og gem bogen som e-bog (EPUB).</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1. Bogen</h2>
+    <label>Titel <input id="title" placeholder="Bogens titel"></label>
+    <label>Forfatter <input id="author" placeholder="Forfatter"></label>
+    <label>Sprog i bogen
+      <select id="lang">
+        <option value="dan" selected>Dansk</option>
+        <option value="dan+eng">Dansk og engelsk</option>
+        <option value="eng">Engelsk</option>
+        <option value="nor">Norsk</option>
+        <option value="swe">Svensk</option>
+        <option value="deu">Tysk</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>2. Sider</h2>
+    <div class="row">
+      <label class="btn primary">📷 Tag foto
+        <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+      </label>
+      <label class="btn">🖼️ Vælg billeder
+        <input id="files" type="file" accept="image/*" multiple hidden>
+      </label>
+    </div>
+    <p class="hint">Tip: Fotografér siderne i rækkefølge, lige ovenfra og i godt lys. Markér hvor et nyt kapitel starter.</p>
+    <ol id="pages"></ol>
+  </section>
+
+  <section class="card">
+    <h2>3. Tekstgenkendelse</h2>
+    <div class="row">
+      <button id="ocr" class="btn primary">🔎 Genkend tekst på nye sider</button>
+      <button id="ocrAll" class="btn">Genkend alle igen</button>
+    </div>
+    <progress id="progress" value="0" max="1" hidden></progress>
+    <p id="status" class="hint"></p>
+  </section>
+
+  <section class="card">
+    <h2>4. E-bog</h2>
+    <label class="check"><input id="useCover" type="checkbox" checked> Brug første side som forside-billede</label>
+    <label class="check"><input id="rmNums" type="checkbox" checked> Fjern sidetal</label>
+    <div class="row">
+      <button id="epub" class="btn primary">📘 Lav e-bog (EPUB)</button>
+      <button id="txt" class="btn">Gem som tekst</button>
+      <button id="clear" class="btn danger">Ryd alt</button>
+    </div>
+  </section>
+</main>
+
+<template id="pageTpl">
+  <li class="page">
+    <img alt="Side">
+    <div class="pbody">
+      <div class="prow">
+        <strong class="pnum"></strong>
+        <span class="pstate"></span>
+        <span class="spacer"></span>
+        <button class="up" title="Flyt op">↑</button>
+        <button class="down" title="Flyt ned">↓</button>
+        <button class="del" title="Slet">✕</button>
+      </div>
+      <label class="check"><input type="checkbox" class="chap"> Nyt kapitel starter her</label>
+      <input class="chapTitle" placeholder="Kapitlets titel" hidden>
+      <textarea class="text" rows="6" placeholder="Teksten vises her efter genkendelse. Du kan rette den."></textarea>
+    </div>
+  </li>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="epub.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
