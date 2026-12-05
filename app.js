@@ -2,7 +2,8 @@
 // hvis telefonen genindlæser siden mens kameraet er åbent.
 'use strict';
 const $ = s => document.querySelector(s);
-let pages = []; // {id, blob, url, text, ocrDone, chapter, chapterTitle}
+// side: {id, orig (blob), corners ([[x,y]x4] i orig, eller null), blob (udrettet), text, ocrDone, conf, chapter, chapterTitle}
+let pages = [];
 
 // ---------- Lagring (IndexedDB) ----------
 const db = new Promise((res, rej) => {
@@ -27,28 +28,64 @@ async function load() {
   const order = await tx('meta', 'readonly', s => s.get('order')) || [];
   const book = await tx('meta', 'readonly', s => s.get('book'));
   const byId = Object.fromEntries(all.map(p => [p.id, p]));
-  pages = order.filter(id => byId[id]).map(id => ({ ...byId[id], url: URL.createObjectURL(byId[id].blob) }));
+  pages = order.filter(id => byId[id]).map(id => {
+    const p = byId[id]; if (!p.orig) p.orig = p.blob; // ældre version
+    return { ...p, url: URL.createObjectURL(p.blob) };
+  });
   if (book) { $('#title').value = book.title || ''; $('#author').value = book.author || ''; $('#lang').value = book.lang || 'dan'; }
   render();
 }
 
-// ---------- Billeder ----------
-// Skalér store mobilfotos ned (hurtigere OCR, mindre hukommelse)
-async function prepareImage(file) {
+// ---------- Billed-hjælpere ----------
+async function blobToImg(blob) {
+  const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+  const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+  const ctx = c.getContext('2d'); ctx.drawImage(bmp, 0, 0);
+  return ctx.getImageData(0, 0, c.width, c.height);
+}
+function imgToCanvas(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  c.getContext('2d').putImageData(img instanceof ImageData ? img : new ImageData(img.data, img.width, img.height), 0, 0);
+  return c;
+}
+const canvasToBlob = (c, type, q) => new Promise(r => c.toBlob(r, type || 'image/jpeg', q || 0.9));
+// Skalér store fotos ned (hurtigere, mindre hukommelse)
+async function prepareImage(file, max) {
+  max = max || 2600;
   const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
   if (!bmp) return file;
-  const max = 2600, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas');
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise(r => c.toBlob(b => r(b || file), 'image/jpeg', 0.9));
+  return (await canvasToBlob(c)) || file;
+}
+async function applyCorners(p) {
+  if (!p.corners) { p.blob = p.orig; }
+  else { const img = await blobToImg(p.orig); p.blob = await canvasToBlob(imgToCanvas(MonaImg.warp(img, p.corners))); }
+  if (p.url) URL.revokeObjectURL(p.url);
+  p.url = URL.createObjectURL(p.blob);
+  p.ocrDone = false; p.conf = null;
+}
+// Godtag automatisk fundne hjørner kun hvis de ser fornuftige ud
+function sane(c, w, h) {
+  if (!c) return false;
+  const area = Math.abs(c.reduce((s, p, i) => { const q = c[(i + 1) % 4]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+  return area > w * h * 0.2;
+}
+
+// ---------- Tilføj sider ----------
+function newPage(orig) {
+  return { id: Date.now() + '-' + Math.random().toString(36).slice(2), orig, corners: null, blob: orig,
+    text: '', ocrDone: false, conf: null, chapter: pages.length === 0, chapterTitle: '' };
 }
 async function addFiles(files) {
   for (const f of files) {
-    const blob = await prepareImage(f);
-    const p = { id: Date.now() + '-' + Math.random().toString(36).slice(2), blob, text: '', ocrDone: false,
-      chapter: pages.length === 0, chapterTitle: '' };
-    p.url = URL.createObjectURL(blob);
+    status('Behandler billede…');
+    const orig = await prepareImage(f);
+    const p = newPage(orig);
+    try { const img = await blobToImg(orig); const c = MonaImg.findPage(img); if (sane(c, img.width, img.height)) p.corners = c; } catch (e) { console.warn(e); }
+    await applyCorners(p);
     pages.push(p); await savePage(p);
   }
   await saveOrder(); render();
@@ -61,12 +98,19 @@ function render() {
     const li = $('#pageTpl').content.firstElementChild.cloneNode(true);
     li.querySelector('img').src = p.url;
     li.querySelector('.pnum').textContent = 'Side ' + (i + 1);
-    li.querySelector('.pstate').textContent = p.ocrDone ? '✓ genkendt' : 'ikke genkendt endnu';
+    const st = li.querySelector('.pstate');
+    if (!p.ocrDone) st.textContent = 'ikke genkendt endnu';
+    else if (p.conf != null && p.conf < 70) { st.textContent = `⚠ usikker (${Math.round(p.conf)}%). Tag gerne billedet igen i bedre lys`; st.classList.add('warn'); }
+    else st.textContent = '✓ genkendt' + (p.conf != null ? ` (${Math.round(p.conf)}%)` : '');
     const chap = li.querySelector('.chap'), ct = li.querySelector('.chapTitle'), ta = li.querySelector('.text');
     chap.checked = !!p.chapter; ct.hidden = !p.chapter; ct.value = p.chapterTitle || ''; ta.value = p.text || '';
     chap.onchange = () => { p.chapter = chap.checked; ct.hidden = !p.chapter; savePage(p); };
     ct.oninput = () => { p.chapterTitle = ct.value; savePage(p); };
     ta.oninput = () => { p.text = ta.value; savePage(p); };
+    li.querySelector('.edit').onclick = async () => {
+      const r = await editCorners(p.orig, p.corners); if (!r) return;
+      p.orig = r.orig; p.corners = r.corners; await applyCorners(p); await savePage(p); render();
+    };
     li.querySelector('.up').onclick = () => move(i, -1);
     li.querySelector('.down').onclick = () => move(i, 1);
     li.querySelector('.del').onclick = async () => {
@@ -83,6 +127,134 @@ function move(i, d) {
   [pages[i], pages[j]] = [pages[j], pages[i]]; saveOrder(); render();
 }
 function status(t) { $('#status').textContent = t; }
+
+// ---------- Hjørne-redigering ----------
+// Viser billedet med 4 trækbare hjørner. Returnerer {orig, corners} eller null.
+function editCorners(origBlob, corners) {
+  return new Promise(async resolve => {
+    const modal = $('#edModal'), cv = $('#edCanvas'), ctx = cv.getContext('2d');
+    let blob = origBlob, bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+    let pts = corners ? corners.map(p => p.slice()) : null, drag = -1, scale = 1;
+    const inset = () => { const w = bmp.width, h = bmp.height, m = 0.04; return [[w * m, h * m], [w * (1 - m), h * m], [w * (1 - m), h * (1 - m)], [w * m, h * (1 - m)]]; };
+    if (!pts) pts = inset();
+    function draw() {
+      const wrap = $('#edWrap'), W = wrap.clientWidth, H = wrap.clientHeight;
+      scale = Math.min(W / bmp.width, H / bmp.height);
+      cv.width = Math.round(bmp.width * scale); cv.height = Math.round(bmp.height * scale);
+      ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.rect(0, 0, cv.width, cv.height);
+      pts.slice().reverse().forEach((p, i) => i ? ctx.lineTo(p[0] * scale, p[1] * scale) : ctx.moveTo(p[0] * scale, p[1] * scale));
+      ctx.closePath(); ctx.fill('evenodd');
+      ctx.strokeStyle = '#5fd38d'; ctx.lineWidth = 3; ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(p[0] * scale, p[1] * scale) : ctx.moveTo(p[0] * scale, p[1] * scale)); ctx.closePath(); ctx.stroke();
+      pts.forEach(p => { ctx.beginPath(); ctx.arc(p[0] * scale, p[1] * scale, 14, 0, 7); ctx.fillStyle = 'rgba(95,211,141,.35)'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke(); });
+    }
+    const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
+    cv.onpointerdown = e => {
+      const q = pos(e); let best = 1e9;
+      pts.forEach((p, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < best) { best = d; drag = i; } });
+      if (best * scale > 60) drag = -1; else cv.setPointerCapture(e.pointerId);
+    };
+    cv.onpointermove = e => { if (drag < 0) return; const q = pos(e);
+      pts[drag] = [Math.max(0, Math.min(bmp.width, q[0])), Math.max(0, Math.min(bmp.height, q[1]))]; draw(); };
+    cv.onpointerup = cv.onpointercancel = () => { drag = -1; };
+    const done = r => { modal.hidden = true; window.removeEventListener('resize', draw); resolve(r); };
+    $('#edCancel').onclick = () => done(null);
+    $('#edFull').onclick = () => { pts = [[0, 0], [bmp.width, 0], [bmp.width, bmp.height], [0, bmp.height]]; draw(); };
+    $('#edRotate').onclick = async () => { // drej 90° med uret
+      const c = document.createElement('canvas'); c.width = bmp.height; c.height = bmp.width;
+      const x = c.getContext('2d'); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(bmp, 0, 0);
+      const oh = bmp.height; pts = pts.map(([px, py]) => [oh - py, px]); pts = [pts[3], pts[0], pts[1], pts[2]];
+      blob = await canvasToBlob(c); bmp = await createImageBitmap(blob); draw();
+    };
+    $('#edOk').onclick = () => {
+      const full = pts.every((p, i) => Math.hypot(p[0] - [0, bmp.width, bmp.width, 0][i], p[1] - [0, 0, bmp.height, bmp.height][i]) < 2);
+      done({ orig: blob, corners: full ? null : pts });
+    };
+    modal.hidden = false; window.addEventListener('resize', draw); requestAnimationFrame(draw);
+  });
+}
+
+// ---------- Kamera med boks ----------
+const PAGE_RATIO = 0.7; // bredde/højde for en typisk bogside
+let stream = null, camTimer = null, shots = 0;
+async function openCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+  } catch (e) {
+    console.warn(e); alert('Kameraet kunne ikke åbnes. Bruger telefonens almindelige kamera i stedet.');
+    $('#camera').click(); return;
+  }
+  const v = $('#video'); v.srcObject = stream; await v.play().catch(() => {});
+  $('#camModal').hidden = false; shots = 0; $('#camCount').textContent = '';
+  const track = stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
+  $('#camTorch').hidden = !caps.torch; let torch = false;
+  $('#camTorch').onclick = () => { torch = !torch; track.applyConstraints({ advanced: [{ torch }] }).catch(() => {}); };
+  layoutCam(); window.addEventListener('resize', layoutCam);
+  camTimer = setInterval(checkFrame, 500);
+}
+// Placér boksen midt i videoen (i procent, så den passer til videoens pixels)
+function guideRect() {
+  const v = $('#video'), vw = v.videoWidth || 1080, vh = v.videoHeight || 1920;
+  let h = vh * 0.88, w = h * PAGE_RATIO; if (w > vw * 0.9) { w = vw * 0.9; h = w / PAGE_RATIO; }
+  return { x: (vw - w) / 2, y: (vh - h) / 2, w, h, vw, vh };
+}
+function layoutCam() {
+  const v = $('#video'), wrap = $('#camWrap'); if (!v.videoWidth) { setTimeout(layoutCam, 100); return; }
+  const maxW = window.innerWidth, maxH = window.innerHeight - 140, k = Math.min(maxW / v.videoWidth, maxH / v.videoHeight);
+  wrap.style.width = v.videoWidth * k + 'px'; wrap.style.height = v.videoHeight * k + 'px';
+  const g = guideRect(), el = $('#guide');
+  Object.assign(el.style, { left: g.x / g.vw * 100 + '%', top: g.y / g.vh * 100 + '%', width: g.w / g.vw * 100 + '%', height: g.h / g.vh * 100 + '%' });
+}
+function grabFrame(maxSide) {
+  const v = $('#video'), k = Math.min(1, (maxSide || 1e9) / Math.max(v.videoWidth, v.videoHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); return c;
+}
+let lastSharp = [];
+function checkFrame() {
+  const v = $('#video'); if (!v.videoWidth) return;
+  const c = grabFrame(320), g = guideRect(), k = c.width / g.vw;
+  const img = c.getContext('2d').getImageData(Math.round(g.x * k), Math.round(g.y * k), Math.round(g.w * k), Math.round(g.h * k));
+  const luma = MonaImg.meanLuma(img), sharp = MonaImg.sharpness(img);
+  lastSharp.push(sharp); if (lastSharp.length > 3) lastSharp.shift();
+  const steady = lastSharp.length === 3 && Math.max(...lastSharp) / Math.max(1, Math.min(...lastSharp)) < 1.6;
+  let msg, ok = false;
+  if (luma < 70) msg = '🌑 For mørkt. Find mere lys' + ($('#camTorch').hidden ? '' : ' eller tænd 🔦');
+  else if (luma > 245) msg = '☀️ For lyst / genskin. Vip siden lidt';
+  else if (!steady) msg = '✋ Hold telefonen stille';
+  else { msg = '✓ Godt. Tryk for at tage billedet'; ok = true; }
+  $('#camMsg').textContent = msg;
+  $('#guide').classList.toggle('ok', ok); $('#guide').classList.toggle('bad', !ok);
+}
+async function shoot() {
+  const c = grabFrame(), g = guideRect(), k = c.width / g.vw;
+  const box = [[g.x, g.y], [g.x + g.w, g.y], [g.x + g.w, g.y + g.h], [g.x, g.y + g.h]].map(([x, y]) => [x * k, y * k]);
+  // flash-effekt
+  $('#camWrap').style.opacity = .3; setTimeout(() => $('#camWrap').style.opacity = 1, 120);
+  let blob = await canvasToBlob(c);
+  if (Math.max(c.width, c.height) > 2600) blob = await prepareImage(blob);
+  const img = await blobToImg(blob), s = img.width / c.width;
+  let corners = box.map(([x, y]) => [x * s, y * s]);
+  // Find siden inden for boksen (lidt luft rundt om)
+  try {
+    const found = MonaImg.findPage(img);
+    const tol = g.w * k * s * 0.18;
+    if (found && sane(found, img.width, img.height) && found.every((p, i) => Math.hypot(p[0] - corners[i][0], p[1] - corners[i][1]) < tol * 1.6)) corners = found;
+  } catch (e) { console.warn(e); }
+  clearInterval(camTimer);
+  const r = await editCorners(blob, corners);
+  camTimer = setInterval(checkFrame, 500);
+  if (!r) return;
+  const p = newPage(r.orig); p.corners = r.corners; await applyCorners(p);
+  pages.push(p); await savePage(p); await saveOrder(); render();
+  shots++; $('#camCount').textContent = shots + ' side(r)';
+}
+function closeCamera() {
+  clearInterval(camTimer); window.removeEventListener('resize', layoutCam);
+  if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('#camModal').hidden = true;
+}
 
 // ---------- Tekstgenkendelse (Tesseract.js) ----------
 let worker = null, workerLang = null;
@@ -103,13 +275,19 @@ async function runOcr(all) {
     const w = await getWorker($('#lang').value, f => { prog.value = (n + f) / todo.length; });
     for (const p of todo) {
       status(`Genkender side ${pages.indexOf(p) + 1} (${n + 1} af ${todo.length})…`);
-      const { data } = await w.recognize(p.blob, {}, { text: true, blocks: true });
+      let input = p.blob;
+      if ($('#enhance').checked) input = imgToCanvas(MonaImg.enhance(await blobToImg(p.blob)));
+      const { data } = await w.recognize(input, {}, { text: true, blocks: true });
       const lines = [];
-      (data.blocks || []).forEach(b => b.paragraphs.forEach(pa => pa.lines.forEach(l => lines.push({ text: l.text, ...l.bbox }))));
-      p.text = lines.length ? MonaEpub.layoutToText(lines) : data.text.trim(); p.ocrDone = true; await savePage(p);
+      (data.blocks || []).forEach(b => b.paragraphs.forEach(pa => pa.lines.forEach(l => {
+        if (l.confidence > 25 && /[\p{L}\p{N}]/u.test(l.text)) lines.push({ text: l.text, ...l.bbox }); // drop støj-linjer
+      })));
+      p.text = lines.length ? MonaEpub.layoutToText(lines) : data.text.trim();
+      p.conf = data.confidence; p.ocrDone = true; await savePage(p);
       n++; prog.value = n / todo.length; render();
     }
-    status(`Færdig. ${todo.length} side(r) genkendt. Læs teksten igennem og ret fejl.`);
+    const bad = todo.filter(p => p.conf < 70).length;
+    status(`Færdig. ${todo.length} side(r) genkendt.` + (bad ? ` ${bad} side(r) er usikre, se ⚠.` : '') + ' Læs teksten igennem og ret fejl.');
   } catch (e) {
     console.error(e); status('Fejl under genkendelse: ' + (e.message || e) + '. Kræver internet første gang.');
   } finally {
@@ -143,6 +321,11 @@ function makeTxt() {
 }
 
 // ---------- Opstart ----------
+const hasLiveCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext;
+$('#scan').hidden = !hasLiveCam; $('#cameraFallback').hidden = hasLiveCam;
+$('#scan').onclick = openCamera;
+$('#camShot').onclick = () => shoot().catch(e => { console.error(e); alert('Kunne ikke tage billedet: ' + e.message); });
+$('#camClose').onclick = closeCamera;
 $('#camera').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
 $('#files').onchange = e => { addFiles([...e.target.files].sort((a, b) => a.name.localeCompare(b.name, 'da', { numeric: true }))); e.target.value = ''; };
 $('#ocr').onclick = () => runOcr(false);

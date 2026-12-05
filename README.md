@@ -4,7 +4,7 @@ Fotografér bogsider, få teksten genkendt (OCR, også dansk) og gem bogen som E
 
 ## Sådan bruger du den
 1. **Bogen:** skriv titel og forfatter, og vælg sprog (dansk er valgt).
-2. **Sider:** tryk *Tag foto* (mobil) eller *Vælg billeder* (pc). Billeder sorteres efter filnavn, så `side01.jpg, side02.jpg …` kommer i rigtig rækkefølge. Ret rækkefølgen med ↑ ↓.
+2. **Sider:** tryk *Scan sider* på mobilen. Læg siden inden for boksen. Boksen bliver grøn, når lyset er godt og telefonen holdes stille, og gul med et råd, hvis det er for mørkt. Efter hvert billede finder appen selv sidens hjørner. Ret dem ved at trække i prikkerne, og tryk *Brug*. Kameraet er klar til næste side. På pc: *Vælg billeder*. Billeder sorteres efter filnavn, så `side01.jpg, side02.jpg …` kommer i rigtig rækkefølge. Ret rækkefølgen med ↑ ↓.
 3. Sæt flueben ved **Nyt kapitel starter her** på den side, hvor et kapitel begynder. Lader du titelfeltet stå tomt, bruges sidens overskrift.
 4. **Genkend tekst.** Første gang hentes dansk sprogdata (ca. 2 MB), derefter virker det uden net.
 5. Læs teksten igennem og ret fejl direkte i tekstfelterne. En tom linje betyder nyt afsnit.
@@ -24,7 +24,9 @@ Mobilen skal hente appen fra en webadresse (https). Når den er lagt online, kan
 - `epub.js` – tekstoprydning, afsnit/kapitler og EPUB-bygning
 - `sw.js`, `manifest.json`, `icons/` – gør det til en installerbar app, der virker offline
 
+Skæve fotos rettes ud, og mørke eller ujævnt belyste sider gøres sort/hvide før genkendelse. Sider med lav sikkerhed markeres med ⚠, så du ved, hvilke du skal tage om. Knappen ✂️ ved hver side retter hjørner og drejer billedet bagefter.
+
 ## Kendte begrænsninger
-- Skæve eller buede fotos giver dårligere tekst. Fotografér lige ovenfra i godt lys.
+- Meget buede sider tæt ved bogryggen kan stadig give fejl. Tryk bogen lidt fladt.
 - Opslag (to sider i ét foto) deles ikke automatisk endnu.
 - Fodnoter, billeder og kursiv kommer ikke med i e-bogen endnu.

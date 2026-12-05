@@ -35,14 +35,15 @@
   <section class="card">
     <h2>2. Sider</h2>
     <div class="row">
-      <label class="btn primary">📷 Tag foto
+      <button id="scan" class="btn primary">📷 Scan sider</button>
+      <label class="btn" id="cameraFallback">📷 Tag foto
         <input id="camera" type="file" accept="image/*" capture="environment" hidden>
       </label>
       <label class="btn">🖼️ Vælg billeder
         <input id="files" type="file" accept="image/*" multiple hidden>
       </label>
     </div>
-    <p class="hint">Tip: Fotografér siderne i rækkefølge, lige ovenfra og i godt lys. Markér hvor et nyt kapitel starter.</p>
+    <p class="hint">Tip: Hold telefonen lige over siden, så siden fylder boksen. Brug godt lys, gerne dagslys, og undgå skygge fra telefonen. Markér hvor et nyt kapitel starter.</p>
     <ol id="pages"></ol>
   </section>
 
@@ -52,6 +53,7 @@
       <button id="ocr" class="btn primary">🔎 Genkend tekst på nye sider</button>
       <button id="ocrAll" class="btn">Genkend alle igen</button>
     </div>
+    <label class="check"><input id="enhance" type="checkbox" checked> Forbedr billedet før genkendelse (anbefalet ved mørke eller ujævnt lys)</label>
     <progress id="progress" value="0" max="1" hidden></progress>
     <p id="status" class="hint"></p>
   </section>
@@ -76,6 +78,7 @@
         <strong class="pnum"></strong>
         <span class="pstate"></span>
         <span class="spacer"></span>
+        <button class="edit" title="Ret hjørner og drej">✂️</button>
         <button class="up" title="Flyt op">↑</button>
         <button class="down" title="Flyt ned">↓</button>
         <button class="del" title="Slet">✕</button>
@@ -87,8 +90,36 @@
   </li>
 </template>
 
+<!-- Kamera med boks -->
+<div id="camModal" class="modal" hidden>
+  <div class="camWrap" id="camWrap">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="guide" id="guide"><i class="c tl"></i><i class="c tr"></i><i class="c br"></i><i class="c bl"></i></div>
+  </div>
+  <div class="camMsg" id="camMsg">Læg siden inden for boksen</div>
+  <div class="camBar">
+    <button id="camClose" class="btn">Færdig</button>
+    <button id="camShot" class="shutter" aria-label="Tag billede"></button>
+    <button id="camTorch" class="btn" hidden>🔦 Lys</button>
+    <span id="camCount" class="camCount"></span>
+  </div>
+</div>
+
+<!-- Hjørne-redigering -->
+<div id="edModal" class="modal" hidden>
+  <div class="edTop">Træk de 4 prikker ud i sidens hjørner</div>
+  <div class="edWrap" id="edWrap"><canvas id="edCanvas"></canvas></div>
+  <div class="camBar">
+    <button id="edCancel" class="btn">Annuller</button>
+    <button id="edRotate" class="btn">↻ Drej</button>
+    <button id="edFull" class="btn">Hele billedet</button>
+    <button id="edOk" class="btn primary">✓ Brug</button>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="imgproc.js"></script>
 <script src="epub.js"></script>
 <script src="app.js"></script>
 </body>
