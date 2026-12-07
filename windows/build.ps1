@@ -29,12 +29,12 @@ Run 'pip install' { python -m pip install --upgrade pip; python -m pip install "
 $ffdir = Join-Path $build 'ffmpeg'
 if (-not (Test-Path "$ffdir\ffmpeg.exe")) {
   $zip = Join-Path $build 'ffmpeg.zip'
-  $url = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-lgpl.zip'
+  $url = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-lgpl-shared.zip'
   Write-Host "Henter $url"
   Invoke-WebRequest $url -OutFile $zip
   Expand-Archive $zip -DestinationPath "$build\ffmpeg-x" -Force
   New-Item -ItemType Directory -Force $ffdir | Out-Null
-  Get-ChildItem "$build\ffmpeg-x" -Recurse -Include ffmpeg.exe, ffprobe.exe | Copy-Item -Destination $ffdir
+  Get-ChildItem "$build\ffmpeg-x" -Recurse -Include ffmpeg.exe, ffprobe.exe, *.dll | Copy-Item -Destination $ffdir
   Get-ChildItem "$build\ffmpeg-x" -Recurse -Filter LICENSE.txt | Select-Object -First 1 | Copy-Item -Destination "$ffdir\LICENSE-ffmpeg.txt"
 }
 & "$ffdir\ffmpeg.exe" -hide_banner -encoders | Select-String 'libmp3lame|aac ' | ForEach-Object { Write-Host $_ }
@@ -57,6 +57,7 @@ Run PyInstaller { python -m PyInstaller --noconfirm --clean --windowed --name Mo
   --collect-submodules mona_lydbog --collect-all edge_tts `
   --add-data "$web${sep}web" `
   --add-binary "$ffdir\ffmpeg.exe${sep}ffmpeg" --add-binary "$ffdir\ffprobe.exe${sep}ffmpeg" `
+  --add-binary "$ffdir\*.dll${sep}ffmpeg" `
   --add-data "$ffdir\LICENSE-ffmpeg.txt${sep}ffmpeg" `
   "$root\windows\launcher\mona_tool_app.py" }
 if (-not (Test-Path "$build\dist\MonaTool\MonaTool.exe")) { throw "PyInstaller lavede ingen MonaTool.exe" }
