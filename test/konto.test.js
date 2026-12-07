@@ -4,12 +4,13 @@ const K = require('../konto.js');
 const KAT = require('../katalog.js');
 const dag = 864e5, nu = Date.UTC(2026, 11, 7, 12);
 
-let k = K.nyKonto({ navn: ' Mona ', praeferencer: ['middelalder', 'krimi'], gratisSerie: 'klosterets-hemmelighed' }, nu);
+let k = K.nyKonto({ navn: ' Mona ', praeferencer: ['1700tal', 'krimi'], gratisSerie: 'froeknerne-paa-valloe' }, nu);
+assert.strictEqual(k.maksHede, 2); assert.strictEqual(k.voksen, false);
 assert.strictEqual(k.navn, 'Mona');
 assert.strictEqual(K.erPremium(k, nu), false);
 assert.strictEqual(K.bogeTilbage(k, nu), 3);
-assert(K.harSerie(k, 'klosterets-hemmelighed', nu));
-assert(!K.harSerie(k, 'nordens-vinter', nu));
+assert(K.harSerie(k, 'froeknerne-paa-valloe', nu));
+assert(!K.harSerie(k, 'isens-folk', nu));
 assert(K.kanBrugeStemme(k, 'enhed', nu));
 assert(!K.kanBrugeStemme(k, 'azure-christel', nu));
 
@@ -22,7 +23,7 @@ assert.strictEqual(K.bogeTilbage(k, Date.UTC(2027, 0, 2)), 3, 'ny måned nulstil
 K.aktiverPremium(k, 30, nu);
 assert(K.erPremium(k, nu + 29 * dag));
 assert.strictEqual(K.bogeTilbage(k, nu), Infinity);
-assert(K.harSerie(k, 'nordens-vinter', nu));
+assert(K.harSerie(k, 'isens-folk', nu));
 k.stemme = 'azure-christel';
 K.aktiverPremium(k, 30, nu + dag); // forlænger fra slutdatoen
 assert.strictEqual(k.premiumTil, nu + 60 * dag);
@@ -32,11 +33,18 @@ K.ryd(k, nu + 61 * dag);
 assert.strictEqual(k.plan, 'gratis'); assert.strictEqual(k.stemme, 'enhed'); assert(!k.opsagt);
 
 // Anbefalinger
-const r = KAT.anbefal(KAT.SERIER, ['middelalder', 'krimi', 'overtro'], ['nordens-vinter']);
-assert.strictEqual(r[0].id, 'klosterets-hemmelighed');
+const r = KAT.anbefal(KAT.SERIER, ['1700tal', 'krimi', 'humor'], ['isens-folk']);
+assert.strictEqual(r[0].id, 'froeknerne-paa-valloe');
 assert.strictEqual(r[0].point, 3);
-assert(!r.some(s => s.id === 'nordens-vinter'));
+assert(!r.some(s => s.id === 'isens-folk'));
 assert.deepStrictEqual(KAT.anbefal(KAT.SERIER, []).map(s => s.id), KAT.SERIER.map(s => s.id), 'uden emner: katalogets rækkefølge');
+// Hede: uden 18+ højst hede 2, selv hvis skyderen står højere
+const barn = KAT.anbefal(KAT.SERIER, [], [], { maksHede: 5, voksen: false }).map(s => s.id);
+assert.deepStrictEqual(barn, ['breve-fra-skansen', 'froeknerne-paa-valloe', 'isens-folk']);
+assert.strictEqual(KAT.anbefal(KAT.SERIER, [], [], { maksHede: 3, voksen: true }).length, 5);
+assert.strictEqual(KAT.anbefal(KAT.SERIER, [], [], { maksHede: 5, voksen: true }).length, 7);
+assert.strictEqual(KAT.anbefal(KAT.SERIER, [], [], { maksHede: 0, voksen: true }).length, 2);
 const ids = new Set(KAT.NOEGLEORD.map(n => n.id));
 [...KAT.SERIER, ...KAT.KLASSIKERE].forEach(e => e.noegleord.forEach(n => assert(ids.has(n), 'ukendt nøgleord ' + n)));
+KAT.NOEGLEORD.forEach(n => assert(KAT.GRUPPER.some(g => g.id === n.gruppe)));
 console.log('konto: alle test ok');

@@ -32,9 +32,9 @@
 
   function maaned(nu) { const d = new Date(nu); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
 
-  function nyKonto({ navn, email, praeferencer, gratisSerie }, nu = Date.now()) {
+  function nyKonto({ navn, email, praeferencer, gratisSerie, voksen, maksHede }, nu = Date.now()) {
     return { navn: (navn || '').trim(), email: (email || '').trim(), oprettet: nu,
-      praeferencer: praeferencer || [], gratisSerie: gratisSerie || null,
+      praeferencer: praeferencer || [], gratisSerie: gratisSerie || null, voksen: !!voksen, maksHede: maksHede == null ? 2 : maksHede,
       plan: 'gratis', premiumTil: null, stemme: 'enhed', bogMaaned: maaned(nu), bogAntal: 0 };
   }
   function erPremium(k, nu = Date.now()) { return !!(k && k.plan === 'premium' && k.premiumTil && k.premiumTil > nu); }

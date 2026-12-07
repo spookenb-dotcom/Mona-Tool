@@ -26,20 +26,23 @@
       <p>Du får én af vores historiske novelleserier gratis, og vi anbefaler bøger ud fra det, du godt kan lide.</p>
       <label>Dit navn <input id="oNavn" autocomplete="given-name" placeholder="Fornavn"></label>
       <label>E-mail (valgfri) <input id="oEmail" type="email" autocomplete="email" placeholder="navn@eksempel.dk"></label>
+      <label class="check"><input type="checkbox" id="oVoksen"> Jeg er fyldt 18 år</label>
+      <p class="hint">Kræves for at se serier med sanselige scener (hede 3–5).</p>
       <p class="hint">Kontoen gemmes kun på denne enhed, indtil Mona Tool får en server.</p>
       <div class="row"><button class="btn primary" data-naeste>Næste</button></div>
     </div>
 
     <div class="side" data-side="2" hidden>
       <h2>Hvad kan du lide at læse?</h2>
-      <p>Vælg mindst 3 emner. Du kan altid ændre dem senere.</p>
-      <div id="oOrd" class="chips"></div>
-      <div class="row"><button class="btn" data-tilbage>Tilbage</button><button class="btn primary" data-naeste id="oOrdNaeste" disabled>Næste</button></div>
+      <p>Vælg 3–10 emner, der lyder spændende. Du kan springe over og ændre dem senere.</p>
+      <div id="oOrd"></div>
+      <div id="oHede" class="hedeVaelger"></div>
+      <div class="row"><button class="btn" data-tilbage>Tilbage</button><button class="btn primary" data-naeste id="oOrdNaeste">Spring over</button></div>
     </div>
 
     <div class="side" data-side="3" hidden>
       <h2>Vælg din gratis serie</h2>
-      <p>Første serie er gratis og din for altid. Dem øverst passer bedst til dine emner.</p>
+      <p>Hele serien bliver din, gratis og for altid. Her er de tre, der passer bedst til dig.</p>
       <div id="oSerier" class="serier"></div>
       <div class="row"><button class="btn" data-tilbage>Tilbage</button><button class="btn primary" id="oOpret" disabled>Opret konto</button></div>
     </div>
@@ -73,9 +76,11 @@
     </section>
 
     <section class="card">
-      <h2>Mine emner</h2>
+      <h2>Mine emner og hede</h2>
       <p class="hint">Anbefalingerne bygger på de emner, du har valgt.</p>
-      <div id="kOrd" class="chips"></div>
+      <div id="kOrd"></div>
+      <label class="check"><input type="checkbox" id="kVoksen"> Jeg er fyldt 18 år</label>
+      <div id="kHede" class="hedeVaelger"></div>
     </section>
 
     <section class="card" id="stemmer">

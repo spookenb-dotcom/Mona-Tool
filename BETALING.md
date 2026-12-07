@@ -13,16 +13,19 @@ hvad der er bygget, og hvad der skal til for at tage rigtige penge.
 | Novelleserier | Én serie gratis, valgt ved oprettelse | Alle serier |
 | Synkronisering | Nej | Mobil og pc |
 
-Ved oprettelse vælger brugeren først mindst 3 emner (nøgleord), derefter sin gratis serie (sorteret efter emnerne),
-og får så anbefalinger: andre serier og ophavsretsfrie klassikere, der frit må scannes.
+Ved oprettelse bekræfter brugeren evt. at være fyldt 18, vælger emner (nøgleord i tre grupper: tid og sted, stemning,
+forhold i historien) og hvor meget hede (0–5) der må være. Uden 18+ vises højst hede 2. Derefter vises de tre bedst
+matchende serier, og brugeren vælger én gratis. Bagefter kommer anbefalinger: andre serier (første kapitel gratis,
+hele serien med Premium) og ophavsretsfrie klassikere, der frit må scannes. Flowet følger serie-udkastet
+(Claude Doc "Mona Tool – nye historiske novelleserier").
 
 ## Filer
 
 - `konto.html`, `konto-side.js`, `konto.css`: oprettelse og siden *Min konto*.
 - `konto.js`: konto, planer, stemmer og adgangsregler (`MonaKonto`). Tilføjer kontoknappen i toppen og
   stopper *Lav e-bog*, når gratis-grænsen er nået. Ren logik kan testes med `node test/konto.test.js`.
-- `katalog.js`: serier, nøgleord, klassikere og anbefalinger (`MonaKatalog`). **Serierne er eksempler**:
-  udskift dem med de rigtige, og sæt `EKSEMPEL = false`.
+- `katalog.js`: de 7 serier fra udkastet, nøgleord, hedeskala, klassikere og anbefalinger (`MonaKatalog`).
+  Bøgerne er ikke skrevet endnu (`UDKAST = true`).
 - `betaling.js`: betalings-stub (`MonaBetaling`). `TILSTAND = 'demo'` viser et test-kasseapparat.
 
 Til lydbogsdelen: brug `MonaKonto.valgtStemme()`. Den giver altid en stemme, brugeren har adgang til
@@ -37,6 +40,8 @@ Grænser i browseren kan brugeren selv slå fra. Det er fint i en prototype, men
 - Database med `brugere` (id, e-mail, præferencer, gratis serie) og `abonnementer`
   (stripe_customer_id, status, periode_slut).
 - Serveren afgør adgang. Appen spørger `GET /api/mig` og får fx `{plan:'premium', til:'2027-01-06'}`.
+- 18+-tjekket er i prototypen kun et flueben. Til rigtig drift med hede 3–5 bør alder bekræftes ved login,
+  og eksplicitte serier kan støde på App Store/Google Play-regler.
 - Seriernes tekst og lyd må kun udleveres af serveren til brugere, der har adgang (fx tidsbegrænsede download-links).
 - Premium-stemmer kører på serveren, så API-nøglerne til Azure/ElevenLabs aldrig ligger i appen.
 

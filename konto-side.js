@@ -4,13 +4,14 @@
   const $ = s => document.querySelector(s);
   const K = MonaKonto, KAT = MonaKatalog;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const MIN_ORD = 3;
-  const kladde = { praeferencer: [], gratisSerie: null };
+  const kladde = { praeferencer: [], gratisSerie: null, voksen: false, maksHede: 2 };
 
   // ---------- Fælles byggeklodser ----------
   function chips(boks, valgte, onSkift) {
-    boks.innerHTML = KAT.NOEGLEORD.map(k =>
-      `<button type="button" class="chip${valgte.includes(k.id) ? ' valgt' : ''}" data-id="${k.id}" aria-pressed="${valgte.includes(k.id)}">${esc(k.navn)}</button>`).join('');
+    boks.innerHTML = KAT.GRUPPER.map(g => `<div class="ordGruppe"><h4>${esc(g.navn)}</h4><div class="chips">` +
+      KAT.NOEGLEORD.filter(k => k.gruppe === g.id).map(k =>
+        `<button type="button" class="chip${valgte.includes(k.id) ? ' valgt' : ''}" data-id="${k.id}" aria-pressed="${valgte.includes(k.id)}">${esc(k.navn)}</button>`).join('') +
+      '</div></div>').join('');
     boks.onclick = e => {
       const b = e.target.closest('.chip'); if (!b) return;
       const i = valgte.indexOf(b.dataset.id);
@@ -19,27 +20,44 @@
       onSkift(valgte);
     };
   }
+  // Hedeskyder 0–5. Uden 18+ kan den højst stå på 2.
+  function hedeVaelger(boks, tilstand, onSkift) {
+    const maks = tilstand.voksen ? 5 : KAT.VOKSEN_FRA - 1;
+    if (tilstand.maksHede > maks) tilstand.maksHede = maks;
+    boks.innerHTML = `<label>Hvor meget hede må der være? <strong class="hTal"></strong>
+      <input type="range" min="0" max="5" step="1" value="${tilstand.maksHede}"></label>
+      <p class="hint hTekst"></p>`;
+    const r = boks.querySelector('input'), vis = () => {
+      boks.querySelector('.hTal').textContent = 'højst ' + r.value;
+      boks.querySelector('.hTekst').textContent = KAT.HEDE[r.value] + (!tilstand.voksen ? '. Hede 3–5 kræver, at du er fyldt 18.' : '');
+    };
+    r.oninput = () => { if (+r.value > maks) r.value = maks; tilstand.maksHede = +r.value; vis(); onSkift(); };
+    vis();
+  }
+  function filter(k) { return { maksHede: k.maksHede, voksen: k.voksen }; }
+
   function serieKort(s, { knap, maerke, praef } = {}) {
     const fælles = (s.noegleord || []).filter(k => (praef || []).includes(k));
     return `<div class="serie" data-id="${s.id}" style="--s:${s.farve}">
       <div class="omslag"><span>${esc(s.titel)}</span></div>
       <div class="sInfo">
         <div class="sTop"><strong>${esc(s.titel)}</strong>${maerke ? `<span class="maerke">${maerke}</span>` : ''}</div>
+        <p class="hint">${esc(s.epoke)} · hede ${KAT.hedeTekst(s.hede)} · ${esc(s.tone)}</p>
         <p>${esc(s.beskrivelse)}</p>
-        <p class="hint">${s.boeger.length} noveller · ${s.noegleord.map(k => fælles.includes(k) ? `<b>${esc(KAT.ordNavn(k))}</b>` : esc(KAT.ordNavn(k))).join(', ')}</p>
+        <p class="hint">${s.noegleord.map(k => fælles.includes(k) ? `<b>${esc(KAT.ordNavn(k))}</b>` : esc(KAT.ordNavn(k))).join(', ')}</p>
         ${knap || ''}
       </div></div>`;
   }
-  function eksempelNote() { return KAT.EKSEMPEL ? '<p class="hint eksempel">Serierne her er eksempler, indtil de rigtige serier er lagt ind.</p>' : ''; }
+  function eksempelNote() { return KAT.UDKAST ? '<p class="hint eksempel">Serierne er i udkast, og bøgerne er ikke skrevet endnu.</p>' : ''; }
   function anbefalinger(k) {
-    const serier = KAT.anbefal(KAT.SERIER, k.praeferencer, [k.gratisSerie]).filter(s => s.point > 0).slice(0, 3);
+    const serier = KAT.anbefal(KAT.SERIER, k.praeferencer, [k.gratisSerie], filter(k)).filter(s => s.point > 0).slice(0, 3);
     const klassikere = KAT.anbefal(KAT.KLASSIKERE, k.praeferencer).filter(b => b.point > 0).slice(0, 4);
     const premium = K.erPremium(k);
     let h = '';
     if (serier.length) {
       h += '<h3>Serier</h3><div class="serier">' + serier.map(s => serieKort(s, { praef: k.praeferencer,
-        maerke: premium ? 'Inkluderet' : 'Premium',
-        knap: premium ? '' : '<a class="btn" href="#premium">Lås op med Premium</a>' })).join('') + '</div>';
+        maerke: premium ? 'Inkluderet' : 'Første kapitel gratis',
+        knap: premium ? '' : '<a class="btn" href="#premium">Hele serien med Premium</a>' })).join('') + '</div>';
     }
     if (klassikere.length) {
       h += '<h3>Klassikere du frit må scanne</h3><p class="hint">Ophavsretten er udløbet, så du må scanne dem og lave din egen e-bog og lydbog.</p><ul class="klassikere">' +
@@ -58,16 +76,23 @@
     const f = $(`#opret [data-side="${t}"] input, #opret [data-side="${t}"] button`); if (f) f.focus();
   }
   function visSerieValg() {
-    const liste = KAT.anbefal(KAT.SERIER, kladde.praeferencer);
-    const bedste = liste[0] && liste[0].point;
-    $('#oSerier').innerHTML = liste.map(s => serieKort(s, { praef: kladde.praeferencer,
-      maerke: s.point && s.point === bedste ? 'Passer til dig' : '',
-      knap: `<button class="btn vaelg${kladde.gratisSerie === s.id ? ' primary' : ''}" data-serie="${s.id}">${kladde.gratisSerie === s.id ? '✓ Valgt' : 'Vælg gratis'}</button>` })).join('') + eksempelNote();
+    const liste = KAT.anbefal(KAT.SERIER, kladde.praeferencer, [], filter(kladde));
+    if (kladde.gratisSerie && !liste.some(s => s.id === kladde.gratisSerie)) kladde.gratisSerie = null;
+    const kort = s => serieKort(s, { praef: kladde.praeferencer,
+      maerke: s.point ? `${s.point} match` : '',
+      knap: `<button class="btn vaelg${kladde.gratisSerie === s.id ? ' primary' : ''}" data-serie="${s.id}">${kladde.gratisSerie === s.id ? '✓ Valgt' : 'Vælg gratis'}</button>` });
+    const top = liste.slice(0, 3), resten = liste.slice(3);
+    $('#oSerier').innerHTML = top.map(kort).join('') +
+      (resten.length ? `<details class="laaste"${resten.some(s => s.id === kladde.gratisSerie) ? ' open' : ''}><summary>Se alle ${liste.length} serier</summary><div class="serier">${resten.map(kort).join('')}</div></details>` : '') +
+      (liste.length < KAT.SERIER.length ? `<p class="hint">${KAT.SERIER.length - liste.length === 1 ? '1 serie er' : (KAT.SERIER.length - liste.length) + ' serier er'} skjult på grund af hede-valget.</p>` : '') + eksempelNote();
     $('#oOpret').disabled = !kladde.gratisSerie;
   }
   function startOprettelse() {
     $('#opret').hidden = false; $('#konto').hidden = true;
-    chips($('#oOrd'), kladde.praeferencer, v => { $('#oOrdNaeste').disabled = v.length < MIN_ORD; });
+    const ordKnap = () => { $('#oOrdNaeste').textContent = kladde.praeferencer.length ? 'Næste' : 'Spring over'; };
+    chips($('#oOrd'), kladde.praeferencer, ordKnap); ordKnap();
+    $('#oVoksen').onchange = () => { kladde.voksen = $('#oVoksen').checked; hedeVaelger($('#oHede'), kladde, () => {}); };
+    hedeVaelger($('#oHede'), kladde, () => {});
     $('#opret').onclick = e => {
       if (e.target.closest('[data-naeste]')) {
         if (trin === 1 && !$('#oNavn').value.trim()) { $('#oNavn').focus(); $('#oNavn').classList.add('fejl'); return; }
@@ -78,7 +103,7 @@
     };
     $('#oNavn').oninput = () => $('#oNavn').classList.remove('fejl');
     $('#oOpret').onclick = () => {
-      const k = K.opret({ navn: $('#oNavn').value, email: $('#oEmail').value, praeferencer: kladde.praeferencer.slice(), gratisSerie: kladde.gratisSerie });
+      const k = K.opret({ navn: $('#oNavn').value, email: $('#oEmail').value, praeferencer: kladde.praeferencer.slice(), gratisSerie: kladde.gratisSerie, voksen: kladde.voksen, maksHede: kladde.maksHede });
       $('#oVelkommen').textContent = k.navn;
       $('#oAnbefalet').innerHTML = anbefalinger(k);
       visTrin(4);
@@ -102,19 +127,15 @@
       ? `Premium ${k.opsagt ? 'er opsagt og slutter' : 'fornyes'} ${datoTekst(k.premiumTil)}. Ubegrænsede e-bøger.`
       : `Du har lavet ${K.bogeBrugt(k)} af ${plan.bogGraense} gratis e-bøger denne måned.`;
 
-    // Serier: gratis-serien først, derefter resten (låst uden Premium).
-    const egne = KAT.SERIER.filter(s => K.harSerie(k, s.id));
-    const laaste = KAT.SERIER.filter(s => !K.harSerie(k, s.id));
-    $('#kSerier').innerHTML = egne.map(s => serieKort(s, { praef: k.praeferencer,
-      maerke: s.id === k.gratisSerie ? 'Din gratis serie' : 'Premium',
-      knap: `<ol class="boeger">${s.boeger.map(b => `<li>${esc(b)} <span class="hint">· kommer snart</span></li>`).join('')}</ol>` })).join('') +
-      (laaste.length ? `<details class="laaste"><summary>${laaste.length} serier mere med Premium</summary><div class="serier">` +
-        laaste.map(s => serieKort(s, { praef: k.praeferencer, maerke: '🔒 Premium' })).join('') + '</div></details>' : '') + eksempelNote();
-
-    $('#kAnbefalet').innerHTML = anbefalinger(k);
+    visSerier(k);
 
     const praef = k.praeferencer.slice();
-    chips($('#kOrd'), praef, v => { const kk = K.hent(); kk.praeferencer = v.slice(); K.gem(kk); $('#kAnbefalet').innerHTML = anbefalinger(kk); });
+    chips($('#kOrd'), praef, v => { const kk = K.hent(); kk.praeferencer = v.slice(); K.gem(kk); visSerier(kk); });
+    const hede = { voksen: !!k.voksen, maksHede: k.maksHede == null ? 2 : k.maksHede };
+    const gemHede = () => { const kk = K.hent(); kk.voksen = hede.voksen; kk.maksHede = hede.maksHede; K.gem(kk); };
+    hedeVaelger($('#kHede'), hede, () => { gemHede(); visSerier(K.hent()); });
+    $('#kVoksen').checked = hede.voksen;
+    $('#kVoksen').onchange = () => { hede.voksen = $('#kVoksen').checked; hedeVaelger($('#kHede'), hede, () => { gemHede(); visSerier(K.hent()); }); gemHede(); visSerier(K.hent()); };
 
     visStemmer(k);
     visPlaner(k);
@@ -124,6 +145,21 @@
       ? 'Prototype: der er endnu ingen server at synkronisere med. Valget huskes til den er klar.'
       : 'Kræver Premium.';
     $('#kSync').onchange = () => { const kk = K.hent(); kk.sync = $('#kSync').checked; K.gem(kk); };
+  }
+
+  function visSerier(k) {
+    // Serier: gratis-serien først, derefter resten (låst uden Premium).
+    const synlige = KAT.anbefal(KAT.SERIER, k.praeferencer, [], filter(k));
+    const egne = KAT.SERIER.filter(s => s.id === k.gratisSerie).concat(synlige.filter(s => s.id !== k.gratisSerie && K.harSerie(k, s.id)));
+    const laaste = synlige.filter(s => !K.harSerie(k, s.id));
+    $('#kSerier').innerHTML = egne.map(s => serieKort(s, { praef: k.praeferencer,
+      maerke: s.id === k.gratisSerie ? 'Din gratis serie' : 'Premium',
+      knap: '<p class="hint">4–6 bøger · første bog er under skrivning</p>' })).join('') +
+      (laaste.length ? `<details class="laaste"><summary>${laaste.length} serier mere: første kapitel gratis, hele serien med Premium</summary><div class="serier">` +
+        laaste.map(s => serieKort(s, { praef: k.praeferencer, maerke: '🔒 Premium' })).join('') + '</div></details>' : '') + eksempelNote();
+
+    $('#kAnbefalet').innerHTML = anbefalinger(k);
+
   }
 
   function visStemmer(k) {
@@ -191,7 +227,7 @@
 
   $('#kSlet') && ($('#kSlet').onclick = () => {
     if (!confirm('Slet kontoen på denne enhed?')) return;
-    K.slet(); kladde.praeferencer.length = 0; kladde.gratisSerie = null; startOprettelse();
+    K.slet(); Object.assign(kladde, { praeferencer: [], gratisSerie: null, voksen: false, maksHede: 2 }); $('#oVoksen').checked = false; startOprettelse();
   });
 
   visKonto();
