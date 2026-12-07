@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="da">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mona – privatlivspolitik</title>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -10,7 +12,7 @@
 </head>
 <body>
 <header><h1><a href="index.html" class="hjem">Mona</a></h1><p>Privatlivspolitik</p></header>
-<main><section class="card tekstside">
+<main><section class="card tekstside" data-lang="da" lang="da" data-noi18n>
 <!-- SKABELON: Udfyld felterne i [klammer]. Ikke juridisk rådgivning. -->
 <p class="hint">Gældende fra [DATO].</p>
 
@@ -48,6 +50,45 @@
 <p>Mona bruger ikke cookies til sporing eller reklame. Login gemmes lokalt i din browser, så du forbliver logget ind.</p>
 
 <p class="hint"><a href="handelsbetingelser.html">Handelsbetingelser</a> · <a href="konto.html">Min konto</a></p>
+</section>
+<section class="card tekstside" data-lang="en" lang="en" data-noi18n hidden>
+<!-- English translation of the Danish policy above. TEMPLATE: fill in the [brackets]. Not legal advice. -->
+<p class="hint">Valid from [DATE].</p>
+
+<h2>Data controller</h2>
+<p>The Social Blanket, CVR (Danish company no.) 46900006, [ADDRESS]. E-mail: [CONTACT E-MAIL].</p>
+
+<h2>What never leaves your device</h2>
+<p>Your photos of book pages, the recognised text, your e-books and audiobooks are only on your phone or computer. We do not see them.</p>
+
+<h2>What we store when you have an account</h2>
+<table class="dataTabel">
+  <tr><th>Data</th><th>Why</th><th>Legal basis (GDPR)</th></tr>
+  <tr><td>E-mail and first name</td><td>Login and receipts</td><td>Contract (Art. 6(1)(b))</td></tr>
+  <tr><td>Your free series, chosen voice, whether you are 18 or older</td><td>Give you access to what you have chosen</td><td>Contract</td></tr>
+  <tr><td>Subscription: status, end date, Stripe customer number</td><td>Give access to Mona Plus</td><td>Contract</td></tr>
+  <tr><td>Receipts and payments (at Stripe)</td><td>Bookkeeping for 5 years</td><td>Legal obligation (Art. 6(1)(c))</td></tr>
+  <tr><td>Topics and heat choice, <strong>only if you have ticked the box</strong></td><td>Recommendations on all your devices</td><td>Explicit consent (Art. 9(2)(a))</td></tr>
+</table>
+<p>Topics about relationships in the stories and how much heat you want can say something about your sex life. That is sensitive data. So by default they are only saved on your device. If you tick <em>Save my topics on my account</em>, they are saved on the server and only used to show you recommendations. They are not shared, not sold and not used for advertising. If you remove the tick, they are deleted from the server straight away.</p>
+
+<h2>Who we share with (data processors)</h2>
+<ul>
+  <li><strong>Supabase</strong> (login and database), servers in the EU (Frankfurt).</li>
+  <li><strong>Stripe</strong> (payment). Stripe is an independent data controller for card data and payment details.</li>
+  <li><strong>[E-MAIL PROVIDER]</strong> (sending login codes).</li>
+</ul>
+
+<h2>How long</h2>
+<p>As long as you have an account. If you delete it, we delete login, profile and choices straight away. Receipts are kept at Stripe for 5 years because the Danish Bookkeeping Act requires it.</p>
+
+<h2>Your rights</h2>
+<p>You can get access to, correct and delete your data, withdraw consent and have your data handed over. Delete the account under <em>My account → Data</em>, or write to [CONTACT E-MAIL]. You can complain to the Danish Data Protection Agency (Datatilsynet), <a href="https://www.datatilsynet.dk">datatilsynet.dk</a>.</p>
+
+<h2>Cookies</h2>
+<p>Mona does not use cookies for tracking or advertising. Login is stored locally in your browser so you stay logged in.</p>
+
+<p class="hint"><a href="handelsbetingelser.html">Terms of sale</a> · <a href="konto.html">My account</a></p>
 </section></main>
 </body>
 </html>

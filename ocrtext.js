@@ -149,7 +149,7 @@
   const isChapterLine = t => { t = String(t).trim(); return RE_KAP.test(t) || RE_ORDKAP.test(t) || RE_NUM.test(t) || SPECIAL.test(t); };
 
   // Lav kapitlets titel ud fra overskriftens linjer
-  function makeTitle(texts) {
+  function makeTitle(texts, lang) {
     texts = texts.map(t => fixChars(t)).filter(t => /[\p{L}\p{N}]/u.test(t));
     if (!texts.length) return '';
     let num = null, numLine = -1, lead = null;
@@ -165,7 +165,7 @@
     if (num != null) {
       if (/^[ivxlc]+$/i.test(num)) num = romanToInt(num) || num.toUpperCase();
       else if (!/^\d+$/.test(num)) num = num.toLowerCase();
-      return 'Kapitel ' + num + (rest ? ': ' + rest : '');
+      return (String(lang || 'dan').startsWith('eng') ? 'Chapter ' : 'Kapitel ') + num + (rest ? ': ' + rest : '');
     }
     return rest;
   }
@@ -298,7 +298,7 @@
       const keep = a.lines.filter(l => l.role === 'body' || l.role === 'heading');
       const removed = a.lines.filter(l => !(l.role === 'body' || l.role === 'heading')).map(l => ({ text: l.text, kind: l.role }));
       const chapter = a.chapter && opts.chapters !== false
-        ? { title: makeTitle(a.lines.filter(l => l.role === 'heading').map(l => l.text)) } : null;
+        ? { title: makeTitle(a.lines.filter(l => l.role === 'heading').map(l => l.text), lang) } : null;
       const text = Epub ? Epub.layoutToText(keep.map(l => ({ text: l.text, x0: l.x0, x1: l.x1, y0: l.y0, y1: l.y1 })))
         : keep.map(l => l.text).join('\n');
       return { text, removed, chapter, fixes: a.fixes };

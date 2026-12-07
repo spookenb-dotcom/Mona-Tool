@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="da">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mona – min konto</title>
 <meta name="theme-color" content="#2f5d50">
@@ -42,7 +44,7 @@
       <div class="row"><button class="btn primary" id="lLogInd">Log ind</button></div>
     </div>
     <p class="hint" id="lFejl" aria-live="polite"></p>
-    <p class="hint">Du kan også trykke på linket i e-mailen. <a href="privatliv.html">Sådan behandler vi dine oplysninger</a>.</p>
+    <p class="hint" data-i18n>Du kan også trykke på linket i e-mailen. <a href="privatliv.html">Sådan behandler vi dine oplysninger</a>.</p>
     <div class="row"><button class="btn" id="lAnnuller">Annuller</button></div>
   </section>
   <!-- Oprettelse: vises når der ikke er en konto -->
@@ -141,7 +143,7 @@
 
     <section class="card">
       <h2>Data</h2>
-      <p class="hint">Sletter du kontoen, forsvinder dine valg og din gratis serie, men ikke dine scannede bøger, som altid kun ligger på din enhed. <a href="privatliv.html">Privatlivspolitik</a> · <a href="handelsbetingelser.html">Handelsbetingelser</a></p>
+      <p class="hint" data-i18n>Sletter du kontoen, forsvinder dine valg og din gratis serie, men ikke dine scannede bøger, som altid kun ligger på din enhed. <a href="privatliv.html">Privatlivspolitik</a> · <a href="handelsbetingelser.html">Handelsbetingelser</a></p>
       <button class="btn danger" id="kSlet">Slet konto på denne enhed</button>
     </section>
   </div>

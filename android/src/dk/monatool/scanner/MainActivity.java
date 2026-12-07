@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
         + "if(this.download&&(h.indexOf('blob:')==0||h.indexOf('data:')==0)){var n=this.download;"
         + "fetch(h).then(function(r){return r.blob();}).then(function(b){var f=new FileReader();"
         + "f.onload=function(){var s=f.result;MonaAndroid.saveFile(n,b.type||'application/octet-stream',s.substring(s.indexOf(',')+1));};"
-        + "f.readAsDataURL(b);}).catch(function(e){alert('Kunne ikke gemme filen: '+e);});return;}"
+        + "f.readAsDataURL(b);}).catch(function(e){alert((window.T?T('Kunne ikke gemme filen:'):'Could not save the file:')+' '+e);});return;}"
         + "return o.apply(this,arguments);};})();";
 
     WebView web;
@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
             @Override public boolean onJsConfirm(WebView v, String url, String msg, final JsResult res) {
                 new AlertDialog.Builder(MainActivity.this).setTitle("Mona").setMessage(msg)
                     .setPositiveButton("OK", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { res.confirm(); } })
-                    .setNegativeButton("Annuller", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { res.cancel(); } })
+                    .setNegativeButton(tr("Annuller", "Cancel"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { res.cancel(); } })
                     .setOnCancelListener(new DialogInterface.OnCancelListener() { public void onCancel(DialogInterface d) { res.cancel(); } })
                     .show();
                 return true;
@@ -130,20 +130,22 @@ public class MainActivity extends Activity {
         checkWebViewVersion();
     }
 
-    static final String OFFLINE_HTML = "<!DOCTYPE html><html lang='da'><head><meta charset='utf-8'>"
+    static String offlineHtml(boolean en) {
+        return "<!DOCTYPE html><html lang='" + (en ? "en" : "da") + "'><head><meta charset='utf-8'>"
         + "<meta name='viewport' content='width=device-width,initial-scale=1'><style>"
         + "body{font-family:sans-serif;background:#f5f2ea;color:#222;margin:0;padding:48px 24px;text-align:center}"
         + "h1{color:#2f5d50;font-size:1.5em}p{font-size:1.1em;line-height:1.5}"
         + "button{background:#2f5d50;color:#fff;border:0;border-radius:10px;font-size:1.2em;padding:14px 28px;margin-top:16px}"
-        + "</style></head><body><h1>Ingen forbindelse</h1>"
-        + "<p>Mona skal bruge internet første gang, den starter. Tjek at wifi eller mobildata er slået til.</p>"
-        + "<button onclick=\"location.href='" + START_URL + "'\">Prøv igen</button>"
-        + "<p style='font-size:.9em;color:#666'>Appen prøver selv igen om lidt.</p>"
+        + "</style></head><body><h1>" + (en ? "No connection" : "Ingen forbindelse") + "</h1>"
+        + "<p>" + (en ? "Mona needs internet the first time it starts. Check that wifi or mobile data is turned on." : "Mona skal bruge internet første gang, den starter. Tjek at wifi eller mobildata er slået til.") + "</p>"
+        + "<button onclick=\"location.href='" + START_URL + "'\">" + (en ? "Try again" : "Prøv igen") + "</button>"
+        + "<p style='font-size:.9em;color:#666'>" + (en ? "The app will try again by itself in a moment." : "Appen prøver selv igen om lidt.") + "</p>"
         + "<script>setTimeout(function(){location.href='" + START_URL + "'},15000)</script></body></html>";
+    }
 
     void showOffline(WebView v) {
         v.stopLoading();
-        v.loadDataWithBaseURL("about:blank", OFFLINE_HTML, "text/html", "utf-8", null);
+        v.loadDataWithBaseURL("about:blank", offlineHtml(en(this)), "text/html", "utf-8", null);
     }
 
     /** Fjerner gamle fotos og delte filer (kamerabilleder fylder flere MB hver). */
@@ -168,17 +170,19 @@ public class MainActivity extends Activity {
         if (now - sp.getLong("webviewWarned", 0) < 3L * 24 * 3600 * 1000) return;
         sp.edit().putLong("webviewWarned", now).apply();
         new AlertDialog.Builder(this)
-            .setTitle("Opdater Android System WebView")
-            .setMessage("Telefonens WebView er version " + major + ". Tekstgenkendelsen virker måske ikke, før den er opdateret.\n\n"
-                + "Åbn Google Play, søg efter \"Android System WebView\" og tryk Opdater. Opdater også Google Chrome, hvis den findes.")
-            .setPositiveButton("Åbn Google Play", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+            .setTitle(tr("Opdater Android System WebView", "Update Android System WebView"))
+            .setMessage(tr("Telefonens WebView er version " + major + ". Tekstgenkendelsen virker måske ikke, før den er opdateret.\n\n"
+                + "Åbn Google Play, søg efter \"Android System WebView\" og tryk Opdater. Opdater også Google Chrome, hvis den findes.",
+                "The phone's WebView is version " + major + ". Text recognition may not work until it is updated.\n\n"
+                + "Open Google Play, search for \"Android System WebView\" and tap Update. Also update Google Chrome if it is installed."))
+            .setPositiveButton(tr("Åbn Google Play", "Open Google Play"), new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.webview"))); }
                 catch (ActivityNotFoundException e) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.webview"))); }
                     catch (ActivityNotFoundException e2) { /* ignorér */ }
                 }
             }})
-            .setNegativeButton("Senere", null)
+            .setNegativeButton(tr("Senere", "Later"), null)
             .show();
     }
 
@@ -210,12 +214,12 @@ public class MainActivity extends Activity {
             pick.addCategory(Intent.CATEGORY_OPENABLE);
             pick.setType("image/*");
             if (p.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-            target = Intent.createChooser(pick, "Vælg billeder");
+            target = Intent.createChooser(pick, tr("Vælg billeder", "Choose pictures"));
             if (camera != null) target.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{camera});
         }
         try { startActivityForResult(target, REQ_FILES); }
         catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "Ingen app kan åbne billeder", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, tr("Ingen app kan åbne billeder", "No app can open pictures"), Toast.LENGTH_LONG).show();
             fileCallback.onReceiveValue(null); fileCallback = null;
         }
     }
@@ -249,12 +253,24 @@ public class MainActivity extends Activity {
             openChooser(p);
         } else if (req == REQ_STORAGE && pData != null) {
             if (ok) saveNow(pName, pMime, pData);
-            else Toast.makeText(this, "Kan ikke gemme uden adgang til lager", Toast.LENGTH_LONG).show();
+            else Toast.makeText(this, tr("Kan ikke gemme uden adgang til lager", "Cannot save without storage access"), Toast.LENGTH_LONG).show();
             pData = null;
         }
     }
 
+    // ------------------------------------------------------------------ sprog
+    // Appens sprog vælges i web-appen (i18n.js) og gemmes her via MonaAndroid.setLang, så dialoger og
+    // offline-siden følger med. Engelsk er standard.
+    static boolean en(android.content.Context c) {
+        return !"da".equals(c.getSharedPreferences("mona", android.content.Context.MODE_PRIVATE).getString("lang", "en"));
+    }
+    static String tr(android.content.Context c, String da, String en) { return en(c) ? en : da; }
+    String tr(String da, String en) { return tr(this, da, en); }
+
     class Bridge {
+        @JavascriptInterface public void setLang(String l) {
+            if ("da".equals(l) || "en".equals(l)) getSharedPreferences("mona", MODE_PRIVATE).edit().putString("lang", l).apply();
+        }
         @JavascriptInterface public void saveFile(final String name, final String mime, final String b64) {
             final byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
             runOnUiThread(new Runnable() { public void run() {
@@ -268,7 +284,7 @@ public class MainActivity extends Activity {
 
     void saveNow(String name, String mime, byte[] bytes) {
         String safe = name.replaceAll("[\\\\/:*?\"<>|]+", "").trim();
-        if (safe.isEmpty()) safe = "bog";
+        if (safe.isEmpty()) safe = tr("bog", "book");
         boolean saved = false;
         try {
             if (Build.VERSION.SDK_INT >= 29) {
@@ -297,10 +313,10 @@ public class MainActivity extends Activity {
 
         final File sf = shareFile; final String fm = mime;
         AlertDialog.Builder dlg = new AlertDialog.Builder(this)
-            .setTitle(saved ? "Filen er gemt" : "Kunne ikke gemme i Overførsler")
-            .setMessage(saved ? safe + "\n\nligger i mappen Overførsler (Download) › Mona." : "Du kan stadig dele filen, fx sende den på mail.")
+            .setTitle(saved ? tr("Filen er gemt", "The file is saved") : tr("Kunne ikke gemme i Overførsler", "Could not save in Downloads"))
+            .setMessage(saved ? safe + tr("\n\nligger i mappen Overførsler (Download) › Mona.", "\n\nis in the folder Downloads › Mona.") : tr("Du kan stadig dele filen, fx sende den på mail.", "You can still share the file, for example by e-mail."))
             .setPositiveButton("OK", null);
-        if (sf != null) dlg.setNeutralButton("Del / send", new DialogInterface.OnClickListener() {
+        if (sf != null) dlg.setNeutralButton(tr("Del / send", "Share / send"), new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface d, int which) { share(sf, fm); }
         });
         dlg.show();
@@ -313,7 +329,7 @@ public class MainActivity extends Activity {
         i.putExtra(Intent.EXTRA_STREAM, u);
         i.setClipData(ClipData.newRawUri("", u));
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try { startActivity(Intent.createChooser(i, "Del " + f.getName())); } catch (ActivityNotFoundException e) { /* ignorér */ }
+        try { startActivity(Intent.createChooser(i, tr("Del ", "Share ") + f.getName())); } catch (ActivityNotFoundException e) { /* ignorér */ }
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }

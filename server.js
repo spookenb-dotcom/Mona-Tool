@@ -10,12 +10,12 @@
   function indlaesScript(src) {
     return new Promise((ok, fejl) => {
       const s = document.createElement('script'); s.src = src; s.async = true;
-      s.onload = ok; s.onerror = () => fejl(new Error('Kunne ikke hente login-modulet. Er der internet?'));
+      s.onload = ok; s.onerror = () => fejl(new Error(T('Kunne ikke hente login-modulet. Er der internet?')));
       document.head.appendChild(s);
     });
   }
   function klient() {
-    if (!aktiv) return Promise.reject(new Error('Serveren er ikke sat op.'));
+    if (!aktiv) return Promise.reject(new Error(T('Serveren er ikke sat op.')));
     if (!klientLoefte) {
       klientLoefte = indlaesScript(SDK).then(() => root.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
@@ -26,9 +26,9 @@
   }
   function dansk(e) {
     const m = (e && e.message) || String(e);
-    if (/rate limit|too many/i.test(m)) return 'Der er sendt for mange koder. Vent et par minutter og prøv igen.';
-    if (/expired|invalid|otp/i.test(m)) return 'Koden er forkert eller udløbet. Prøv igen, eller få en ny kode.';
-    if (/fetch|network/i.test(m)) return 'Ingen forbindelse til serveren. Tjek internettet og prøv igen.';
+    if (/rate limit|too many/i.test(m)) return T('Der er sendt for mange koder. Vent et par minutter og prøv igen.');
+    if (/expired|invalid|otp/i.test(m)) return T('Koden er forkert eller udløbet. Prøv igen, eller få en ny kode.');
+    if (/fetch|network/i.test(m)) return T('Ingen forbindelse til serveren. Tjek internettet og prøv igen.');
     return m;
   }
   async function bruger() {
@@ -43,7 +43,7 @@
     if (error) {
       let tekst = error.message;
       try { const j = await error.context.json(); if (j && j.fejl) tekst = j.fejl; } catch (e) { /* ingen JSON */ }
-      throw new Error(tekst);
+      throw new Error(T(tekst));
     }
     return data;
   }
@@ -79,7 +79,7 @@
       return { email: u.email, profil: p.data, adgang: a.data };
     },
     async gemProfil(felter) {
-      const u = await bruger(); if (!u) throw new Error('Du er ikke logget ind.');
+      const u = await bruger(); if (!u) throw new Error(T('Du er ikke logget ind.'));
       const sb = await klient();
       const { error } = await sb.from('profiler').update(felter).eq('id', u.id);
       if (error) throw new Error(dansk(error));

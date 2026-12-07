@@ -95,6 +95,16 @@
     });
   }
 
+  // Faste ord i selve e-bogen følger bogens sprog (ikke appens sprog)
+  const LABELS = {
+    da: { chapter: 'Kapitel', untitled: 'Uden titel', unknown: 'Ukendt', toc: 'Indhold', cover: 'Forside' },
+    no: { chapter: 'Kapittel', untitled: 'Uten tittel', unknown: 'Ukjent', toc: 'Innhold', cover: 'Omslag' },
+    sv: { chapter: 'Kapitel', untitled: 'Utan titel', unknown: 'Okänd', toc: 'Innehåll', cover: 'Omslag' },
+    de: { chapter: 'Kapitel', untitled: 'Ohne Titel', unknown: 'Unbekannt', toc: 'Inhalt', cover: 'Umschlag' },
+    en: { chapter: 'Chapter', untitled: 'Untitled', unknown: 'Unknown', toc: 'Contents', cover: 'Cover' },
+  };
+  function labels(lang) { return LABELS[String(lang || 'da').slice(0, 2)] || LABELS.en; }
+
   function buildChapters(pages, opts) {
     opts = opts || {};
     const chapters = [];
@@ -115,7 +125,7 @@
         } else if (paras.length && paras[0].length <= 60 && !/[.,;!?]$/.test(paras[0]) && paras.length > 1) {
           title = paras.shift();
         }
-        cur = { title: title || 'Kapitel ' + (chapters.length + 1), paragraphs: [] };
+        cur = { title: title || labels(opts.lang).chapter + ' ' + (chapters.length + 1), paragraphs: [] };
         chapters.push(cur);
       } else if (cur.paragraphs.length && paras.length) {
         // Afsnit, der fortsætter over sideskift
@@ -153,8 +163,9 @@ ${body}
   async function makeEpub(book, JSZip, outType) {
     const lang = book.lang || 'da';
     const id = 'urn:uuid:' + uuid();
-    const title = book.title || 'Uden titel';
-    const author = book.author || 'Ukendt';
+    const L = labels(lang);
+    const title = book.title || L.untitled;
+    const author = book.author || L.unknown;
     const modified = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
     const zip = new JSZip();
     zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
@@ -177,7 +188,7 @@ h1+p{text-indent:0}
       const cf = ct === 'image/png' ? 'cover.png' : 'cover.jpg';
       zip.file('OEBPS/' + cf, book.cover);
       manifest.push(`<item id="cover-image" href="${cf}" media-type="${ct}" properties="cover-image"/>`);
-      zip.file('OEBPS/cover.xhtml', xhtml(title, `<div class="cover"><img src="${cf}" alt="Forside"/></div>`, lang));
+      zip.file('OEBPS/cover.xhtml', xhtml(title, `<div class="cover"><img src="${cf}" alt="${L.cover}"/></div>`, lang));
       manifest.push('<item id="cover" href="cover.xhtml" media-type="application/xhtml+xml"/>');
       spine.push('<itemref idref="cover"/>');
     }
@@ -197,8 +208,8 @@ h1+p{text-indent:0}
       ncxItems.push(`<navPoint id="np${n}" playOrder="${n}"><navLabel><text>${esc(ch.title)}</text></navLabel><content src="${file}"/></navPoint>`);
     });
 
-    zip.file('OEBPS/nav.xhtml', xhtml('Indhold',
-      `<nav epub:type="toc" id="toc"><h1>Indhold</h1><ol>\n${navItems.join('\n')}\n</ol></nav>`, lang));
+    zip.file('OEBPS/nav.xhtml', xhtml(L.toc,
+      `<nav epub:type="toc" id="toc"><h1>${L.toc}</h1><ol>\n${navItems.join('\n')}\n</ol></nav>`, lang));
     manifest.push('<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>');
     zip.file('OEBPS/toc.ncx', `<?xml version="1.0" encoding="UTF-8"?>
 <ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
@@ -230,7 +241,7 @@ ${spine.join('\n')}
     return zip.generateAsync({ type: outType || 'blob', mimeType: 'application/epub+zip', compression: 'DEFLATE' });
   }
 
-  const api = { cleanText, layoutToText, buildChapters, makeEpub, esc };
+  const api = { cleanText, layoutToText, buildChapters, makeEpub, esc, labels };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MonaEpub = api;
 })(typeof self !== 'undefined' ? self : this);
