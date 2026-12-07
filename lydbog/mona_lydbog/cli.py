@@ -34,7 +34,7 @@ def main(argv=None):
 
     if a.server:
         from .server import serve
-        serve(port=a.port, web_dir=a.web or "auto", out_dir=a.ud, lan=a.lan, open_browser=a.aabn)
+        serve(port=a.port, web_dir=a.web or "auto", out_dir=a.ud, lan=a.lan, open_browser=a.aabn, engine=a.motor)
         return
 
     if a.vis_stemmer:

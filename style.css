@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 :root{--g:#2f5d50;--bg:#f5f2ea;--card:#fff;--line:#ddd6c8}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:#222}

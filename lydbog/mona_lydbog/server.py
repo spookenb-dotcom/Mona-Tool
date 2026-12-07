@@ -86,7 +86,8 @@ class Job:
 
 
 class State:
-    def __init__(self, out_dir: Path, web_dir: Path | None):
+    def __init__(self, out_dir: Path, web_dir: Path | None, engine: str = "edge"):
+        self.engine = engine
         self.out_dir = out_dir
         self.web_dir = web_dir
         self.jobs: dict[str, Job] = {}
@@ -263,7 +264,7 @@ def make_handler(state: State):
             if not data.startswith(b"PK"):
                 return self._json({"fejl": "Filen er ikke en EPUB"}, 400)
             g = lambda k, d=None: (q.get(k) or [d])[0]
-            motor = g("motor", "edge")
+            motor = g("motor") or state.engine
             if motor not in ENGINES:
                 return self._json({"fejl": f"Ukendt motor {motor}"}, 400)
             try:
@@ -311,10 +312,10 @@ def lan_ip() -> str | None:
 
 
 def make_server(port: int = DEFAULT_PORT, web_dir: str | Path | None = "auto",
-                out_dir: str | Path | None = None, lan: bool = False) -> ThreadingHTTPServer:
+                out_dir: str | Path | None = None, lan: bool = False, engine: str = "edge") -> ThreadingHTTPServer:
     """Lav serveren uden at starte den (til Windows-appen og tests)."""
     wd = default_web_dir() if web_dir == "auto" else (Path(web_dir) if web_dir else None)
-    state = State(Path(out_dir) if out_dir else default_out_dir(), wd)
+    state = State(Path(out_dir) if out_dir else default_out_dir(), wd, engine)
     state.out_dir.mkdir(parents=True, exist_ok=True)
     httpd = ThreadingHTTPServer(("0.0.0.0" if lan else "127.0.0.1", port), make_handler(state))
     httpd.daemon_threads = True
@@ -323,10 +324,10 @@ def make_server(port: int = DEFAULT_PORT, web_dir: str | Path | None = "auto",
 
 
 def serve(port: int = DEFAULT_PORT, web_dir: str | Path | None = "auto", out_dir: str | Path | None = None,
-          lan: bool = False, open_browser: bool = False):
+          lan: bool = False, open_browser: bool = False, engine: str = "edge"):
     """Start serveren og bliv ved, til den stoppes (Ctrl+C)."""
     try:
-        httpd = make_server(port, web_dir, out_dir, lan)
+        httpd = make_server(port, web_dir, out_dir, lan, engine)
     except OSError:
         print(f"Port {port} er optaget. Kører Mona Tool lydbog allerede?")
         raise

@@ -68,6 +68,38 @@
       <button id="clear" class="btn danger">Ryd alt</button>
     </div>
   </section>
+
+  <section class="card" id="lydbogCard">
+    <h2>5. Lydbog</h2>
+    <p id="lbWhere" class="hint">Leder efter lydbog-værktøjet…</p>
+    <div class="row">
+      <label>Stemme
+        <select id="lbVoice"><option value="kvinde">Kvinde</option><option value="mand">Mand</option></select>
+      </label>
+      <label>Tempo
+        <select id="lbSpeed">
+          <option value="0.9">Langsom</option><option value="1.0" selected>Normal</option>
+          <option value="1.1">Lidt hurtig</option><option value="1.25">Hurtig</option>
+        </select>
+      </label>
+    </div>
+    <label class="check"><input id="lbSaveEpub" type="checkbox" checked> Gem også e-bogen (EPUB)</label>
+    <label class="check"><input id="lbTest" type="checkbox"> Kun første kapitel (hurtig prøve)</label>
+    <div class="row">
+      <button id="lbGo" class="btn primary">🎧 Lav lydbog</button>
+      <button id="lbStop" class="btn" hidden>Stop</button>
+    </div>
+    <p class="hint">Ét tryk: sider der ikke er genkendt endnu, bliver genkendt, e-bogen bygges, og lydbogen indtales.</p>
+    <progress id="lbProgress" value="0" max="1" hidden></progress>
+    <p id="lbStatus" class="hint"></p>
+    <div id="lbResult" class="row"></div>
+    <details id="lbHelp">
+      <summary>Sådan får du lydbog-værktøjet</summary>
+      <p><b>Android:</b> Brug Mona Tool-appen (APK). Den indtaler bogen med telefonens egen danske stemme, også uden internet, og gemmer lydfilerne i <i>Overførsler › Mona Tool</i>. Hvis der ikke er en dansk stemme, så installér <i>Talegenkendelse og -syntese fra Google</i> og hent dansk under telefonens indstillinger for tekst-til-tale.</p>
+      <p><b>Windows-pc:</b> Dobbeltklik på <code>lav_lydbog.bat</code> i mappen <code>lydbog</code> (eller Mona Tool-genvejen). Lad vinduet stå åbent. Så finder scanneren det selv, og lydbogen laves med Microsofts gratis danske stemmer (Christel eller Jeppe). Spørger browseren, om siden må bruge enheder på dit lokale netværk, så tryk <i>Tillad</i>.</p>
+      <p><b>iPhone eller anden mobil:</b> Start værktøjet på pc'en med <code>python -m mona_lydbog --server --lan</code> og åbn den adresse, det viser, på mobilen (samme wifi). Eller gem e-bogen og send den til pc'en.</p>
+    </details>
+  </section>
 </main>
 
 <template id="pageTpl">
@@ -122,5 +154,6 @@
 <script src="imgproc.js"></script>
 <script src="epub.js"></script>
 <script src="app.js"></script>
+<script src="lydbog.js"></script>
 </body>
 </html>
