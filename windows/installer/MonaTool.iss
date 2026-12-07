@@ -25,7 +25,7 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 DefaultDirName={autopf}\Mona
 DefaultGroupName=Mona
-; Programmet hed tidligere "Mona": brug den nye mappe i Start-menuen ved opdatering.
+; Programmet hed tidligere "Mona Tool": brug den nye mappe i Start-menuen ved opdatering.
 UsePreviousGroup=no
 DisableProgramGroupPage=yes
 DisableWelcomePage=no
@@ -58,9 +58,9 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs 
 Source: "..\LAES-MIG.txt"; DestDir: "{app}"; Flags: ignoreversion isreadme
 
 [InstallDelete]
-; Fjern genveje fra før omdøbningen fra "Mona" til "Mona".
-Type: filesandordirs; Name: "{autoprograms}\Mona"
-Type: files; Name: "{autodesktop}\Mona.lnk"
+; Fjern genveje fra før omdøbningen fra "Mona Tool" til "Mona".
+Type: filesandordirs; Name: "{autoprograms}\Mona Tool"
+Type: files; Name: "{autodesktop}\Mona Tool.lnk"
 ; Ryd gamle programfiler ved opdatering (brugerens bøger ligger i Dokumenter og røres ikke)
 Type: filesandordirs; Name: "{app}\_internal"
 
