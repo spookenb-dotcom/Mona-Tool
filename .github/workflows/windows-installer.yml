@@ -35,12 +35,30 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
+          $env:PATH = "$PWD\build\ffmpeg;$env:PATH"
+          $env:PYTHONIOENCODING = "utf-8"
+          @'
+          import asyncio, sys, edge_tts, time
+          tests = [("ascii", "Hej, dette er en test.", "+0%"),
+                   ("ascii uden rate", "Hej, dette er en test.", None),
+                   ("æøå", "Mona vågnede tidligt og så på søen.", "+0%"),
+                   ("tankestreg", "Mona vaagnede tidligt - solen stod lavt.", "+0%"),
+                   ("lang tankestreg", "Mona vaagnede tidligt \u2013 solen stod lavt.", "+0%"),
+                   ("kapiteltitel", "Kapitel 1: Morgenen", "+0%")]
+          for name, text, rate in tests:
+              kw = {"rate": rate} if rate else {}
+              try:
+                  asyncio.run(edge_tts.Communicate(text, "da-DK-ChristelNeural", **kw).save("t.mp3"))
+                  print(f"::notice::{name}: OK")
+              except Exception as e:
+                  print(f"::notice::{name}: FEJL {type(e).__name__}")
+              time.sleep(1)
+          '@ | Set-Content -Encoding utf8 "$env:RUNNER_TEMP\t.py"
+          python "$env:RUNNER_TEMP\t.py"
           python lydbog\tests\make_sample.py "$env:RUNNER_TEMP\s.epub"
           $env:PYTHONPATH = "lydbog"
-          $o = python -m mona_lydbog "$env:RUNNER_TEMP\s.epub" --kun-kapitler 1 --format mp3 -o "$env:RUNNER_TEMP\py-ud" 2>&1 | Select-Object -Last 4
+          $o = python -m mona_lydbog "$env:RUNNER_TEMP\s.epub" --kun-kapitler 1 --format mp3 -o "$env:RUNNER_TEMP\py-ud" 2>&1 | Select-Object -Last 3
           Write-Host "::notice::Python mona_lydbog edge: $($o -join ' | ')"
-          $o = python -m edge_tts --voice da-DK-ChristelNeural --rate=+0% --text "Mona vågnede tidligt – solen stod lavt." --write-media "$env:RUNNER_TEMP\r.mp3" 2>&1 | Select-Object -Last 1
-          Write-Host "::notice::edge_tts med rate+tankestreg: $(Test-Path $env:RUNNER_TEMP\r.mp3) $o"
       - name: Test installer
         shell: pwsh
         run: windows\test-installer.ps1
