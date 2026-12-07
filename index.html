@@ -8,10 +8,14 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="konto.css">
 </head>
 <body>
 <header>
-  <h1>Mona Tool</h1>
+  <div class="headRow">
+    <h1>Mona Tool</h1>
+    <a class="navLink" href="laeser.html">📚 Læs og lyt</a>
+  </div>
   <p>Fotografér bogsider, få teksten genkendt og gem bogen som e-bog (EPUB).</p>
 </header>
 
@@ -35,7 +39,8 @@
   <section class="card">
     <h2>2. Sider</h2>
     <div class="row">
-      <button id="scan" class="btn primary">📷 Scan sider</button>
+      <button id="scanFast" class="btn primary">⚡ Hurtig-scan hele bogen</button>
+      <button id="scan" class="btn">📷 Scan én side ad gangen</button>
       <label class="btn" id="cameraFallback">📷 Tag foto
         <input id="camera" type="file" accept="image/*" capture="environment" hidden>
       </label>
@@ -43,7 +48,9 @@
         <input id="files" type="file" accept="image/*" multiple hidden>
       </label>
     </div>
-    <p class="hint">Tip: Hold telefonen lige over siden, så siden fylder boksen. Brug godt lys, gerne dagslys, og undgå skygge fra telefonen. Markér hvor et nyt kapitel starter.</p>
+    <p class="hint"><b>Hurtig-scan:</b> Læg bogen under telefonen og vend bare siderne. Appen tager selv billedet, når siden ligger stille (du hører et bip). Ret rækkefølge og slet dubletter bagefter med <i>Sortér sider</i>.</p>
+    <p class="hint">Tip: Hold telefonen lige over siden, så siden fylder boksen. Brug godt lys, gerne dagslys, og undgå skygge fra telefonen. Kapitler findes automatisk, men tjek at fluebenet sidder rigtigt.</p>
+    <div class="row"><button id="sortBtn" class="btn" hidden>🔀 Sortér sider</button></div>
     <ol id="pages"></ol>
   </section>
 
@@ -54,6 +61,7 @@
       <button id="ocrAll" class="btn">Genkend alle igen</button>
     </div>
     <label class="check"><input id="enhance" type="checkbox" checked> Forbedr billedet før genkendelse (anbefalet ved mørke eller ujævnt lys)</label>
+    <label class="check"><input id="autoChap" type="checkbox" checked> Find kapitler automatisk (du kan rette bagefter)</label>
     <progress id="progress" value="0" max="1" hidden></progress>
     <p id="status" class="hint"></p>
   </section>
@@ -61,12 +69,45 @@
   <section class="card">
     <h2>4. E-bog</h2>
     <label class="check"><input id="useCover" type="checkbox" checked> Brug første side som forside-billede</label>
-    <label class="check"><input id="rmNums" type="checkbox" checked> Fjern sidetal</label>
+    <label class="check"><input id="rmNums" type="checkbox" checked> Fjern sidetal og sidehoveder</label>
     <div class="row">
       <button id="epub" class="btn primary">📘 Lav e-bog (EPUB)</button>
+      <button id="toReader" class="btn primary">📖 Åbn i læseren</button>
       <button id="txt" class="btn">Gem som tekst</button>
       <button id="clear" class="btn danger">Ryd alt</button>
     </div>
+  </section>
+
+  <section class="card" id="lydbogCard">
+    <h2>5. Lydbog</h2>
+    <p id="lbWhere" class="hint">Leder efter lydbog-værktøjet…</p>
+    <div class="row">
+      <label>Stemme
+        <select id="lbVoice"><option value="kvinde">Kvinde</option><option value="mand">Mand</option></select>
+      </label>
+      <label>Tempo
+        <select id="lbSpeed">
+          <option value="0.9">Langsom</option><option value="1.0" selected>Normal</option>
+          <option value="1.1">Lidt hurtig</option><option value="1.25">Hurtig</option>
+        </select>
+      </label>
+    </div>
+    <label class="check"><input id="lbSaveEpub" type="checkbox" checked> Gem også e-bogen (EPUB)</label>
+    <label class="check"><input id="lbTest" type="checkbox"> Kun første kapitel (hurtig prøve)</label>
+    <div class="row">
+      <button id="lbGo" class="btn primary">🎧 Lav lydbog</button>
+      <button id="lbStop" class="btn" hidden>Stop</button>
+    </div>
+    <p class="hint">Ét tryk: sider der ikke er genkendt endnu, bliver genkendt, e-bogen bygges, og lydbogen indtales.</p>
+    <progress id="lbProgress" value="0" max="1" hidden></progress>
+    <p id="lbStatus" class="hint"></p>
+    <div id="lbResult" class="row"></div>
+    <details id="lbHelp">
+      <summary>Sådan får du lydbog-værktøjet</summary>
+      <p><b>Android:</b> Brug Mona Tool-appen (APK). Den indtaler bogen med telefonens egen danske stemme, også uden internet, og gemmer lydfilerne i <i>Overførsler › Mona Tool</i>. Hvis der ikke er en dansk stemme, så installér <i>Talegenkendelse og -syntese fra Google</i> og hent dansk under telefonens indstillinger for tekst-til-tale.</p>
+      <p><b>Windows-pc:</b> Dobbeltklik på <code>lav_lydbog.bat</code> i mappen <code>lydbog</code> (eller Mona Tool-genvejen). Lad vinduet stå åbent. Så finder scanneren det selv, og lydbogen laves med Microsofts gratis danske stemmer (Christel eller Jeppe). Spørger browseren, om siden må bruge enheder på dit lokale netværk, så tryk <i>Tillad</i>.</p>
+      <p><b>iPhone eller anden mobil:</b> Start værktøjet på pc'en med <code>python -m mona_lydbog --server --lan</code> og åbn den adresse, det viser, på mobilen (samme wifi). Eller gem e-bogen og send den til pc'en.</p>
+    </details>
   </section>
 </main>
 
@@ -83,8 +124,9 @@
         <button class="down" title="Flyt ned">↓</button>
         <button class="del" title="Slet">✕</button>
       </div>
-      <label class="check"><input type="checkbox" class="chap"> Nyt kapitel starter her</label>
+      <label class="check"><input type="checkbox" class="chap"> Nyt kapitel starter her <span class="auto" hidden>(fundet automatisk)</span></label>
       <input class="chapTitle" placeholder="Kapitlets titel" hidden>
+      <small class="removed" hidden></small>
       <textarea class="text" rows="6" placeholder="Teksten vises her efter genkendelse. Du kan rette den."></textarea>
     </div>
   </li>
@@ -95,12 +137,16 @@
   <div class="camWrap" id="camWrap">
     <video id="video" playsinline muted autoplay></video>
     <div class="guide" id="guide"><i class="c tl"></i><i class="c tr"></i><i class="c br"></i><i class="c bl"></i></div>
+    <div class="camHold" id="camHold" hidden><i></i></div>
+    <img id="camLast" class="camLast" alt="Sidste billede" hidden>
   </div>
   <div class="camMsg" id="camMsg">Læg siden inden for boksen</div>
   <div class="camBar">
     <button id="camClose" class="btn">Færdig</button>
     <button id="camShot" class="shutter" aria-label="Tag billede"></button>
     <button id="camTorch" class="btn" hidden>🔦 Lys</button>
+    <button id="camAuto" class="btn">⚡ Auto: fra</button>
+    <button id="camUndo" class="btn" hidden>↶ Fortryd</button>
     <span id="camCount" class="camCount"></span>
   </div>
 </div>
@@ -117,10 +163,34 @@
   </div>
 </div>
 
+<!-- Sortering af sider -->
+<div id="sortModal" class="sortModal" hidden>
+  <div class="sortTop">
+    <div class="row">
+      <button id="sortDone" class="btn primary">✓ Færdig</button>
+      <button id="sortReverse" class="btn">⇅ Vend rækkefølge</button>
+      <button id="sortNum" class="btn">🔢 Efter sidetal</button>
+      <button id="sortMove" class="btn" disabled>↪ Flyt valgte</button>
+      <button id="sortDel" class="btn danger" disabled>✕ Slet valgte</button>
+      <button id="sortDups" class="btn">Vælg dubletter</button>
+      <button id="sortNone" class="btn" hidden>Fravælg</button>
+    </div>
+    <p id="sortInfo" class="hint">Tryk på sider for at vælge dem. Træk i ⠿ for at flytte en side.</p>
+  </div>
+  <ol id="sortGrid" class="sortGrid"></ol>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="bibliotek.js"></script>
 <script src="imgproc.js"></script>
+<script src="batch.js"></script>
 <script src="epub.js"></script>
+<script src="ordliste.js"></script>
+<script src="ocrtext.js"></script>
 <script src="app.js"></script>
+<script src="lydbog.js"></script>
+<script src="sorter.js"></script>
+<script src="konto.js"></script>
 </body>
 </html>

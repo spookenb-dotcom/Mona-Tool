@@ -17,9 +17,11 @@
     if (opts.removePageNumbers !== false) {
       // Kun første/sidste ikke-tomme linje, hvis den er et rent tal
       const idx = lines.map((l, i) => l.trim() ? i : -1).filter(i => i >= 0);
-      [idx[0], idx[idx.length - 1]].forEach(i => {
-        if (i !== undefined && /^[-–\s]*\d{1,4}[-–\s]*$/.test(lines[i])) lines[i] = '';
-      });
+      // Sidetal: "12", "– 12 –", "Side 12", og romertal ("xii") nederst
+      const num = /^[-–—\s.·•|]*(side\s*)?\d{1,4}[-–—\s.·•|]*$/i, roman = /^[-–—\s.·•]*[ivxlcdm]{1,6}[-–—\s.·•]*$/i;
+      const first = idx[0], last = idx[idx.length - 1];
+      if (first !== undefined && num.test(lines[first])) lines[first] = '';
+      if (last !== undefined && (num.test(lines[last]) || (last !== first && roman.test(lines[last])))) lines[last] = '';
     }
     const paragraphs = [];
     let cur = '';
@@ -72,17 +74,44 @@
 
   // pages: [{text, chapter?: bool, chapterTitle?: string}]
   // chapter=true markerer at et nyt kapitel starter. Tom titel = brug sidens første korte linje.
+  // Linjer som "Kapitel 3", "KAPITEL TRE", "3", "III", "Første kapitel", "Prolog"
+  const CHAPTER_LINE = /^((kapitel|kap\.?|chapter|del|bog|part)\s+[\p{L}\d]{1,12}|[\p{L}]{4,12}\s+(kapitel|del)|\d{1,3}|[IVXLC]{1,7}|prolog|epilog|forord|efterord|indledning)\.?$/iu;
+  const isTerminal = s => /[.,;!?:]$/.test(s);
+  // Fjern løbende sidehoveder/-fødder: første/sidste linje, der går igen på flere sider (tal i kanten ignoreres).
+  // Kapitelsider springes over, så overskriften bliver stående.
+  function stripRepeated(pages) {
+    const edge = t => String(t || '').split('\n').map(l => l.trim()).filter(Boolean);
+    const k = l => norm(l.replace(/^\d{1,4}\s+/, '').replace(/\s+\d{1,4}$/, ''));
+    const cand = pages.map(p => { const ls = edge(p.text); return ls.length < 3 ? [] : [ls[0], ls[ls.length - 1]]; });
+    const count = new Map();
+    cand.forEach(c => new Set(c.map(k)).forEach(x => x.length >= 3 && count.set(x, (count.get(x) || 0) + 1)));
+    return pages.map((p, i) => {
+      if (p.chapter) return p;
+      const bad = new Set(cand[i].filter(l => l.length <= 70 && !isTerminal(l) && (count.get(k(l)) || 0) >= 2));
+      if (!bad.size) return p;
+      const ls = String(p.text).split('\n'), nz = ls.map((l, j) => l.trim() ? j : -1).filter(j => j >= 0);
+      [nz[0], nz[nz.length - 1]].forEach(j => { if (j !== undefined && bad.has(ls[j].trim())) ls[j] = ''; });
+      return { ...p, text: ls.join('\n') };
+    });
+  }
+
   function buildChapters(pages, opts) {
     opts = opts || {};
     const chapters = [];
     let cur = null;
+    if (opts.removeHeaders !== false && opts.removePageNumbers !== false) pages = stripRepeated(pages);
     pages.forEach((p, i) => {
       const paras = cleanText(p.text, opts);
       const starts = p.chapter || (p.chapterTitle != null && p.chapterTitle !== false) || !cur;
       if (starts) {
         let title = (p.chapterTitle || '').trim();
         if (title) {
-          if (paras.length && norm(paras[0]) === norm(title)) paras.shift(); // overskriften står allerede i titlen
+          // Overskriften står allerede i titlen: fjern dens linjer fra teksten
+          const tk = norm(title);
+          for (let n = 0; n < 3 && paras.length > 1; n++) {
+            const pk = norm(paras[0]);
+            if (paras[0].length <= 80 && pk && (tk.includes(pk) || CHAPTER_LINE.test(paras[0].trim()))) paras.shift(); else break;
+          }
         } else if (paras.length && paras[0].length <= 60 && !/[.,;!?]$/.test(paras[0]) && paras.length > 1) {
           title = paras.shift();
         }
