@@ -1,0 +1,2 @@
+edge-tts>=7.0      # gratis neurale stemmer (kræver internet)
+piper-tts>=1.3     # offline-stemmer (valgfri)
