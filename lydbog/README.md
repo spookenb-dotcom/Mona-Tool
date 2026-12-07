@@ -4,6 +4,8 @@ Laver en lydbog ud fra en **EPUB** (fx fra scanner-modulet) eller en **tekstfil*
 Resultatet er én MP3 pr. kapitel og/eller én **M4B** med kapitelmærker og forside.
 
 ## Kom i gang på Windows
+Nemmest: hent **MonaTool-Setup.exe** under *Releases* på GitHub. Den installerer scanner, lydbog-server og ffmpeg, så du ikke skal bruge Python eller .bat-filer. Ellers:
+
 1. Installer Python 3.10+ fra python.org (sæt flueben i "Add to PATH").
 2. Installer ffmpeg: åbn PowerShell og skriv `winget install Gyan.FFmpeg`
 3. Træk en `.epub` eller `.txt` over på **lav_lydbog.bat**. Første gang installeres det, der mangler.
