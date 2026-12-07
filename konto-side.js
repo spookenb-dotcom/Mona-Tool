@@ -113,9 +113,14 @@
     const kort = s => serieKort(s, { praef: kladde.praeferencer,
       maerke: s.point ? T('{n} match', { n: s.point }) : '',
       knap: `<button class="btn vaelg${kladde.gratisSerie === s.id ? ' primary' : ''}" data-serie="${s.id}">${T(kladde.gratisSerie === s.id ? '✓ Valgt' : 'Vælg gratis')}</button>` });
-    const top = liste.slice(0, 3), resten = liste.slice(3);
+    // Top 3 på appens sprog; resten på samme sprog under "Se alle", og serierne på det andet sprog i deres egen, synlige liste.
+    const egne = liste.filter(s => serieSprog(s) === UI), andre = liste.filter(s => serieSprog(s) !== UI);
+    const forrest = egne.length ? egne : andre, bagest = egne.length ? andre : [];
+    const top = forrest.slice(0, 3), resten = forrest.slice(3);
+    const liste2 = (l, titel) => l.length ? `<details class="laaste"${l.some(s => s.id === kladde.gratisSerie) ? ' open' : ''}><summary>${titel}</summary><div class="serier">${l.map(kort).join('')}</div></details>` : '';
     $('#oSerier').innerHTML = top.map(kort).join('') +
-      (resten.length ? `<details class="laaste"${resten.some(s => s.id === kladde.gratisSerie) ? ' open' : ''}><summary>${T('Se alle {n} serier', { n: liste.length })}</summary><div class="serier">${resten.map(kort).join('')}</div></details>` : '') +
+      liste2(resten, T('Se alle {n} serier', { n: forrest.length })) +
+      liste2(bagest, T(UI === 'en' ? 'Serier på dansk ({n})' : 'Serier på engelsk ({n})', { n: bagest.length })) +
       (liste.length < KAT.SERIER.length ? `<p class="hint">${TN(KAT.SERIER.length - liste.length, '1 serie er skjult på grund af hede-valget.', '{n} serier er skjult på grund af hede-valget.')}</p>` : '') + eksempelNote();
     $('#oOpret').disabled = !kladde.gratisSerie;
   }

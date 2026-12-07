@@ -424,6 +424,8 @@
     '✓ Valgt': '✓ Chosen',
     'Vælg gratis': 'Choose free',
     'Se alle {n} serier': 'See all {n} series',
+    'Serier på dansk ({n})': 'Series in Danish ({n})',
+    'Serier på engelsk ({n})': 'Series in English ({n})',
     '1 serie er skjult på grund af hede-valget.': '1 series is hidden because of the heat choice.',
     '{n} serier er skjult på grund af hede-valget.': '{n} series are hidden because of the heat choice.',
     'Vi sender en kode til din e-mail, så du kan logge ind på mobil og pc. Ingen adgangskode.': 'We send a code to your e-mail so you can log in on phone and PC. No password.',
