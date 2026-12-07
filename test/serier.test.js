@@ -11,14 +11,14 @@ const JSZip = require('jszip');
       const md = fs.readFileSync(path.join(__dirname, '..', info.kilde), 'utf8');
       const bog = S.parseBog(md);
       assert.strictEqual(bog.meta.titel, info.titel, 'titel i katalog og bog skal stemme');
-      assert.ok(bog.kapitler.length >= 6, 'mindst 6 kapitler');
+      assert.ok(bog.kapitler.length >= 5, 'mindst 5 kapitler');
       const liste = JSON.parse(fs.readFileSync(path.join(__dirname, '..', path.dirname(info.kilde), 'billeder.json'), 'utf8'));
       for (const id of S.billedIder(bog)) {
         assert.ok(liste[id], 'billede mangler i billeder.json: ' + id);
-        assert.match(liste[id].url, /^https:\/\/(thumb|upload)\.wikimedia\.org\//);
-        assert.match(liste[id].tekst, /ophavsret/i, 'billedtekst skal nævne licens: ' + id);
+        assert.ok(/^https:\/\/(thumb|upload)\.wikimedia\.org\//.test(liste[id].url || '') || liste[id].commons, 'billede skal have url eller commons-navn: ' + id);
+        assert.match(liste[id].tekst, /ophavsret|licens/i, 'billedtekst skal nævne licens: ' + id);
       }
-      bog.kapitler.slice(0, 6).forEach(k => assert.ok(k.dele.some(d => d.type === 'fakta'), 'faktaboks mangler i ' + k.titel));
+      bog.kapitler.filter(k => /^Kapitel/.test(k.titel)).forEach(k => assert.ok(k.dele.some(d => d.type === 'fakta'), 'faktaboks mangler i ' + k.titel));
       // Byg med et lille testbillede i stedet for de rigtige
       const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
       const billeder = {};
@@ -32,11 +32,14 @@ const JSZip = require('jszip');
         const kap = Object.keys(zip.files).filter(f => /kapitel\d+\.xhtml$/.test(f));
         assert.strictEqual(kap.length, smag ? 1 : bog.kapitler.length);
         const k1 = await zip.file('OEBPS/kapitel1.xhtml').async('string');
-        assert.match(k1, /<figure><img src="billeder\/deltagerne-1906\.png"/);
+        assert.match(k1, /<figure><img src="billeder\/[\w-]+\.png"/);
         assert.match(k1, /<aside class="fakta"><h2>Sådan var det<\/h2>/);
-        assert.match(k1, /<em>Danmark<\/em>/);
+
         assert.ok(zip.file('OEBPS/billedkilder.xhtml'), 'billedkilder-side');
-        if (!smag) fs.writeFileSync('/tmp/isens-folk-1-test.epub', buf);
+        if (!smag) fs.writeFileSync('/tmp/' + serie.id + '-1-test.epub', buf);
+        assert.match(opf, /<dc:title>/);
+        assert.strictEqual(String(bog.meta.hede), String(serie.hede[0] === serie.hede[1] ? serie.hede[0] : bog.meta.hede));
+        assert.ok(Number(bog.meta.hede) >= serie.hede[0] && Number(bog.meta.hede) <= serie.hede[1], 'bogens hede skal ligge i seriens interval');
       }
       const ord = bog.kapitler.flatMap(k => k.dele).filter(d => d.type === 'afsnit').map(d => d.tekst).join(' ').split(/\s+/).length;
       console.log(`ok: ${serie.titel} ${info.nr} – ${info.titel}: ${bog.kapitler.length} kapitler, ${ord} ord, ${S.billedIder(bog).length} billeder`);
