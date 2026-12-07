@@ -48,7 +48,28 @@
         ${knap || ''}
       </div></div>`;
   }
-  function eksempelNote() { return KAT.UDKAST ? '<p class="hint eksempel">Serierne er i udkast, og bøgerne er ikke skrevet endnu.</p>' : ''; }
+  function eksempelNote() { return KAT.UDKAST ? '<p class="hint eksempel">Serierne er i udkast. Indtil videre er kun første bog af Isens folk skrevet.</p>' : ''; }
+  // Knapper til de bøger, der er skrevet. Ejer man serien, får man hele bogen, ellers første kapitel.
+  function bogKnapper(s, ejer) {
+    const b = s.boeger || [];
+    if (!b.length) return '<p class="hint">4–6 bøger · første bog er under skrivning</p>';
+    return '<div class="row">' + b.map(x => `<button class="btn${ejer ? ' primary' : ''}" data-laes="${s.id}" data-nr="${x.nr}"${ejer ? '' : ' data-smag="1"'}>${ejer ? `📖 Læs bog ${x.nr}: ${esc(x.titel)}` : `Læs første kapitel gratis`}</button>`).join('') +
+      `</div><p class="hint">${b.length} af ${s.antalBoeger || '4–6'} bøger udgivet · med historiske billeder · kan læses højt</p><p class="hint laesStatus" data-status="${s.id}"></p>`;
+  }
+  async function laesBog(knap) {
+    const s = KAT.SERIER.find(x => x.id === knap.dataset.laes);
+    const st = document.querySelector(`[data-status="${s.id}"]`);
+    const vis = t => { if (st) st.textContent = t; };
+    knap.disabled = true;
+    try {
+      const id = await window.MonaSerier.aabn(s, Number(knap.dataset.nr), { smagsproeve: !!knap.dataset.smag, status: vis });
+      location.href = 'laeser.html#bog=' + id;
+    } catch (e) {
+      vis('Bogen kunne ikke åbnes: ' + e.message + '. Kræver internet første gang.');
+      knap.disabled = false;
+    }
+  }
+  document.addEventListener('click', e => { const k = e.target.closest('[data-laes]'); if (k) laesBog(k); });
   function anbefalinger(k) {
     const serier = KAT.anbefal(KAT.SERIER, k.praeferencer, [k.gratisSerie], filter(k)).filter(s => s.point > 0).slice(0, 3);
     const klassikere = KAT.anbefal(KAT.KLASSIKERE, k.praeferencer).filter(b => b.point > 0).slice(0, 4);
@@ -154,9 +175,9 @@
     const laaste = synlige.filter(s => !K.harSerie(k, s.id));
     $('#kSerier').innerHTML = egne.map(s => serieKort(s, { praef: k.praeferencer,
       maerke: s.id === k.gratisSerie ? 'Din gratis serie' : 'Premium',
-      knap: '<p class="hint">4–6 bøger · første bog er under skrivning</p>' })).join('') +
+      knap: bogKnapper(s, true) })).join('') +
       (laaste.length ? `<details class="laaste"><summary>${laaste.length} serier mere: første kapitel gratis, hele serien med Premium</summary><div class="serier">` +
-        laaste.map(s => serieKort(s, { praef: k.praeferencer, maerke: '🔒 Premium' })).join('') + '</div></details>' : '') + eksempelNote();
+        laaste.map(s => serieKort(s, { praef: k.praeferencer, maerke: '🔒 Premium', knap: (s.boeger || []).length ? bogKnapper(s, false) : '' })).join('') + '</div></details>' : '') + eksempelNote();
 
     $('#kAnbefalet').innerHTML = anbefalinger(k);
 
