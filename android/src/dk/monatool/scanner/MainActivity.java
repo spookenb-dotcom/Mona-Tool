@@ -18,6 +18,8 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
 import android.view.Window;
+import android.webkit.JsResult;
+import android.webkit.WebResourceError;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -31,10 +33,13 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class MainActivity extends Activity {
     static final String START_URL = "https://spookenb-dotcom.github.io/Mona-Tool/";
     static final String HOST = "spookenb-dotcom.github.io";
+    static final int MIN_WEBVIEW = 90;
     static final int REQ_CAM_WEB = 1, REQ_CAM_CHOOSER = 2, REQ_STORAGE = 3, REQ_FILES = 10;
 
     // Fanger web-appens downloads (blob-links) og sender filen til Android.
@@ -77,6 +82,10 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return handleUrl(url); }
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return handleUrl(r.getUrl().toString()); }
             @Override public void onPageFinished(WebView v, String url) { v.evaluateJavascript(SHIM, null); }
+            // Ingen forbindelse (fx første start uden net): vis en dansk side med "Prøv igen" i stedet for Chromes engelske fejlside.
+            public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                if (r.isForMainFrame()) showOffline(v);
+            }
         });
 
         web.setWebChromeClient(new WebChromeClient() {
@@ -88,6 +97,21 @@ public class MainActivity extends Activity {
                     if (hasCam()) { req.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE}); }
                     else { pendingWebPerm = req; requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAM_WEB); }
                 }});
+            }
+            // Web-appens alert()/confirm() som almindelige danske dialoger (ellers står der "The page at ... says").
+            @Override public boolean onJsAlert(WebView v, String url, String msg, final JsResult res) {
+                new AlertDialog.Builder(MainActivity.this).setTitle("Mona Tool").setMessage(msg).setCancelable(false)
+                    .setPositiveButton("OK", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { res.confirm(); } })
+                    .show();
+                return true;
+            }
+            @Override public boolean onJsConfirm(WebView v, String url, String msg, final JsResult res) {
+                new AlertDialog.Builder(MainActivity.this).setTitle("Mona Tool").setMessage(msg)
+                    .setPositiveButton("OK", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { res.confirm(); } })
+                    .setNegativeButton("Annuller", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { res.cancel(); } })
+                    .setOnCancelListener(new DialogInterface.OnCancelListener() { public void onCancel(DialogInterface d) { res.cancel(); } })
+                    .show();
+                return true;
             }
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -101,6 +125,60 @@ public class MainActivity extends Activity {
         });
 
         if (b != null) web.restoreState(b); else web.loadUrl(START_URL);
+        cleanShared();
+        checkWebViewVersion();
+    }
+
+    static final String OFFLINE_HTML = "<!DOCTYPE html><html lang='da'><head><meta charset='utf-8'>"
+        + "<meta name='viewport' content='width=device-width,initial-scale=1'><style>"
+        + "body{font-family:sans-serif;background:#f5f2ea;color:#222;margin:0;padding:48px 24px;text-align:center}"
+        + "h1{color:#2f5d50;font-size:1.5em}p{font-size:1.1em;line-height:1.5}"
+        + "button{background:#2f5d50;color:#fff;border:0;border-radius:10px;font-size:1.2em;padding:14px 28px;margin-top:16px}"
+        + "</style></head><body><h1>Ingen forbindelse</h1>"
+        + "<p>Mona Tool skal bruge internet første gang, den starter. Tjek at wifi eller mobildata er slået til.</p>"
+        + "<button onclick=\"location.href='" + START_URL + "'\">Prøv igen</button>"
+        + "<p style='font-size:.9em;color:#666'>Appen prøver selv igen om lidt.</p>"
+        + "<script>setTimeout(function(){location.href='" + START_URL + "'},15000)</script></body></html>";
+
+    void showOffline(WebView v) {
+        v.stopLoading();
+        v.loadDataWithBaseURL("about:blank", OFFLINE_HTML, "text/html", "utf-8", null);
+    }
+
+    /** Fjerner gamle fotos og delte filer (kamerabilleder fylder flere MB hver). */
+    void cleanShared() {
+        File[] files = PhotoProvider.dir(this).listFiles();
+        if (files == null) return;
+        long cutoff = System.currentTimeMillis() - 2L * 24 * 3600 * 1000;
+        for (File f : files) if (f.lastModified() < cutoff || f.length() == 0) f.delete();
+    }
+
+    /** Tekstgenkendelsen kræver en nogenlunde ny "Android System WebView". Advar, hvis telefonens er for gammel. */
+    void checkWebViewVersion() {
+        int major = 0;
+        try {
+            Matcher m = Pattern.compile("Chrome/(\\d+)").matcher(WebSettings.getDefaultUserAgent(this));
+            if (m.find()) major = Integer.parseInt(m.group(1));
+        } catch (Exception e) { return; }
+        if (major == 0 || major >= MIN_WEBVIEW) return;
+        // Højst hver tredje dag, så advarslen ikke kommer ved hver start.
+        android.content.SharedPreferences sp = getSharedPreferences("mona", MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        if (now - sp.getLong("webviewWarned", 0) < 3L * 24 * 3600 * 1000) return;
+        sp.edit().putLong("webviewWarned", now).apply();
+        new AlertDialog.Builder(this)
+            .setTitle("Opdater Android System WebView")
+            .setMessage("Telefonens WebView er version " + major + ". Tekstgenkendelsen virker måske ikke, før den er opdateret.\n\n"
+                + "Åbn Google Play, søg efter \"Android System WebView\" og tryk Opdater. Opdater også Google Chrome, hvis den findes.")
+            .setPositiveButton("Åbn Google Play", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.google.android.webview"))); }
+                catch (ActivityNotFoundException e) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.google.android.webview"))); }
+                    catch (ActivityNotFoundException e2) { /* ignorér */ }
+                }
+            }})
+            .setNegativeButton("Senere", null)
+            .show();
     }
 
     boolean hasCam() { return checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED; }
