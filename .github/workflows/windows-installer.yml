@@ -1,0 +1,15 @@
+name: Windows-installer
+on:
+  push:
+    branches: ['claude/project-thread-1mz2up']
+jobs:
+  probe:
+    runs-on: windows-latest
+    steps:
+      - shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          echo "::notice::iscc=$($iscc.Source); python=$(python --version); choco=$(choco --version)"
+          if (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") { echo "::notice::Inno found in Program Files (x86)" }
+          if (Test-Path "C:\Program Files (x86)\Inno Setup 6\Languages\Danish.isl") { echo "::notice::Danish.isl found" }
+          echo "::notice::edge=$(Test-Path 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')"
