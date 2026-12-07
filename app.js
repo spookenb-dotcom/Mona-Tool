@@ -120,6 +120,7 @@ function render() {
     };
     ol.appendChild(li);
   });
+  $('#sortBtn').hidden = pages.length < 2;
   status(pages.length ? `${pages.length} side(r), ${pages.filter(p => p.ocrDone).length} genkendt.` : 'Ingen sider endnu.');
 }
 function move(i, d) {
@@ -177,8 +178,9 @@ function editCorners(origBlob, corners) {
 
 // ---------- Kamera med boks ----------
 const PAGE_RATIO = 0.7; // bredde/højde for en typisk bogside
-let stream = null, camTimer = null, shots = 0;
-async function openCamera() {
+let stream = null, camTimer = null, shots = 0, autoMode = false, wakeLock = null;
+async function openCamera(auto) {
+  autoMode = !!auto;
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: false,
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
@@ -187,13 +189,16 @@ async function openCamera() {
     $('#camera').click(); return;
   }
   const v = $('#video'); v.srcObject = stream; await v.play().catch(() => {});
-  $('#camModal').hidden = false; shots = 0; $('#camCount').textContent = '';
+  $('#camModal').hidden = false; shots = 0; $('#camCount').textContent = ''; sessionJobs = [];
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; }).catch(() => {});
+  detector.reset(); setAuto(autoMode);
   const track = stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
   $('#camTorch').hidden = !caps.torch; let torch = false;
   $('#camTorch').onclick = () => { torch = !torch; track.applyConstraints({ advanced: [{ torch }] }).catch(() => {}); };
   layoutCam(); window.addEventListener('resize', layoutCam);
-  camTimer = setInterval(checkFrame, 500);
+  startTimer();
 }
+function startTimer() { clearInterval(camTimer); camTimer = setInterval(autoMode ? checkFrameAuto : checkFrame, autoMode ? 200 : 500); }
 // Placér boksen midt i videoen (i procent, så den passer til videoens pixels)
 function guideRect() {
   const v = $('#video'), vw = v.videoWidth || 1080, vh = v.videoHeight || 1920;
@@ -228,21 +233,27 @@ function checkFrame() {
   $('#camMsg').textContent = msg;
   $('#guide').classList.toggle('ok', ok); $('#guide').classList.toggle('bad', !ok);
 }
+// Find siden inden for boksen (lidt luft rundt om); ellers bruges boksen selv
+async function cornersInGuide(blob, c, g, k, box) {
+  const img = await blobToImg(blob), s = img.width / c.width;
+  let corners = box.map(([x, y]) => [x * s, y * s]);
+  try {
+    const found = MonaImg.findPage(img);
+    const tol = g.w * k * s * 0.18;
+    if (found && sane(found, img.width, img.height) && found.every((p, i) => Math.hypot(p[0] - corners[i][0], p[1] - corners[i][1]) < tol * 1.6)) corners = found;
+  } catch (e) { console.warn(e); }
+  return corners;
+}
 async function shoot() {
+  if (autoMode) return quickShot(true);
+  detector.shot(guideThumb(), performance.now()); // så Auto ikke tager samme side igen
   const c = grabFrame(), g = guideRect(), k = c.width / g.vw;
   const box = [[g.x, g.y], [g.x + g.w, g.y], [g.x + g.w, g.y + g.h], [g.x, g.y + g.h]].map(([x, y]) => [x * k, y * k]);
   // flash-effekt
   $('#camWrap').style.opacity = .3; setTimeout(() => $('#camWrap').style.opacity = 1, 120);
   let blob = await canvasToBlob(c);
   if (Math.max(c.width, c.height) > 2600) blob = await prepareImage(blob);
-  const img = await blobToImg(blob), s = img.width / c.width;
-  let corners = box.map(([x, y]) => [x * s, y * s]);
-  // Find siden inden for boksen (lidt luft rundt om)
-  try {
-    const found = MonaImg.findPage(img);
-    const tol = g.w * k * s * 0.18;
-    if (found && sane(found, img.width, img.height) && found.every((p, i) => Math.hypot(p[0] - corners[i][0], p[1] - corners[i][1]) < tol * 1.6)) corners = found;
-  } catch (e) { console.warn(e); }
+  const corners = await cornersInGuide(blob, c, g, k, box);
   clearInterval(camTimer);
   const r = await editCorners(blob, corners);
   camTimer = setInterval(checkFrame, 500);
@@ -254,6 +265,92 @@ async function shoot() {
 function closeCamera() {
   clearInterval(camTimer); window.removeEventListener('resize', layoutCam);
   if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('#camModal').hidden = true;
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  if (queue.length || busy) status(`Behandler de sidste ${queue.length + 1} billede(r)…`);
+  queueDone().then(render);
+}
+
+// ---------- Hurtig-scanning (serie): tager selv billedet når siden er vendt ----------
+let detector = MonaBatch.createDetector(), queue = [], busy = false, sessionJobs = [], drainWaiters = [];
+function setAuto(on) {
+  autoMode = on;
+  $('#camAuto').classList.toggle('on', on); $('#camAuto').textContent = on ? '⚡ Auto: til' : '⚡ Auto: fra';
+  $('#camUndo').hidden = !on || !sessionJobs.length; $('#camHold').hidden = !on;
+  if (!on) $('#camLast').hidden = true;
+  if (stream) startTimer();
+}
+function guideThumb() {
+  const c = grabFrame(360), g = guideRect(), k = c.width / g.vw;
+  const img = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+  return MonaBatch.thumb(img, { x: g.x * k, y: g.y * k, w: g.w * k, h: g.h * k });
+}
+function checkFrameAuto() {
+  const v = $('#video'); if (!v.videoWidth || !stream) return;
+  const t = guideThumb(), r = detector.feed(t, performance.now());
+  const msgs = {
+    dark: '🌑 For mørkt. Find mere lys' + ($('#camTorch').hidden ? '' : ' eller tænd 🔦'),
+    turn: sessionJobs.length ? '📖 Vend siden' : '📖 Læg bogen i boksen',
+    moving: '✋ Hold stille…', hold: '⏳ Holder stille…', capture: '📸'
+  };
+  $('#camMsg').textContent = msgs[r.state];
+  $('#camHold').firstElementChild.style.width = (r.state === 'hold' ? r.progress * 100 : 0) + '%';
+  $('#guide').classList.toggle('ok', r.state === 'hold' || r.state === 'capture');
+  $('#guide').classList.toggle('bad', r.state === 'dark');
+  if (r.capture) quickShot(false);
+}
+let audioCtx = null;
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), gn = audioCtx.createGain(); o.frequency.value = 1100; gn.gain.value = 0.08;
+    o.connect(gn).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.07);
+  } catch (e) { /* lyd er ikke vigtig */ }
+}
+// Tag billedet med det samme (uden hjørne-redigering) og behandl det i baggrunden
+async function quickShot(manual) {
+  if (!stream) return;
+  const c = grabFrame(), g = guideRect(), k = c.width / g.vw;
+  if (manual) detector.shot(guideThumb(), performance.now());
+  $('#camWrap').style.opacity = .3; setTimeout(() => $('#camWrap').style.opacity = 1, 120);
+  if (navigator.vibrate) navigator.vibrate(40); beep();
+  const blob = await canvasToBlob(c);
+  const last = $('#camLast'); if (last.src) URL.revokeObjectURL(last.src);
+  last.src = URL.createObjectURL(blob); last.hidden = false;
+  const job = { id: null, blob, c: { width: c.width, height: c.height }, g, k }; c.width = c.height = 0;
+  queue.push(job); sessionJobs.push(job); shots++; updateCount(); drain();
+}
+function updateCount() {
+  $('#camCount').textContent = shots + ' side(r)' + (queue.length > 1 ? ` · behandler ${queue.length}` : '');
+  $('#camUndo').hidden = !autoMode || !sessionJobs.length;
+}
+async function drain() {
+  if (busy) return; busy = true;
+  while (queue.length) {
+    const job = queue[0];
+    try {
+      let blob = job.blob;
+      if (Math.max(job.c.width, job.c.height) > 2600) blob = await prepareImage(blob);
+      const box = [[job.g.x, job.g.y], [job.g.x + job.g.w, job.g.y], [job.g.x + job.g.w, job.g.y + job.g.h], [job.g.x, job.g.y + job.g.h]].map(([x, y]) => [x * job.k, y * job.k]);
+      const corners = await cornersInGuide(blob, job.c, job.g, job.k, box);
+      if (!job.cancelled) {
+        const p = newPage(blob); p.corners = corners; await applyCorners(p);
+        pages.push(p); job.id = p.id; await savePage(p); await saveOrder();
+        if (!stream) render();
+      }
+    } catch (e) { console.error(e); }
+    queue.shift(); updateCount();
+  }
+  busy = false; drainWaiters.splice(0).forEach(f => f());
+}
+const queueDone = () => (queue.length || busy) ? new Promise(r => drainWaiters.push(r)) : Promise.resolve();
+async function undoShot() {
+  const job = sessionJobs.pop(); if (!job) return;
+  job.cancelled = true; shots = Math.max(0, shots - 1); detector.undo();
+  await queueDone();
+  const i = pages.findIndex(p => p.id === job.id);
+  if (i >= 0) { const [p] = pages.splice(i, 1); URL.revokeObjectURL(p.url); await tx('pages', 'readwrite', s => s.delete(p.id)); await saveOrder(); }
+  $('#camLast').hidden = true; updateCount();
+  $('#camMsg').textContent = '↶ Sidste billede fjernet. Læg siden i boksen igen';
 }
 
 // ---------- Tekstgenkendelse (Tesseract.js) ----------
@@ -322,8 +419,11 @@ function makeTxt() {
 
 // ---------- Opstart ----------
 const hasLiveCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext;
-$('#scan').hidden = !hasLiveCam; $('#cameraFallback').hidden = hasLiveCam;
-$('#scan').onclick = openCamera;
+$('#scan').hidden = $('#scanFast').hidden = !hasLiveCam; $('#cameraFallback').hidden = hasLiveCam;
+$('#scan').onclick = () => openCamera(false);
+$('#scanFast').onclick = () => openCamera(true);
+$('#camAuto').onclick = () => setAuto(!autoMode);
+$('#camUndo').onclick = () => undoShot().catch(console.error);
 $('#camShot').onclick = () => shoot().catch(e => { console.error(e); alert('Kunne ikke tage billedet: ' + e.message); });
 $('#camClose').onclick = closeCamera;
 $('#camera').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
@@ -338,5 +438,16 @@ $('#clear').onclick = async () => {
   await tx('pages', 'readwrite', s => s.clear()); await saveOrder(); render();
 };
 ['#title', '#author', '#lang'].forEach(s => $(s).addEventListener('change', saveMeta));
+// Til sortering (sorter.js)
+window.MonaApp = {
+  get pages() { return pages; },
+  async setOrder(arr) { pages = arr; await saveOrder(); render(); },
+  async remove(ids) {
+    const set = new Set(ids);
+    pages.filter(p => set.has(p.id)).forEach(p => URL.revokeObjectURL(p.url));
+    pages = pages.filter(p => !set.has(p.id));
+    await tx('pages', 'readwrite', s => ids.forEach(id => s.delete(id))); await saveOrder(); render();
+  }
+};
 load();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');

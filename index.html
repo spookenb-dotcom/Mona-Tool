@@ -35,7 +35,8 @@
   <section class="card">
     <h2>2. Sider</h2>
     <div class="row">
-      <button id="scan" class="btn primary">📷 Scan sider</button>
+      <button id="scanFast" class="btn primary">⚡ Hurtig-scan hele bogen</button>
+      <button id="scan" class="btn">📷 Scan én side ad gangen</button>
       <label class="btn" id="cameraFallback">📷 Tag foto
         <input id="camera" type="file" accept="image/*" capture="environment" hidden>
       </label>
@@ -43,7 +44,9 @@
         <input id="files" type="file" accept="image/*" multiple hidden>
       </label>
     </div>
+    <p class="hint"><b>Hurtig-scan:</b> Læg bogen under telefonen og vend bare siderne. Appen tager selv billedet, når siden ligger stille (du hører et bip). Ret rækkefølge og slet dubletter bagefter med <i>Sortér sider</i>.</p>
     <p class="hint">Tip: Hold telefonen lige over siden, så siden fylder boksen. Brug godt lys, gerne dagslys, og undgå skygge fra telefonen. Markér hvor et nyt kapitel starter.</p>
+    <div class="row"><button id="sortBtn" class="btn" hidden>🔀 Sortér sider</button></div>
     <ol id="pages"></ol>
   </section>
 
@@ -95,12 +98,16 @@
   <div class="camWrap" id="camWrap">
     <video id="video" playsinline muted autoplay></video>
     <div class="guide" id="guide"><i class="c tl"></i><i class="c tr"></i><i class="c br"></i><i class="c bl"></i></div>
+    <div class="camHold" id="camHold" hidden><i></i></div>
+    <img id="camLast" class="camLast" alt="Sidste billede" hidden>
   </div>
   <div class="camMsg" id="camMsg">Læg siden inden for boksen</div>
   <div class="camBar">
     <button id="camClose" class="btn">Færdig</button>
     <button id="camShot" class="shutter" aria-label="Tag billede"></button>
     <button id="camTorch" class="btn" hidden>🔦 Lys</button>
+    <button id="camAuto" class="btn">⚡ Auto: fra</button>
+    <button id="camUndo" class="btn" hidden>↶ Fortryd</button>
     <span id="camCount" class="camCount"></span>
   </div>
 </div>
@@ -117,10 +124,29 @@
   </div>
 </div>
 
+<!-- Sortering af sider -->
+<div id="sortModal" class="sortModal" hidden>
+  <div class="sortTop">
+    <div class="row">
+      <button id="sortDone" class="btn primary">✓ Færdig</button>
+      <button id="sortReverse" class="btn">⇅ Vend rækkefølge</button>
+      <button id="sortNum" class="btn">🔢 Efter sidetal</button>
+      <button id="sortMove" class="btn" disabled>↪ Flyt valgte</button>
+      <button id="sortDel" class="btn danger" disabled>✕ Slet valgte</button>
+      <button id="sortDups" class="btn">Vælg dubletter</button>
+      <button id="sortNone" class="btn" hidden>Fravælg</button>
+    </div>
+    <p id="sortInfo" class="hint">Tryk på sider for at vælge dem. Træk i ⠿ for at flytte en side.</p>
+  </div>
+  <ol id="sortGrid" class="sortGrid"></ol>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="imgproc.js"></script>
+<script src="batch.js"></script>
 <script src="epub.js"></script>
 <script src="app.js"></script>
+<script src="sorter.js"></script>
 </body>
 </html>
