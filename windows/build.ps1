@@ -51,14 +51,14 @@ if (-not (Test-Path "$web\index.html")) { throw "Fandt ikke web-scanneren (index
 # 4. Programmet (PyInstaller, én mappe)
 $sep = ';'
 Run PyInstaller { python -m PyInstaller --noconfirm --clean --windowed --name MonaTool `
-  --icon windows\mona-tool.ico `
+  --icon "$root\windows\mona-tool.ico" `
   --distpath "$build\dist" --workpath "$build\work" --specpath $build `
-  --paths lydbog `
+  --paths "$root\lydbog" `
   --collect-submodules mona_lydbog --collect-all edge_tts `
   --add-data "$web${sep}web" `
   --add-binary "$ffdir\ffmpeg.exe${sep}ffmpeg" --add-binary "$ffdir\ffprobe.exe${sep}ffmpeg" `
   --add-data "$ffdir\LICENSE-ffmpeg.txt${sep}ffmpeg" `
-  windows\launcher\mona_tool_app.py }
+  "$root\windows\launcher\mona_tool_app.py" }
 if (-not (Test-Path "$build\dist\MonaTool\MonaTool.exe")) { throw "PyInstaller lavede ingen MonaTool.exe" }
 
 # 5. Installeren (Inno Setup)
