@@ -7,17 +7,17 @@ $root = Resolve-Path "$PSScriptRoot\.."
 $tmp = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
 function Note($m) { Write-Host "::notice::$m" }
 function Fail($m) { Write-Host "::error::$m"; throw $m }
-if (-not $Installer) { $Installer = (Get-ChildItem "$root\dist\MonaTool-Setup-*.exe" | Select-Object -First 1).FullName }
+if (-not $Installer) { $Installer = (Get-ChildItem "$root\dist\Mona-Setup-*.exe" | Select-Object -First 1).FullName }
 Note ("Installer: {0} ({1:N1} MB)" -f (Split-Path $Installer -Leaf), ((Get-Item $Installer).Length / 1MB))
 
 # 1. Installer stille for den aktuelle bruger
 $p = Start-Process $Installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/TASKS=desktopicon', "/LOG=$tmp\install.log" -Wait -PassThru
 if ($p.ExitCode -ne 0) { Get-Content "$tmp\install.log" -Tail 30; Fail "Installer sluttede med kode $($p.ExitCode)" }
-$dir = "$env:LOCALAPPDATA\Programs\Mona Tool"
+$dir = "$env:LOCALAPPDATA\Programs\Mona"
 $app = "$dir\MonaTool.exe"
 if (-not (Test-Path $app)) { Fail "MonaTool.exe blev ikke installeret i $dir" }
-$lnk = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Mona Tool\Mona Tool.lnk"
-$desk = [Environment]::GetFolderPath('Desktop') + '\Mona Tool.lnk'
+$lnk = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Mona\Mona.lnk"
+$desk = [Environment]::GetFolderPath('Desktop') + '\Mona.lnk'
 Note ("Installeret: {0:N0} MB i {1}. Start-menu-genvej: {2}. Skrivebord: {3}" -f `
   ((Get-ChildItem $dir -Recurse | Measure-Object Length -Sum).Sum / 1MB), $dir, (Test-Path $lnk), (Test-Path $desk))
 if (-not (Test-Path $lnk)) { Fail "Genvej i Start-menuen mangler" }
@@ -29,11 +29,11 @@ $status = $null
 foreach ($i in 1..60) {
   try { $status = Invoke-RestMethod http://127.0.0.1:8765/api/status -TimeoutSec 2; break } catch { Start-Sleep 1 }
 }
-if (-not $status) { Get-Content "$env:LOCALAPPDATA\Mona Tool\mona-tool.log" -ErrorAction SilentlyContinue; Fail "Serveren svarede ikke" }
+if (-not $status) { Get-Content "$env:LOCALAPPDATA\Mona\mona-tool.log" -ErrorAction SilentlyContinue; Fail "Serveren svarede ikke" }
 Note "Server svarer: version $($status.version), ffmpeg=$($status.ffmpeg), mappe=$($status.mappe)"
 if (-not $status.ffmpeg) { Fail "Den medfølgende ffmpeg blev ikke fundet" }
 $page = Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing
-if ($page.Content -notmatch 'Mona Tool') { Fail "Scanneren blev ikke serveret på /" }
+if ($page.Content -notmatch 'Mona') { Fail "Scanneren blev ikke serveret på /" }
 Note "Scanneren serveres på http://localhost:8765/ ($($page.Content.Length) tegn)"
 
 # 3. Lav en lydbog af prøvebogen (rigtig dansk stemme; bip-motor hvis nettet til Microsoft svigter)
@@ -52,7 +52,7 @@ if ($job.tilstand -ne 'færdig') {
   Write-Host "::warning::Edge-stemmen fejlede ($($job.besked)). Prøver bip-motoren for at teste resten."
   $job = Run-Job 'tone'
 }
-if ($job.tilstand -ne 'færdig') { Get-Content "$env:LOCALAPPDATA\Mona Tool\mona-tool.log" -Tail 40; Fail "Lydbog fejlede: $($job.besked)" }
+if ($job.tilstand -ne 'færdig') { Get-Content "$env:LOCALAPPDATA\Mona\mona-tool.log" -Tail 40; Fail "Lydbog fejlede: $($job.besked)" }
 foreach ($f in $job.filer) { Note ("Lydbog-fil: {0} ({1:N0} KB)" -f $f.navn, ($f.bytes / 1KB)) }
 if (-not ($job.filer | Where-Object { $_.navn -like '*.m4b' -and $_.bytes -gt 10000 })) { Fail "Ingen M4B" }
 $dl = "$tmp\hentet.m4b"

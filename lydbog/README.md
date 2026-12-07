@@ -1,10 +1,10 @@
-# Mona Tool – lydbogsmodul (version 0.1)
+# Mona – lydbogsmodul (version 0.1)
 
 Laver en lydbog ud fra en **EPUB** (fx fra scanner-modulet) eller en **tekstfil** fra en scanning.
 Resultatet er én MP3 pr. kapitel og/eller én **M4B** med kapitelmærker og forside.
 
 ## Kom i gang på Windows
-Nemmest: hent **MonaTool-Setup.exe** under *Releases* på GitHub. Den installerer scanner, lydbog-server og ffmpeg, så du ikke skal bruge Python eller .bat-filer. Ellers:
+Nemmest: hent **Mona-Setup.exe** under *Releases* på GitHub. Den installerer scanner, lydbog-server og ffmpeg, så du ikke skal bruge Python eller .bat-filer. Ellers:
 
 1. Installer Python 3.10+ fra python.org (sæt flueben i "Add to PATH").
 2. Installer ffmpeg: åbn PowerShell og skriv `winget install Gyan.FFmpeg`
@@ -26,7 +26,7 @@ python -m mona_lydbog --server --motor piper              # serveren bruger offl
 ```
 
 ## Lydbog-serveren
-Kører kun på denne pc (127.0.0.1), medmindre `--lan` er sat. Scanneren sender EPUB'en til `POST /api/lydbog`, følger med på `GET /api/job/<id>` og henter M4B og en ZIP med MP3-filerne. Lydbøgerne gemmes i `Dokumenter\Mona Tool\Lydbøger\<titel> - lydbog\` sammen med EPUB'en. Kun scanneren på GitHub Pages og sider på localhost må bruge serveren. Fra Python: `from mona_lydbog.server import serve, make_server`.
+Kører kun på denne pc (127.0.0.1), medmindre `--lan` er sat. Scanneren sender EPUB'en til `POST /api/lydbog`, følger med på `GET /api/job/<id>` og henter M4B og en ZIP med MP3-filerne. Lydbøgerne gemmes i `Dokumenter\Mona\Lydbøger\<titel> - lydbog\` sammen med EPUB'en. Kun scanneren på GitHub Pages og sider på localhost må bruge serveren. Fra Python: `from mona_lydbog.server import serve, make_server`.
 Lydbogen lægges i en mappe ved siden af bogen: `Min bog - lydbog\`.
 Bliver den afbrudt, kan du bare køre samme kommando igen: færdige bidder genbruges.
 

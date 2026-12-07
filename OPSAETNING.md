@@ -47,10 +47,10 @@ Appen kan ikke selv give sig Premium. Det sker kun, når Stripe har bekræftet b
    - *Redirect URLs*: tilføj `https://spookenb-dotcom.github.io/Mona-Tool/konto.html` (og senere `https://DIT-DOMÆNE/konto.html`).
 3. **Authentication → Emails → Templates → Magic Link**. Appen beder om en 6-cifret kode, så skabelonen skal vise koden.
    Erstat emne og tekst med:
-   - Emne: `Din kode til Mona Tool: {{ .Token }}`
+   - Emne: `Din kode til Mona: {{ .Token }}`
    - Tekst:
      ```html
-     <h2>Log ind på Mona Tool</h2>
+     <h2>Log ind på Mona</h2>
      <p>Din kode er: <strong style="font-size:24px;letter-spacing:4px">{{ .Token }}</strong></p>
      <p>Eller tryk her: <a href="{{ .ConfirmationURL }}">Log ind</a></p>
      <p>Koden virker i en time. Har du ikke bedt om den, kan du se bort fra denne mail.</p>
@@ -60,7 +60,7 @@ Appen kan ikke selv give sig Premium. Det sker kun, når Stripe har bekræftet b
    dit Supabase-team, og kun få i timen. Test med din egen e-mail.
 5. **Før rigtige brugere** skal mails sendes fra dit eget domæne: opret en gratis konto hos fx Brevo eller Resend,
    bekræft domænet (de giver dig nogle DNS-linjer, du indsætter hos domæneudbyderen), og indtast SMTP-oplysningerne
-   under **Authentication → Emails → SMTP Settings**. Afsender fx `Mona Tool <login@DIT-DOMÆNE>`.
+   under **Authentication → Emails → SMTP Settings**. Afsender fx `Mona <login@DIT-DOMÆNE>`.
 
 ## Trin 3. Stripe i testtilstand (20 min)
 
@@ -174,7 +174,7 @@ Brugere kan ikke selv sætte operator (databasen tillader kun serveren at ændre
 - **Supabase (EU)**: e-mail, fornavn, gratis serie, valgt stemme, 18+-erklæring, abonnementsstatus og Stripe-kundenummer.
   Emner og hede kun med udtrykkeligt samtykke. Tabellen tillader ikke at gemme dem uden samtykke, og trækkes samtykket
   tilbage, sletter databasen dem med det samme.
-- **Stripe**: betaling, kort og kvitteringer. Mona Tool ser aldrig kortdata. Kvitteringer bliver hos Stripe i 5 år (bogføringsloven),
+- **Stripe**: betaling, kort og kvitteringer. Mona ser aldrig kortdata. Kvitteringer bliver hos Stripe i 5 år (bogføringsloven),
   også når en konto slettes.
 
 ## Filer

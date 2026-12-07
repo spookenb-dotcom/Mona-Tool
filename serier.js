@@ -1,4 +1,4 @@
-// Mona Tool – novelleserierne: læser en bog (markdown i serier/<serie>/bogN.md), henter dens
+// Mona – novelleserierne: læser en bog (markdown i serier/<serie>/bogN.md), henter dens
 // historiske billeder fra Wikimedia Commons og bygger en EPUB med billeder, billedtekster og
 // faktabokse. EPUB'en gemmes i biblioteket på enheden og åbnes i læseren (laeser.html), som også
 // kan læse den højt med enhedens stemme.
@@ -157,7 +157,7 @@ aside.fakta p{text-indent:0;margin:0 0 .5em;text-align:left;font-size:.92em}
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
 <dc:identifier id="bookid">${uid}</dc:identifier>
 <dc:title>${esc(titel)}</dc:title>
-<dc:creator>${esc(m.forfatter || 'Mona Tool')}</dc:creator>
+<dc:creator>${esc(m.forfatter || 'Mona')}</dc:creator>
 <dc:language>da</dc:language>
 <meta property="dcterms:modified">${modified}</meta>
 ${m.omslag && filnavn[m.omslag] ? '<meta name="cover" content="b-' + m.omslag + '"/>' : ''}
@@ -226,7 +226,7 @@ ${spine.join('\n')}
       : { titel });
     const omslag = bog.meta.omslag && billeder[bog.meta.omslag] && billeder[bog.meta.omslag].data
       ? new Blob([billeder[bog.meta.omslag].data], { type: billeder[bog.meta.omslag].type }) : null;
-    const b = await Lib.saveEpub({ title: titel, author: bog.meta.forfatter || 'Mona Tool', epub, cover: omslag });
+    const b = await Lib.saveEpub({ title: titel, author: bog.meta.forfatter || 'Mona', epub, cover: omslag });
     if (fejl) status(`${fejl} billede(r) kunne ikke hentes. Bogen er gemt uden dem.`);
     return b.id;
   }

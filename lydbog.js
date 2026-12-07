@@ -1,4 +1,4 @@
-// Mona Tool – lydbog med ét tryk: genkend sider -> byg e-bog -> indtal lydbog.
+// Mona – lydbog med ét tryk: genkend sider -> byg e-bog -> indtal lydbog.
 // Lydbogen laves af det første værktøj, der findes:
 //   1. Android-appen (MonaLydbog-broen): telefonens egen tekst-til-tale, gemmes i Overførsler.
 //   2. Lydbog-serveren på pc'en (python -m mona_lydbog --server): MP3 + M4B med Microsofts stemmer.
@@ -34,7 +34,7 @@
       mode = { kind: 'android', info: a };
       if (!a.klar) { setWhere('Gør telefonens stemme klar…'); setTimeout(() => detect(true), 1000); return mode; }
       if (a.fejl) setWhere('⚠ ' + a.fejl);
-      else setWhere(`✓ Lydbogen laves på telefonen med ${a.dansk ? 'dansk stemme' : 'telefonens stemme'}${a.motor ? ' (' + a.motor + ')' : ''}. Filerne gemmes i Overførsler › Mona Tool.`);
+      else setWhere(`✓ Lydbogen laves på telefonen med ${a.dansk ? 'dansk stemme' : 'telefonens stemme'}${a.motor ? ' (' + a.motor + ')' : ''}. Filerne gemmes i Overførsler › Mona.`);
       $('#lbVoice').closest('label').hidden = !(a.stemmer > 1);
       return mode;
     }

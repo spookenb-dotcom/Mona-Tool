@@ -101,13 +101,13 @@ public class MainActivity extends Activity {
             }
             // Web-appens alert()/confirm() som almindelige danske dialoger (ellers står der "The page at ... says").
             @Override public boolean onJsAlert(WebView v, String url, String msg, final JsResult res) {
-                new AlertDialog.Builder(MainActivity.this).setTitle("Mona Tool").setMessage(msg).setCancelable(false)
+                new AlertDialog.Builder(MainActivity.this).setTitle("Mona").setMessage(msg).setCancelable(false)
                     .setPositiveButton("OK", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { res.confirm(); } })
                     .show();
                 return true;
             }
             @Override public boolean onJsConfirm(WebView v, String url, String msg, final JsResult res) {
-                new AlertDialog.Builder(MainActivity.this).setTitle("Mona Tool").setMessage(msg)
+                new AlertDialog.Builder(MainActivity.this).setTitle("Mona").setMessage(msg)
                     .setPositiveButton("OK", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { res.confirm(); } })
                     .setNegativeButton("Annuller", new DialogInterface.OnClickListener() { public void onClick(DialogInterface d, int w) { res.cancel(); } })
                     .setOnCancelListener(new DialogInterface.OnCancelListener() { public void onCancel(DialogInterface d) { res.cancel(); } })
@@ -136,7 +136,7 @@ public class MainActivity extends Activity {
         + "h1{color:#2f5d50;font-size:1.5em}p{font-size:1.1em;line-height:1.5}"
         + "button{background:#2f5d50;color:#fff;border:0;border-radius:10px;font-size:1.2em;padding:14px 28px;margin-top:16px}"
         + "</style></head><body><h1>Ingen forbindelse</h1>"
-        + "<p>Mona Tool skal bruge internet første gang, den starter. Tjek at wifi eller mobildata er slået til.</p>"
+        + "<p>Mona skal bruge internet første gang, den starter. Tjek at wifi eller mobildata er slået til.</p>"
         + "<button onclick=\"location.href='" + START_URL + "'\">Prøv igen</button>"
         + "<p style='font-size:.9em;color:#666'>Appen prøver selv igen om lidt.</p>"
         + "<script>setTimeout(function(){location.href='" + START_URL + "'},15000)</script></body></html>";
@@ -275,12 +275,12 @@ public class MainActivity extends Activity {
                 ContentValues v = new ContentValues();
                 v.put("_display_name", safe);
                 v.put("mime_type", mime);
-                v.put("relative_path", Environment.DIRECTORY_DOWNLOADS + "/Mona Tool");
+                v.put("relative_path", Environment.DIRECTORY_DOWNLOADS + "/Mona");
                 Uri u = getContentResolver().insert(Uri.parse("content://media/external/downloads"), v);
                 OutputStream os = getContentResolver().openOutputStream(u);
                 os.write(bytes); os.close();
             } else {
-                File d = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Mona Tool");
+                File d = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Mona");
                 d.mkdirs();
                 FileOutputStream os = new FileOutputStream(new File(d, safe));
                 os.write(bytes); os.close();
@@ -298,7 +298,7 @@ public class MainActivity extends Activity {
         final File sf = shareFile; final String fm = mime;
         AlertDialog.Builder dlg = new AlertDialog.Builder(this)
             .setTitle(saved ? "Filen er gemt" : "Kunne ikke gemme i Overførsler")
-            .setMessage(saved ? safe + "\n\nligger i mappen Overførsler (Download) › Mona Tool." : "Du kan stadig dele filen, fx sende den på mail.")
+            .setMessage(saved ? safe + "\n\nligger i mappen Overførsler (Download) › Mona." : "Du kan stadig dele filen, fx sende den på mail.")
             .setPositiveButton("OK", null);
         if (sf != null) dlg.setNeutralButton("Del / send", new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface d, int which) { share(sf, fm); }

@@ -1,4 +1,4 @@
-# Bygger Mona Tool-installeren på Windows (bruges af GitHub Actions, kan også køres lokalt).
+# Bygger Mona-installeren på Windows (bruges af GitHub Actions, kan også køres lokalt).
 # Kræver: Python 3.12, Inno Setup 6 (ISCC.exe) og internet til pip og ffmpeg.
 #   pwsh windows\build.ps1
 $ErrorActionPreference = 'Stop'
@@ -20,7 +20,7 @@ $version = (Get-Content windows\VERSION -Raw).Trim()
 $build = Join-Path $root 'build'
 New-Item -ItemType Directory -Force $build, (Join-Path $root 'dist') | Out-Null
 
-Write-Host "== Mona Tool $version"
+Write-Host "== Mona $version"
 
 # 1. Python-pakker
 Run 'pip install' { python -m pip install --upgrade pip; python -m pip install "pyinstaller>=6.10" "edge-tts>=7.0" }
@@ -65,5 +65,5 @@ if (-not (Test-Path "$build\dist\MonaTool\MonaTool.exe")) { throw "PyInstaller l
 $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
 if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
 Run "Inno Setup" { & $iscc "/DAppVersion=$version" "/DSourceDir=$build\dist\MonaTool" "/DOutDir=$root\dist" windows\installer\MonaTool.iss }
-$exe = Get-Item "$root\dist\MonaTool-Setup-$version.exe"
+$exe = Get-Item "$root\dist\Mona-Setup-$version.exe"
 Write-Host ("::notice::Bygget: {0} ({1:N1} MB)" -f $exe.FullName, ($exe.Length / 1MB))

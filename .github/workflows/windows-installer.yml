@@ -1,5 +1,5 @@
 name: Windows-installer
-# Bygger MonaTool-Setup-<version>.exe på Windows, tester den (installér, lav lydbog, afinstallér)
+# Bygger Mona-Setup-<version>.exe på Windows, tester den (installér, lav lydbog, afinstallér)
 # og udgiver den som GitHub-release ved et tag "windows-v*" eller et commit med [udgiv] i beskeden.
 on:
   push:
@@ -36,8 +36,8 @@ jobs:
         run: windows\test-installer.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: MonaTool-Setup
-          path: dist/MonaTool-Setup-*.exe
+          name: Mona-Setup
+          path: dist/Mona-Setup-*.exe
           retention-days: 30
       - name: Udgiv som release
         if: startsWith(github.ref, 'refs/tags/windows-v') || contains(github.event.head_commit.message, '[udgiv]')
@@ -47,14 +47,14 @@ jobs:
         run: |
           $v = (Get-Content windows\VERSION -Raw).Trim()
           $tag = "windows-v$v"
-          $exe = (Get-ChildItem dist\MonaTool-Setup-*.exe).FullName
+          $exe = (Get-ChildItem dist\Mona-Setup-*.exe).FullName
           $notes = @"
-          **Mona Tool til Windows $v**
+          **Mona til Windows $v**
 
-          Hent **MonaTool-Setup-$v.exe** herunder og dobbeltklik på den. Installationen er på dansk og kræver ikke administrator.
+          Hent **Mona-Setup-$v.exe** herunder og dobbeltklik på den. Installationen er på dansk og kræver ikke administrator.
           Python og ffmpeg følger med, så der skal ikke installeres andet.
 
-          Efter installationen ligger *Mona Tool* i Start-menuen og på skrivebordet. Det åbner scanneren i sit eget vindue, og *Lav lydbog* laver MP3 og M4B direkte på pc'en (gemmes i Dokumenter\Mona Tool\Lydbøger).
+          Efter installationen ligger *Mona* i Start-menuen og på skrivebordet. Det åbner scanneren i sit eget vindue, og *Lav lydbog* laver MP3 og M4B direkte på pc'en (gemmes i Dokumenter\Mona\Lydbøger).
 
           Viser Windows *"Windows beskyttede din pc"*, så tryk **Flere oplysninger** og **Kør alligevel**. Det sker, fordi programmet ikke er købt-signeret.
 
@@ -64,6 +64,6 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $exe --clobber
           } else {
-            gh release create $tag $exe --prerelease --target $env:GITHUB_SHA --title "Mona Tool til Windows $v" --notes $notes
+            gh release create $tag $exe --prerelease --target $env:GITHUB_SHA --title "Mona til Windows $v" --notes $notes
           }
           Write-Host "::notice::Udgivet: https://github.com/$env:GITHUB_REPOSITORY/releases/tag/$tag"

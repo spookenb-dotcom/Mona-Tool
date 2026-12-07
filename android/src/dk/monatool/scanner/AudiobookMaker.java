@@ -38,7 +38,7 @@ import org.json.JSONObject;
 /**
  * Lydbog på telefonen: web-appen sender bogens kapitler hertil (JavaScript-broen "MonaLydbog"),
  * telefonens egen tekst-til-tale indtaler dem, og hvert kapitel gemmes som .m4a (AAC) i
- * Overførsler/Mona Tool/<titel> - lydbog/. Fremskridt sendes tilbage til window.MonaLydbogCB.
+ * Overførsler/Mona/<titel> - lydbog/. Fremskridt sendes tilbage til window.MonaLydbogCB.
  *
  * Kobles på i MainActivity.onCreate:  web.addJavascriptInterface(new AudiobookMaker(this, web), "MonaLydbog");
  */
@@ -181,7 +181,7 @@ public class AudiobookMaker implements TextToSpeech.OnInitListener {
         deleteTree(work);
         JSONObject o = new JSONObject();
         o.put("filer", new JSONArray(saved));
-        o.put("mappe", "Overførsler › Mona Tool › " + folder);
+        o.put("mappe", "Overførsler › Mona › " + folder);
         send("done", o);
     }
 
@@ -326,12 +326,12 @@ public class AudiobookMaker implements TextToSpeech.OnInitListener {
             ContentValues v = new ContentValues();
             v.put("_display_name", name);
             v.put("mime_type", "audio/mp4");
-            v.put("relative_path", Environment.DIRECTORY_DOWNLOADS + "/Mona Tool/" + folder);
+            v.put("relative_path", Environment.DIRECTORY_DOWNLOADS + "/Mona/" + folder);
             Uri u = act.getContentResolver().insert(Uri.parse("content://media/external/downloads"), v);
             if (u == null) throw new Exception("Kunne ikke gemme i Overførsler.");
             os = act.getContentResolver().openOutputStream(u);
         } else {
-            File d = new File(new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Mona Tool"), folder);
+            File d = new File(new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Mona"), folder);
             d.mkdirs();
             os = new FileOutputStream(new File(d, name));
         }

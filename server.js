@@ -1,4 +1,4 @@
-// Mona Tool – login og betaling via serveren (Supabase + Stripe).
+// Mona – login og betaling via serveren (Supabase + Stripe).
 // Er config.js ikke udfyldt, er MonaServer.aktiv false, og appen kører som prototype.
 (function (root) {
   'use strict';

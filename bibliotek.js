@@ -1,4 +1,4 @@
-// Mona Tool – bibliotek: e-bøger og lydbøger gemt i browserens IndexedDB på enheden.
+// Mona – bibliotek: e-bøger og lydbøger gemt i browserens IndexedDB på enheden.
 // Bruges af både scanneren (index.html) og læseren (laeser.html).
 'use strict';
 (function (root) {

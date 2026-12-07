@@ -1,4 +1,4 @@
-/* Mona Tool – konto, serier, stemmer og abonnement */
+/* Mona – konto, serier, stemmer og abonnement */
 header.medKonto{display:grid;grid-template-columns:1fr auto;align-items:start;gap:.3rem 1rem}
 header.medKonto p{grid-column:1/-1}
 header.medKonto .kontoKnap{grid-column:2;grid-row:1}

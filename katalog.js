@@ -1,5 +1,5 @@
-// Mona Tool – katalog over serier, præference-nøgleord og frie klassikere.
-// Serierne følger udkastet "Mona Tool – nye historiske novelleserier" (dec 2026).
+// Mona – katalog over serier, præference-nøgleord og frie klassikere.
+// Serierne følger udkastet "Mona – nye historiske novelleserier" (dec 2026).
   // Udgivne bøger står i serie.boeger (markdown under serier/, se serier.js). Indtil videre kun Isens folk, bog 1.
 // Nøgleord beskriver læsesmag (hvad historien handler om), ikke hvem læseren er.
 (function (root) {

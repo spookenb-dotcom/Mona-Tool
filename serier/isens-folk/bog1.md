@@ -3,7 +3,7 @@ serie: isens-folk
 bog: 1
 titel: Afrejsen
 undertitel: Isens folk · Bog 1
-forfatter: Mona Tool
+forfatter: Mona
 hede: 0
 omslag: omslag
 ---

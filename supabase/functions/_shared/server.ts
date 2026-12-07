@@ -1,4 +1,4 @@
-// Fælles hjælpere til Mona Tools Edge Functions (Supabase, Deno).
+// Fælles hjælpere til Monas Edge Functions (Supabase, Deno).
 import Stripe from 'npm:stripe@23';
 import { createClient, type SupabaseClient, type User } from 'npm:@supabase/supabase-js@2';
 

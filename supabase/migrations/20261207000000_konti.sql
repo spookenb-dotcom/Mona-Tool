@@ -1,4 +1,4 @@
--- Mona Tool: konti, profiler og adgang (Premium).
+-- Mona: konti, profiler og adgang (Premium).
 -- Køres én gang i Supabase (SQL Editor eller `supabase db push`).
 --
 -- Princip: brugeren må læse sine egne rækker.

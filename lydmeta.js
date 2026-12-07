@@ -1,4 +1,4 @@
-// Mona Tool – læser titel, album, forfatter, nummer, forsidebillede og kapitler fra lydfiler.
+// Mona – læser titel, album, forfatter, nummer, forsidebillede og kapitler fra lydfiler.
 // MP3: ID3v2-mærker. M4B/M4A: iTunes-mærker (ilst) og kapitler (Nero 'chpl', som ffmpeg skriver).
 // Læser kun de bytes, der skal bruges, så store filer ikke lægges i hukommelsen.
 'use strict';

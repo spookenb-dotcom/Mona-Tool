@@ -1,4 +1,4 @@
-// Mona Tool – efterbehandling af OCR: retter typiske danske fejl (æ/ø/å, l/1 …),
+// Mona – efterbehandling af OCR: retter typiske danske fejl (æ/ø/å, l/1 …),
 // fjerner sidetal og løbende sidehoveder, og finder kapitelstarter.
 // Virker både i browseren (window.MonaText) og i Node (module.exports) til test.
 (function (root) {

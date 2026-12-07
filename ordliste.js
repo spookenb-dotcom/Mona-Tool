@@ -1,6 +1,6 @@
-// Mona Tool – lille dansk ordliste til at rette typiske OCR-fejl (æ/ø/å, l/1, rn/m …).
+// Mona – lille dansk ordliste til at rette typiske OCR-fejl (æ/ø/å, l/1, rn/m …).
 // Bogens egne sikkert genkendte ord lægges oveni, så navne og sjældne ord også hjælper.
-// Listen er skrevet til Mona Tool og må frit bruges.
+// Listen er skrevet til Mona og må frit bruges.
 (function (root) {
   'use strict';
   const words = `
