@@ -39,20 +39,17 @@ jobs:
           $env:PYTHONIOENCODING = "utf-8"
           @'
           import asyncio, sys, edge_tts, time
-          tests = [("ascii", "Hej, dette er en test.", "+0%"),
-                   ("ascii uden rate", "Hej, dette er en test.", None),
-                   ("æøå", "Mona vågnede tidligt og så på søen.", "+0%"),
-                   ("tankestreg", "Mona vaagnede tidligt - solen stod lavt.", "+0%"),
-                   ("lang tankestreg", "Mona vaagnede tidligt \u2013 solen stod lavt.", "+0%"),
-                   ("kapiteltitel", "Kapitel 1: Morgenen", "+0%")]
-          for name, text, rate in tests:
-              kw = {"rate": rate} if rate else {}
-              try:
-                  asyncio.run(edge_tts.Communicate(text, "da-DK-ChristelNeural", **kw).save("t.mp3"))
-                  print(f"::notice::{name}: OK")
-              except Exception as e:
-                  print(f"::notice::{name}: FEJL {type(e).__name__}")
-              time.sleep(1)
+          texts = ["Mona vaagnede tidligt - solen stod lavt.", "Mona vågnede tidligt. Solen stod lavt over fjorden, og det var koldt. Hun tog sin frakke på og gik ned til havnen."]
+          for boundary in ("SentenceBoundary", "WordBoundary"):
+              ok = 0
+              for i in range(6):
+                  try:
+                      asyncio.run(edge_tts.Communicate(texts[i % 2], "da-DK-ChristelNeural", boundary=boundary, max_retries=0).save("t.mp3"))
+                      ok += 1
+                  except Exception as e:
+                      pass
+                  time.sleep(2)
+              print(f"::notice::{boundary}: {ok}/6 lykkedes")
           '@ | Set-Content -Encoding utf8 "$env:RUNNER_TEMP\t.py"
           python "$env:RUNNER_TEMP\t.py"
           python lydbog\tests\make_sample.py "$env:RUNNER_TEMP\s.epub"
