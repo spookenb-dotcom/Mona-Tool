@@ -67,6 +67,15 @@ assert.deepStrictEqual(k.praeferencer, ['1800tal']); assert.strictEqual(k.maksHe
 k = K.fraServer(lokal, { ...profil, voksen: false }, null, 'm@x.dk');
 assert.strictEqual(k.maksHede, 2, 'uden 18+ højst hede 2');
 
+// Operator
+assert(R.erPremium({ operator: true }, nu)); assert(R.kanKoebe('maaned', { operator: true }, nu), 'operator skal ikke betale');
+k = K.fraServer(lokal, profil, { operator: true }, 'm@x.dk');
+assert(K.erPremium(k)); assert.strictEqual(k.kilde, 'operator'); assert(K.harSerie(k, 'dronningens-naetter')); assert(K.kanBrugeStemme(k, 'eleven-fortaeller'));
+assert.strictEqual(K.bogeTilbage(k), Infinity);
+k = K.fraServer({ ...lokal, operator: true }, profil, { operator: false }, 'm@x.dk');
+assert(!K.erPremium(k), 'serveren bestemmer operator, ikke den lokale kopi');
+assert.match(K.OPERATOR_HASH, /^[0-9a-f]{64}$/); assert.strictEqual(K.normaliserKode(' mona-ab cd '), 'MONA-ABCD');
+
 // Til serveren: følsomme valg kun med samtykke
 let p = K.tilServerProfil(lokal, nu);
 assert.strictEqual(p.praeferencer, null); assert.strictEqual(p.maks_hede, null); assert.strictEqual(p.praeferencer_samtykke, null);

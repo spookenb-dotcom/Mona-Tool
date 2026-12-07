@@ -208,9 +208,9 @@
     $('#kNavn').textContent = k.navn || 'læser';
     $('#kEmail').textContent = k.email || '';
     visLoginStatus(k);
-    $('#kPlan').textContent = premium ? '★ ' + K.PLANER.premium.navn : 'Gratis';
+    $('#kPlan').textContent = k.operator ? '★ Operator' : premium ? '★ ' + K.PLANER.premium.navn : 'Gratis';
     $('#kPlan').classList.toggle('premium', premium);
-    $('#kStatus').textContent = premium
+    $('#kStatus').textContent = k.operator ? 'Operator-adgang: alle funktioner, serier og stemmer er låst op til test.' : premium
       ? `${K.PLANER.premium.navn} ${k.kilde === 'aarskort' ? 'er betalt til' : k.opsagt ? 'er opsagt og slutter' : 'fornyes'} ${datoTekst(k.premiumTil)}. Ubegrænsede e-bøger.`
       : `Du har lavet ${K.bogeBrugt(k)} af ${plan.bogGraense} gratis e-bøger denne måned.`;
 
@@ -299,7 +299,7 @@
       boks.innerHTML = `<p class="hint">Logget ind som <strong>${esc(k.email || '')}</strong> · <a href="#" id="kLogUd">Log ud</a></p>`;
       $('#kLogUd').onclick = async e => {
         e.preventDefault(); await S.logUd().catch(() => {}); loggetInd = false;
-        const kk = K.hent(); if (kk) { kk.server = false; kk.plan = 'gratis'; kk.premiumTil = null; kk.kilde = null; K.gem(kk); }
+        const kk = K.hent(); if (kk) { kk.server = false; kk.operator = false; kk.plan = 'gratis'; kk.premiumTil = null; kk.kilde = null; K.gem(kk); }
         visKonto();
       };
     } else {
@@ -314,6 +314,9 @@
     let knapper = '';
     if (server && !loggetInd) {
       knapper = '<p class="hint">Log ind for at købe, så dit abonnement følger dig på alle enheder.</p><button class="btn primary" id="kLogIndKoeb">Log ind</button>';
+    } else if (k.operator) {
+      knapper = '<p class="hint">Operator: alt er låst op, og der skal ikke betales.</p>' +
+        (server ? '' : '<button class="btn" id="kOperatorFra">Slå operator fra</button>');
     } else if (premium && k.kilde === 'abonnement') {
       knapper = `<p class="hint">${k.opsagt ? 'Opsagt. Stopper' : 'Fornyes automatisk'} ${datoKort(k.premiumTil)}.</p>` +
         `<button class="btn" id="kAdministrer">${server ? 'Administrer abonnement' : k.opsagt ? 'Genoptag' : 'Opsig'}</button>`;
@@ -333,6 +336,7 @@
         <ul>${P.fordele.map(f => `<li>${esc(f)}</li>`).join('')}</ul>${knapper}</div>`;
     $('#kDemoHint').textContent = MonaBetaling.TILSTAND === 'demo' ? 'Prototype: betalingen er en test, og der trækkes ingen penge.' : 'Betaling sker sikkert hos Stripe. Mona Tool ser aldrig dine kortoplysninger. Sælger: The Social Blanket, CVR 46900006.';
 
+    const of = $('#kOperatorFra'); if (of) of.onclick = () => { K.slaaOperatorFra(); visKonto(); besked('Operator er slået fra på denne enhed.'); };
     const li = $('#kLogIndKoeb'); if (li) li.onclick = () => visLogin({ tilstand: 'gem', email: k.email, navn: k.navn });
     $('#kPlaner').querySelectorAll('[data-koeb]').forEach(b => b.onclick = async () => {
       if (!$('#kSamtykke').checked) { besked('Sæt flueben ved handelsbetingelserne først.', true); $('#kSamtykke').focus(); return; }
@@ -381,6 +385,22 @@
     besked('Betalingen er modtaget, men bekræftelsen er ikke kommet endnu. Genindlæs siden om et øjeblik.', true);
   }
 
+  // Operator-kode (kun prototypen). Åbnes med konto.html#operator.
+  function visOperatorKort() {
+    const kort = $('#operatorKort'); kort.hidden = false;
+    $('#opServerHint').hidden = !server; $('#opForm').hidden = server;
+    $('#opKnap').onclick = async () => {
+      try {
+        const ok = await K.aktiverOperator($('#opKode').value);
+        if (!ok) { $('#opFejl').textContent = 'Forkert kode.'; return; }
+        kort.hidden = true; history.replaceState(null, '', location.pathname);
+        visKonto(); besked('Operator er slået til på denne enhed. Alt er låst op.');
+      } catch (e) { $('#opFejl').textContent = e.message; }
+    };
+    $('#opKode').onkeydown = e => { if (e.key === 'Enter') $('#opKnap').click(); };
+    $('#opKode').focus();
+  }
+
   async function start() {
     $('#lSend').onclick = sendKode;
     $('#lLogInd').onclick = bekraeftKode;
@@ -396,13 +416,14 @@
           else return efterLogin();
         } else {
           const k = K.hent(); // logget ud (eller udløbet login): Premium gælder først igen efter login
-          if (k && k.server) { k.server = false; k.plan = 'gratis'; k.premiumTil = null; k.kilde = null; K.gem(k); }
+          if (k && (k.server || k.operator)) { k.server = false; k.operator = false; k.plan = 'gratis'; k.premiumTil = null; k.kilde = null; K.gem(k); }
         }
       } catch (e) { besked('Kunne ikke kontakte serveren. Viser kontoen, som den sidst var gemt på enheden.', true); }
     }
     visKonto();
     const status = new URLSearchParams(location.search).get('betaling');
     if (status && server) efterBetaling(status);
+    if (location.hash === '#operator') visOperatorKort();
     if (location.hash === '#premium' && !$('#konto').hidden) setTimeout(() => $('#premium').scrollIntoView(), 50);
   }
   start();

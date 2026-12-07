@@ -39,6 +39,7 @@ export function adgangFraAbonnement(sub) {
 /** Er der Premium lige nu ifølge en række fra `adgang`? */
 export function erPremium(adgang, nu = Date.now()) {
   if (!adgang) return false;
+  if (adgang.operator) return true;
   const til = [adgang.abonnement_til, adgang.aarskort_til].filter(Boolean).map(d => Date.parse(d));
   return til.some(t => t > nu);
 }
@@ -56,6 +57,7 @@ export function harLoebendeAbonnement(adgang, nu = Date.now()) {
  */
 export function kanKoebe(produktId, adgang, nu = Date.now()) {
   if (!PRODUKTER[produktId]) return 'Ukendt produkt.';
+  if (adgang && adgang.operator) return 'Operator-konti har allerede alt låst op og skal ikke betale.';
   if (harLoebendeAbonnement(adgang, nu)) return 'Du har allerede et abonnement. Du kan ændre det under "Administrer abonnement".';
   return null;
 }

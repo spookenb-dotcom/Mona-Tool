@@ -1,7 +1,8 @@
 -- Mona Tool: konti, profiler og adgang (Premium).
 -- Køres én gang i Supabase (SQL Editor eller `supabase db push`).
 --
--- Princip: brugeren må læse sine egne rækker. Adgang (Premium) kan KUN ændres af serveren
+-- Princip: brugeren må læse sine egne rækker.
+-- Operator: `update public.adgang set operator = true where id = (select id from auth.users where email = '...');` Adgang (Premium) kan KUN ændres af serveren
 -- (Stripe-webhooken med service-nøglen), aldrig af appen selv.
 -- Følsomme data: emner om forhold og hede-valg kan sige noget om seksualliv (GDPR art. 9).
 -- De gemmes kun her, hvis brugeren har givet udtrykkeligt samtykke (praeferencer_samtykke).
@@ -33,7 +34,9 @@ create table public.adgang (
   abonnement_til timestamptz,             -- slut på betalt periode for månedsabonnement
   opsagt boolean not null default false,  -- abonnementet stopper ved periodens slut
   aarskort_til timestamptz,               -- forudbetalt år (fx MobilePay), fornyes ikke
-  premium_til timestamptz generated always as (greatest(abonnement_til, aarskort_til)) stored,
+  operator boolean not null default false, -- test-/ejerkonto: alt låst op. Sættes kun i SQL Editor (se OPSAETNING.md)
+  premium_til timestamptz generated always as (
+    case when operator then 'infinity'::timestamptz else greatest(abonnement_til, aarskort_til) end) stored,
   opdateret timestamptz not null default now()
 );
 

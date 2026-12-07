@@ -19,6 +19,18 @@
 <main>
   <p id="kBesked" class="kBesked" role="status" hidden></p>
 
+  <!-- Operator: test-/ejerkonto med alt låst op. Åbnes med konto.html#operator -->
+  <section id="operatorKort" class="card" hidden>
+    <h2>Operator-adgang</h2>
+    <div id="opForm">
+      <p>Til test: låser alle funktioner, serier og stemmer op på denne enhed.</p>
+      <label>Operator-kode <input id="opKode" autocomplete="off" autocapitalize="characters" placeholder="MONA-XXXX-XXXX-XXXX"></label>
+      <div class="row"><button class="btn primary" id="opKnap">Slå operator til</button></div>
+      <p class="hint" id="opFejl" aria-live="polite"></p>
+    </div>
+    <p class="hint" id="opServerHint" hidden>Når login er sat op, gives operator på serveren til din e-mail. Se OPSAETNING.md under "Operator".</p>
+  </section>
+
   <!-- Login med kode på e-mail (kun når serveren er sat op) -->
   <section id="login" class="card" hidden>
     <h2 id="lTitel">Log ind</h2>

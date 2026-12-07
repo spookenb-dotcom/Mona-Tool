@@ -38,6 +38,11 @@ do $$ begin
   exception when insufficient_privilege then null;
   end;
   begin
+    update public.adgang set operator = true where id = auth.uid();
+    raise exception 'FEJL: bruger kunne gøre sig selv til operator';
+  exception when insufficient_privilege then null;
+  end;
+  begin
     perform public.registrer_aarskort('cs_hack', auth.uid(), 0, 'dkk');
     raise exception 'FEJL: bruger kunne kalde registrer_aarskort';
   exception when insufficient_privilege then null;
@@ -69,6 +74,8 @@ do $$ declare t1 timestamptz; begin
   assert (select aarskort_til from public.adgang where id = '11111111-1111-1111-1111-111111111111') > t1 + interval '364 days', 'forlænges fra slutdato';
   update public.adgang set abonnement_til = now() + interval '1000 days' where id = '11111111-1111-1111-1111-111111111111';
   assert (select premium_til from public.adgang where id = '11111111-1111-1111-1111-111111111111') > now() + interval '999 days', 'premium_til = senest';
+  update public.adgang set operator = true where id = '22222222-2222-2222-2222-222222222222';
+  assert (select premium_til from public.adgang where id = '22222222-2222-2222-2222-222222222222') = 'infinity', 'operator = altid premium';
   update public.profiler set gratis_serie = 'isens-folk' where id = '11111111-1111-1111-1111-111111111111'; -- support må
 end $$;
 

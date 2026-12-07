@@ -38,7 +38,8 @@
       praeferencer: praeferencer || [], gratisSerie: gratisSerie || null, voksen: !!voksen, maksHede: maksHede == null ? 2 : maksHede,
       plan: 'gratis', premiumTil: null, stemme: 'enhed', bogMaaned: maaned(nu), bogAntal: 0 };
   }
-  function erPremium(k, nu = Date.now()) { return !!(k && k.plan === 'premium' && k.premiumTil && k.premiumTil > nu); }
+  // Operator (test-/ejerkonto) har alt låst op. Med server sættes den kun i databasen; uden server med operator-koden.
+  function erPremium(k, nu = Date.now()) { return !!(k && (k.operator || (k.plan === 'premium' && k.premiumTil && k.premiumTil > nu))); }
   function plan(k, nu) { return erPremium(k, nu) ? PLANER.premium : PLANER.gratis; }
   function bogeBrugt(k, nu = Date.now()) { return k && k.bogMaaned === maaned(nu) ? k.bogAntal : 0; }
   function bogeTilbage(k, nu = Date.now()) { return Math.max(0, plan(k, nu).bogGraense - bogeBrugt(k, nu)); }
@@ -84,9 +85,10 @@
     const til = adgang ? [adgang.abonnement_til, adgang.aarskort_til].filter(Boolean).map(d => Date.parse(d)) : [];
     const premiumTil = til.length ? Math.max(...til) : null;
     const abonnementTil = adgang && adgang.abonnement_til ? Date.parse(adgang.abonnement_til) : 0;
-    k.plan = premiumTil ? 'premium' : 'gratis';
+    k.operator = !!(adgang && adgang.operator);
+    k.plan = premiumTil || k.operator ? 'premium' : 'gratis';
     k.premiumTil = premiumTil;
-    k.kilde = !premiumTil ? null : abonnementTil === premiumTil ? 'abonnement' : 'aarskort';
+    k.kilde = k.operator ? 'operator' : !premiumTil ? null : abonnementTil === premiumTil ? 'abonnement' : 'aarskort';
     k.opsagt = k.kilde === 'abonnement' ? !!adgang.opsagt : false;
     k.harStripe = !!(adgang && adgang.stripe_customer_id);
     k.loebendeAbonnement = !!(adgang && adgang.stripe_subscription_id && abonnementTil > Date.now());
@@ -105,8 +107,14 @@
     return p;
   }
 
+  // Operator-kode til prototypen (uden server). Kun SHA-256 af koden står her, ikke selve koden.
+  const OPERATOR_SALT = 'mona-tool-operator:';
+  const OPERATOR_HASH = 'b5d37a3dfc49cd040d1794a9581437dae8a1ee4e983b2aa3b5cbc26eb5e91bd2';
+  function normaliserKode(kode) { return String(kode || '').trim().toUpperCase().replace(/\s+/g, ''); }
+
   const kerne = { PLANER, STEMMER, maaned, nyKonto, erPremium, plan, bogeBrugt, bogeTilbage, registrerBog,
-    harSerie, kanBrugeStemme, aktiverPremium, opsig, ryd, fraServer, tilServerProfil };
+    harSerie, kanBrugeStemme, aktiverPremium, opsig, ryd, fraServer, tilServerProfil,
+    OPERATOR_SALT, OPERATOR_HASH, normaliserKode };
   if (typeof module !== 'undefined' && module.exports) { module.exports = kerne; return; }
 
   // ---------- Browser-API ----------
@@ -132,6 +140,16 @@
       this.gem(k); return k;
     },
     visOpgrader,
+    // Slår operator til på denne enhed, hvis koden passer. Kun i prototypen: med server styres operator i databasen.
+    async aktiverOperator(kode) {
+      if (root.MonaServer && root.MonaServer.aktiv) throw new Error('Operator gives på serveren. Se OPSAETNING.md under "Operator".');
+      const data = new TextEncoder().encode(OPERATOR_SALT + normaliserKode(kode));
+      const hash = [...new Uint8Array(await root.crypto.subtle.digest('SHA-256', data))].map(b => b.toString(16).padStart(2, '0')).join('');
+      if (hash !== OPERATOR_HASH) return false;
+      const k = this.hent() || this.opret({ navn: 'Operator', voksen: true, maksHede: 5 });
+      k.operator = true; k.voksen = true; this.gem(k); return true;
+    },
+    slaaOperatorFra() { const k = this.hent(); if (k) { k.operator = false; this.gem(k); } },
   });
   root.MonaKonto = MonaKonto;
 

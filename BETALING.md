@@ -44,6 +44,7 @@ Til lydbogsdelen: brug `MonaKonto.valgtStemme()`. Den giver altid en stemme, bru
 - **Premium tændes kun af webhooken** (`stripe-webhook`, med signaturtjek), ikke når brugeren kommer tilbage fra Stripe.
 - **Opsigelse, kortskift og kvitteringer:** Stripes kundeportal (`betaling-portal`).
 - **Slet konto:** `slet-konto` stopper abonnementet og sletter login, profil og adgang.
+- **Operator** (test-/ejerkonto): alt låst op. Med server sættes `adgang.operator` kun i SQL Editor; i prototypen med operator-koden på `konto.html#operator`. Se OPSAETNING.md.
 - E-bog-grænsen for gratisbrugere tælles stadig på enheden, fordi scanningen foregår helt lokalt.
 
 **MobilePay:** Stripe understøtter MobilePay, men kun til enkeltbetalinger, ikke til løbende abonnement

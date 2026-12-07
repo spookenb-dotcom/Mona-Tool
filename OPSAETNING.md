@@ -131,6 +131,23 @@ med kode og rigtig betaling. Står filen tom, kører appen videre som prototype.
 Kan noget ikke lade sig gøre: Supabase → **Edge Functions → stripe-webhook → Logs**, og Stripe → **Developers → Webhooks**
 (viser om Stripe fik svar 200). Send fejlen til Claude.
 
+## Operator (test-/ejerkonto med alt låst op)
+
+**Nu, i prototypen (før Supabase):** åbn `konto.html#operator` og tast operator-koden (du har fået den i projekttråden;
+den står ikke i repoet, kun dens SHA-256). Så er alle funktioner, serier og stemmer låst op på den enhed.
+*Slå operator fra* findes under Abonnement. Koden virker kun, så længe `config.js` er tom.
+
+**Når serveren kører:** koden virker ikke længere. Operator gives i stedet til din e-mail i databasen, og kun dér:
+1. Log ind i appen én gang med din e-mail, så kontoen findes.
+2. Supabase → **SQL Editor** → kør:
+   ```sql
+   update public.adgang set operator = true
+   where id = (select id from auth.users where email = 'DIN@EMAIL.DK');
+   ```
+3. Genindlæs *Min konto*. Der står *★ Operator*. Fjern igen med `operator = false`.
+
+Brugere kan ikke selv sætte operator (databasen tillader kun serveren at ændre `adgang`), og operator-konti kan ikke købe.
+
 ## Trin 8. Før du tager rigtige penge
 
 - [ ] **Domæne**: køb det i firmaets navn (CVR 46900006). Sæt det op under GitHub → Settings → Pages → *Custom domain*
