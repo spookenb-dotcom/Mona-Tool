@@ -38,6 +38,9 @@ Mobilen skal hente appen fra en webadresse (https). Når den er lagt online, kan
 
 Skæve fotos rettes ud, og mørke eller ujævnt belyste sider gøres sort/hvide før genkendelse. Sider med lav sikkerhed markeres med ⚠, så du ved, hvilke du skal tage om. Knappen ✂️ ved hver side retter hjørner og drejer billedet bagefter.
 
+## Konto og Premium (prototype)
+Knappen øverst til højre åbner *Min konto*. Ved oprettelse vælger man emner, man kan lide, og én novelleserie gratis, og får anbefalinger. Gratis-udgaven bruger enhedens egen stemme og kan lave 3 e-bøger om måneden. Premium (pladsholder: 39 kr./md) giver AI-stemmer, ubegrænsede bøger, alle serier og synkronisering. Betalingen er en test, og kontoen ligger kun på enheden. Se `BETALING.md`.
+
 ## Kendte begrænsninger
 - Meget buede sider tæt ved bogryggen kan stadig give fejl. Tryk bogen lidt fladt.
 - Opslag (to sider i ét foto) deles ikke automatisk endnu.
