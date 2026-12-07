@@ -31,15 +31,16 @@ jobs:
       - name: Byg installer
         shell: pwsh
         run: windows\build.ps1
-      - name: Tjek om Microsoft-stemmerne svarer herfra (kun info)
+      - name: Tjek lydbog med Microsoft-stemmen uden installer (kun info)
         continue-on-error: true
         shell: pwsh
         run: |
-          foreach ($v in 'da-DK-ChristelNeural','da-DK-JeppeNeural','en-US-AvaMultilingualNeural') {
-            $o = python -m edge_tts --voice $v --text "Hej, dette er en test." --write-media "$env:RUNNER_TEMP\$v.mp3" 2>&1 | Select-Object -Last 1
-            $ok = (Test-Path "$env:RUNNER_TEMP\$v.mp3") -and ((Get-Item "$env:RUNNER_TEMP\$v.mp3").Length -gt 0)
-            Write-Host "::notice::edge-tts $(python -m pip show edge-tts | Select-String Version) $v ok=$ok $o"
-          }
+          python lydbog\tests\make_sample.py "$env:RUNNER_TEMP\s.epub"
+          $env:PYTHONPATH = "lydbog"
+          $o = python -m mona_lydbog "$env:RUNNER_TEMP\s.epub" --kun-kapitler 1 --format mp3 -o "$env:RUNNER_TEMP\py-ud" 2>&1 | Select-Object -Last 4
+          Write-Host "::notice::Python mona_lydbog edge: $($o -join ' | ')"
+          $o = python -m edge_tts --voice da-DK-ChristelNeural --rate=+0% --text "Mona vågnede tidligt – solen stod lavt." --write-media "$env:RUNNER_TEMP\r.mp3" 2>&1 | Select-Object -Last 1
+          Write-Host "::notice::edge_tts med rate+tankestreg: $(Test-Path $env:RUNNER_TEMP\r.mp3) $o"
       - name: Test installer
         shell: pwsh
         run: windows\test-installer.ps1
