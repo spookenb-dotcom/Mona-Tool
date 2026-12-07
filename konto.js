@@ -19,6 +19,8 @@
       note: 'Gratis. Kvaliteten afhænger af telefonen eller computeren.' },
     { id: 'azure-christel', navn: 'Christel', udbyder: 'Azure Neural', premium: true, note: 'Dansk kvindestemme, rolig fortæller.' },
     { id: 'azure-jeppe', navn: 'Jeppe', udbyder: 'Azure Neural', premium: true, note: 'Dansk mandestemme.' },
+    { id: 'azure-ava', navn: 'Ava', udbyder: 'Azure Neural', premium: true, note: 'Engelsk kvindestemme, varm og klar.' },
+    { id: 'azure-andrew', navn: 'Andrew', udbyder: 'Azure Neural', premium: true, note: 'Engelsk mandestemme.' },
     { id: 'eleven-fortaeller', navn: 'Fortælleren', udbyder: 'ElevenLabs', premium: true, note: 'Meget naturlig, til romaner og noveller.' },
   ];
 

@@ -236,6 +236,16 @@ ${spine.join('\n')}
     return `${serie.titel} ${nr} – ${bog.meta.titel || T.uden}${smagsproeve ? ` (${T.smag})` : ''}`;
   }
 
+  // Med server (config.js udfyldt) hentes bøgerne fra Supabase, hvor hele bøger kræver adgang.
+  // I prototypen hentes de som filer fra serier/ (de er offentlige, se OPSAETNING.md "Før lancering").
+  async function hentTekst(info, smagsproeve, T) {
+    const S = root.MonaServer;
+    if (S && S.aktiv && /^serier\//.test(info.kilde)) return S.hentBog(info.kilde.replace(/^serier\//, ''), smagsproeve);
+    const r = await fetch(info.kilde, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(T('Kunne ikke hente bogen ({s})', { s: r.status }));
+    return r.text();
+  }
+
   // serie: katalog-serie med boeger:[{nr, titel, kilde}]. status(tekst) viser fremdrift.
   // Returnerer bogens id i biblioteket.
   async function aabn(serie, nr, { smagsproeve = false, status = () => {} } = {}) {
@@ -248,9 +258,7 @@ ${spine.join('\n')}
 
     const T = root.T || ((s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s)); // appens sprog (i18n.js)
     status(T('Henter bogen …'));
-    const r = await fetch(info.kilde, { cache: 'no-cache' });
-    if (!r.ok) throw new Error(T('Kunne ikke hente bogen ({s})', { s: r.status }));
-    const bog = parseBog(await r.text());
+    const bog = parseBog(await hentTekst(info, smagsproeve, T));
     const mappe = info.kilde.replace(/[^/]+$/, '');
     const liste = await (await fetch(mappe + 'billeder.json', { cache: 'no-cache' })).json();
     const ider = billedIder(bog).filter(id => liste[id]);

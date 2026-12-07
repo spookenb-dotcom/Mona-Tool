@@ -131,6 +131,38 @@ med kode og rigtig betaling. Står filen tom, kører appen videre som prototype.
 Kan noget ikke lade sig gøre: Supabase → **Edge Functions → stripe-webhook → Logs**, og Stripe → **Developers → Webhooks**
 (viser om Stripe fik svar 200). Send fejlen til Claude.
 
+## Bøger bag login
+
+Når serveren kører, henter appen seriebøgerne fra Supabase i stedet for fra `serier/`:
+- **Hele bøger** ligger i den private bucket `boeger`. Databasen udleverer kun en bog til en indlogget bruger med
+  Mona Plus (eller operator), eller hvis serien er brugerens valgte gratis serie.
+- **Smagsprøver** (kun første kapitel) ligger i den offentlige bucket `smagsproever`, så alle kan prøve.
+
+Workflowet (trin 4) lægger bøgerne op, når *Læg seriernes bøger op* er slået til. Kør det igen, hver gang en ny bog er udgivet.
+Billeder og billedlister (`billeder.json`) bliver på GitHub Pages; de er ikke hemmelige.
+
+**Før lancering** skal de hele bøger væk fra det offentlige repo, ellers kan alle stadig læse dem på GitHub Pages:
+1. Opret et **privat** repo, fx `mona-indhold`, og flyt mappen `serier/` derover (behold `billeder.json` i begge).
+2. Lav et *fine-grained* GitHub-token med kun *Contents: Read* på det repo. Opret hemmelighederne
+   `INDHOLD_REPO` (`spookenb-dotcom/mona-indhold`) og `INDHOLD_TOKEN` (tokenet) i Mona-Tool.
+3. Slet `serier/*/bog*.md` i Mona-Tool og kør workflowet. Claude kan gøre trin 1 og 3 for dig.
+Bemærk: gamle versioner ligger stadig i Git-historikken. Det er accepteret for de bøger, der allerede er udgivet;
+nye bøger skal kun lægges i det private repo.
+
+## Premium-stemmer (Azure)
+
+Edge-stemmerne, som lydbog-værktøjet bruger gratis, er en uofficiel adgang og må ikke sælges. Mona Plus bruger derfor
+Microsofts officielle **Azure Speech** (samme stemmer: Christel, Jeppe, Ava, Andrew).
+1. [portal.azure.com](https://portal.azure.com) → opret konto (kort kræves, men de første 500.000 tegn om måneden er gratis).
+2. **Create a resource** → *Speech* → region **West Europe** → prisniveau *Standard S0* (eller *Free F0* til test).
+3. Åbn ressourcen → **Keys and Endpoint**: kopiér *KEY 1* og *Location/Region* (fx `westeurope`).
+4. Opret GitHub-hemmelighederne `AZURE_SPEECH_KEY` og `AZURE_SPEECH_REGION`, og kør workflowet (trin 4).
+5. Accepter Microsofts databehandleraftale (DPA) – den gælder automatisk for Azure-kunder; notér det i privatlivspolitikken.
+
+Serverfunktionen `stemme` tjekker, at brugeren har Mona Plus, og stopper ved **150.000 tegn pr. måned** pr. bruger
+(`supabase/functions/_shared/stemmer.js`). Teksten sendes til Microsoft for at blive læst op og gemmes ikke.
+På pc'en kan lydbog-værktøjet bruge samme stemmer lovligt med `--motor azure` (se `lydbog/README.md`).
+
 ## Operator (test-/ejerkonto med alt låst op)
 
 **Nu, i prototypen (før Supabase):** åbn `konto.html#operator` og tast operator-koden (du har fået den i projekttråden;
@@ -163,6 +195,12 @@ Brugere kan ikke selv sætte operator (databasen tillader kun serveren at ændre
 - [ ] **Stripe live**: udfyld virksomhedsoplysningerne i Stripe, slå testtilstand fra, og opret produktet, priserne,
       kundeportalen og webhooken igen i live (Stripe kan kopiere produkter fra test). Skift GitHub-hemmelighederne
       `STRIPE_SECRET_KEY` (`sk_live_…`), `STRIPE_PRIS_MAANED`, `STRIPE_PRIS_AAR` og `STRIPE_WEBHOOK_SECRET`, og kør workflowet.
+- [ ] **Hele bøger væk fra det offentlige repo** (se *Bøger bag login*).
+- [ ] **Azure-stemmer** sat op (se *Premium-stemmer*). ElevenLabs-stemmen i appen er ikke koblet på endnu; skjul den eller
+      opret en betalt ElevenLabs-plan, før den sælges.
+- [ ] **Signeringsnøglen til Android** (`mona-tool.keystore` + adgangskode) har mindst to sikre kopier uden for projektet,
+      fx en USB-nøgle i skuffen og en adgangskode-manager. Mister du den, kan appen aldrig opdateres; lækker den, kan andre
+      lave falske opdateringer. Brug *Play App Signing*, hvis appen kommer i Google Play.
 - [ ] **Supabase Pro**, så projektet ikke går i dvale.
 - [ ] **18+**: i dag er det brugerens egen erklæring. Overvej MitID-aldersbekræftelse, før hede 3–5-serierne udgives,
       og tjek reglerne, hvis appen kommer i Google Play/App Store.
@@ -174,6 +212,8 @@ Brugere kan ikke selv sætte operator (databasen tillader kun serveren at ændre
 - **Supabase (EU)**: e-mail, fornavn, gratis serie, valgt stemme, 18+-erklæring, abonnementsstatus og Stripe-kundenummer.
   Emner og hede kun med udtrykkeligt samtykke. Tabellen tillader ikke at gemme dem uden samtykke, og trækkes samtykket
   tilbage, sletter databasen dem med det samme.
+- **Supabase Storage**: seriebøgerne (ingen persondata). **Stemmeforbrug**: antal tegn pr. bruger pr. måned.
+- **Microsoft Azure (EU)**: tekst, der læses op med en premium-stemme. Behandles kun, gemmes ikke.
 - **Stripe**: betaling, kort og kvitteringer. Mona ser aldrig kortdata. Kvitteringer bliver hos Stripe i 5 år (bogføringsloven),
   også når en konto slettes.
 
@@ -184,6 +224,9 @@ Brugere kan ikke selv sætte operator (databasen tillader kun serveren at ændre
 - `supabase/functions/stripe-webhook`: modtager Stripes beskeder og tænder/slukker Premium.
 - `supabase/functions/betaling-portal`: Stripes kundeportal (opsig, kort, kvitteringer).
 - `supabase/functions/slet-konto`: sletter kontoen og stopper abonnementet.
+- `supabase/functions/stemme`: premium-oplæsning med Azure (kun Mona Plus, månedligt loft).
+- `supabase/migrations/…_boeger_og_stemmer.sql`: bøger bag login (Storage-regler) og stemmeforbrug.
+- `supabase/boeger.mjs`: lægger bøger og smagsprøver op. `supabase/tests/boeger_test.sql`: test af reglerne.
 - `supabase/functions/_shared/regler.js`: forretningsreglerne, testet med `node test/server.test.mjs`.
 - `supabase/tests/rls_test.sql`: test af adgangsreglerne i databasen.
 - `config.js`, `server.js`: appens forbindelse til Supabase. `betaling.js`: køb og kundeportal.

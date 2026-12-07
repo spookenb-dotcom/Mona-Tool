@@ -49,3 +49,19 @@ def test_epub_to_m4b(tmp_path):
                                       "-show_format", str(res["m4b"])], capture_output=True, text=True).stdout)
     assert [c["tags"]["title"] for c in info["chapters"]] == ["Kapitel 1: Morgenen", "Kapitel 2: Havnen"]
     assert info["format"]["tags"]["title"] == "Mona ved havet"
+
+
+def test_azure_ssml(monkeypatch):
+    monkeypatch.setenv("AZURE_SPEECH_KEY", "x")
+    monkeypatch.setenv("AZURE_SPEECH_REGION", "westeurope")
+    e = make_engine("azure", "da", gender="mand", speed=1.1)
+    assert e.voice == "da-DK-JeppeNeural"
+    x = e.ssml('Hun sagde "Rør & <ikke>"\x01')
+    assert 'xml:lang="da-DK"' in x and "&amp; &lt;ikke&gt;" in x and "\x01" not in x and 'rate="+10%"' in x
+
+
+def test_azure_needs_key(monkeypatch):
+    monkeypatch.delenv("AZURE_SPEECH_KEY", raising=False)
+    import pytest
+    with pytest.raises(RuntimeError):
+        make_engine("azure", "en")
