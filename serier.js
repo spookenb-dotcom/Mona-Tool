@@ -11,6 +11,18 @@
   const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
   const ren = s => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1');
 
+  // ---------- Sprog ----------
+  // Bøger har "lang: en" eller "lang: da" (standard) i forhovedet; EPUB'ens faste tekster følger det.
+  const TEKST = {
+    da: { fakta: 'Sådan var det', hede: n => `Hede ${n} af 5`, kilder: 'Billeder og kilder', kilde: 'Kilde:', indhold: 'Indhold',
+      slut: 'Smagsprøven slutter her', billede: 'Billede:', forside: 'Forside', uden: 'Uden titel', smag: 'smagsprøve',
+      slutnote: (bog, serie) => `Det var første kapitel af ${bog}. Hele serien ${serie} kan læses med Premium, eller vælges som din gratis serie.` },
+    en: { fakta: 'What it was like', hede: n => `Heat ${n} of 5`, kilder: 'Pictures and sources', kilde: 'Source:', indhold: 'Contents',
+      slut: 'The sample ends here', billede: 'Picture:', forside: 'Cover', uden: 'Untitled', smag: 'sample',
+      slutnote: (bog, serie) => `That was the first chapter of ${bog}. The whole ${serie} series is included with Premium, or you can pick it as your free series.` },
+  };
+  const sprogTekst = lang => TEKST[lang] || TEKST.da;
+
   // ---------- Bogformat ----------
   // ---\nnøgle: værdi\n---   derefter "## Kapiteltitel", afsnit adskilt af tomme linjer,
   // "![billed-id]" for et billede og "> ..." for en faktaboks.
@@ -35,7 +47,7 @@
       if (b.split('\n').every(l => l.startsWith('>'))) {
         const linjer = b.split('\n').map(l => l.replace(/^>\s?/, ''));
         const afsnit = linjer.join('\n').split(/\n\s*\n/).map(s => s.replace(/\n/g, ' ').trim()).filter(Boolean);
-        let titel = 'Sådan var det';
+        let titel = sprogTekst(meta.lang).fakta;
         const t = afsnit[0] && afsnit[0].match(/^\*\*(.+)\*\*$/);
         if (t) { titel = t[1]; afsnit.shift(); }
         kap.dele.push({ type: 'fakta', titel, afsnit });
@@ -54,10 +66,11 @@
   }
 
   // ---------- EPUB ----------
-  function xhtml(titel, krop) {
+  function xhtml(titel, krop, lang) {
+    lang = TEKST[lang] ? lang : 'da';
     return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="da" lang="da">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${lang}" lang="${lang}">
 <head><meta charset="UTF-8"/><title>${esc(titel)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head>
 <body>
 ${krop}
@@ -87,7 +100,8 @@ aside.fakta p{text-indent:0;margin:0 0 .5em;text-align:left;font-size:.92em}
   async function byggEpub(bog, billeder, JSZip, valg) {
     valg = valg || {};
     const m = bog.meta;
-    const titel = valg.titel || m.titel || 'Uden titel';
+    const lang = TEKST[m.lang] ? m.lang : 'da', T = TEKST[lang];
+    const titel = valg.titel || m.titel || T.uden;
     const zip = new JSZip();
     zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
     zip.file('META-INF/container.xml', `<?xml version="1.0" encoding="UTF-8"?>
@@ -107,7 +121,7 @@ aside.fakta p{text-indent:0;margin:0 0 .5em;text-align:left;font-size:.92em}
       manifest.push(`<item id="b-${id}" href="${filnavn[id]}" media-type="image/${ext === 'png' ? 'png' : 'jpeg'}"${id === m.omslag ? ' properties="cover-image"' : ''}/>`);
     }
     const side = (id, fil, titelTekst, krop, iToc) => {
-      zip.file('OEBPS/' + fil, xhtml(titelTekst, krop));
+      zip.file('OEBPS/' + fil, xhtml(titelTekst, krop, lang));
       manifest.push(`<item id="${id}" href="${fil}" media-type="application/xhtml+xml"/>`);
       spine.push(`<itemref idref="${id}"/>`);
       if (iToc) {
@@ -116,10 +130,10 @@ aside.fakta p{text-indent:0;margin:0 0 .5em;text-align:left;font-size:.92em}
       }
     };
     if (m.omslag && filnavn[m.omslag]) {
-      side('omslag', 'omslag.xhtml', titel, `<div class="omslag"><img src="${filnavn[m.omslag]}" alt="${esc(billeder[m.omslag].tekst || 'Forside')}"/></div>`, false);
+      side('omslag', 'omslag.xhtml', titel, `<div class="omslag"><img src="${filnavn[m.omslag]}" alt="${esc(billeder[m.omslag].tekst || T.forside)}"/></div>`, false);
       brugt.push(m.omslag);
     }
-    const hede = m.hede != null && m.hede !== '' ? `<p class="hede">Hede ${esc(m.hede)} af 5</p>` : '';
+    const hede = m.hede != null && m.hede !== '' ? `<p class="hede">${esc(T.hede(m.hede))}</p>` : '';
     side('titel', 'titel.xhtml', titel, `<div class="titelside">${m.undertitel ? `<p class="serie">${esc(m.undertitel)}</p>` : ''}<h1>${esc(titel)}</h1><p>${esc(m.forfatter || '')}</p>${hede}</div>`, false);
 
     const kapitler = valg.kunKapitler ? bog.kapitler.slice(0, valg.kunKapitler) : bog.kapitler;
@@ -130,18 +144,18 @@ aside.fakta p{text-indent:0;margin:0 0 .5em;text-align:left;font-size:.92em}
         const b = billeder && billeder[d.id];
         if (!b) return '';
         if (!brugt.includes(d.id)) brugt.push(d.id);
-        if (!filnavn[d.id]) return `<p class="hint"><em>Billede: ${esc(b.tekst || '')}</em></p>`;
+        if (!filnavn[d.id]) return `<p class="hint"><em>${T.billede} ${esc(b.tekst || '')}</em></p>`;
         return `<figure><img src="${filnavn[d.id]}" alt="${esc(b.tekst || '')}"/><figcaption>${esc(b.tekst || '')}</figcaption></figure>`;
       }).join('\n');
       side('k' + (i + 1), `kapitel${i + 1}.xhtml`, k.titel, `<section epub:type="chapter"><h1>${esc(k.titel)}</h1>\n${dele}</section>`, true);
     });
-    if (valg.slutnote) side('slut', 'slut.xhtml', 'Smagsprøven slutter her', `<h1>Smagsprøven slutter her</h1><p>${esc(valg.slutnote)}</p>`, true);
+    if (valg.slutnote) side('slut', 'slut.xhtml', T.slut, `<h1>${esc(T.slut)}</h1><p>${esc(valg.slutnote)}</p>`, true);
     if (brugt.length) {
       const liste = brugt.map(id => billeder[id]).filter(Boolean)
-        .map(b => `<p>${esc(b.tekst || '')}${b.side ? ` Kilde: ${esc(b.side)}` : ''}</p>`).join('\n');
-      side('kilder', 'billedkilder.xhtml', 'Billeder og kilder', `<section class="kilder"><h1>Billeder og kilder</h1>\n${liste}</section>`, true);
+        .map(b => `<p>${esc(b.tekst || '')}${b.side ? ` ${T.kilde} ${esc(b.side)}` : ''}</p>`).join('\n');
+      side('kilder', 'billedkilder.xhtml', T.kilder, `<section class="kilder"><h1>${esc(T.kilder)}</h1>\n${liste}</section>`, true);
     }
-    zip.file('OEBPS/nav.xhtml', xhtml('Indhold', `<nav epub:type="toc" id="toc"><h1>Indhold</h1><ol>\n${nav.join('\n')}\n</ol></nav>`));
+    zip.file('OEBPS/nav.xhtml', xhtml(T.indhold, `<nav epub:type="toc" id="toc"><h1>${esc(T.indhold)}</h1><ol>\n${nav.join('\n')}\n</ol></nav>`, lang));
     manifest.push('<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>');
     const uid = 'urn:mona-tool:' + (m.serie || 'serie') + ':' + (m.bog || '1') + (valg.kunKapitler ? ':smagsproeve' : '');
     zip.file('OEBPS/toc.ncx', `<?xml version="1.0" encoding="UTF-8"?>
@@ -153,12 +167,12 @@ aside.fakta p{text-indent:0;margin:0 0 .5em;text-align:left;font-size:.92em}
     manifest.push('<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>');
     const modified = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
     zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="UTF-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="da">
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="${lang}">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
 <dc:identifier id="bookid">${uid}</dc:identifier>
 <dc:title>${esc(titel)}</dc:title>
 <dc:creator>${esc(m.forfatter || 'Mona')}</dc:creator>
-<dc:language>da</dc:language>
+<dc:language>${lang}</dc:language>
 <meta property="dcterms:modified">${modified}</meta>
 ${m.omslag && filnavn[m.omslag] ? '<meta name="cover" content="b-' + m.omslag + '"/>' : ''}
 </metadata>
@@ -218,7 +232,8 @@ ${spine.join('\n')}
   }
 
   function bogTitel(serie, nr, bog, smagsproeve) {
-    return `${serie.titel} ${nr} – ${bog.meta.titel || 'Uden titel'}${smagsproeve ? ' (smagsprøve)' : ''}`;
+    const T = sprogTekst(serie.lang);
+    return `${serie.titel} ${nr} – ${bog.meta.titel || T.uden}${smagsproeve ? ` (${T.smag})` : ''}`;
   }
 
   // serie: katalog-serie med boeger:[{nr, titel, kilde}]. status(tekst) viser fremdrift.
@@ -227,7 +242,7 @@ ${spine.join('\n')}
     const info = (serie.boeger || []).find(b => b.nr === nr);
     if (!info) throw new Error('Bogen findes ikke endnu');
     const Lib = root.MonaLib;
-    const titelUdenHentning = `${serie.titel} ${nr} – ${info.titel}${smagsproeve ? ' (smagsprøve)' : ''}`;
+    const titelUdenHentning = bogTitel(serie, nr, { meta: { titel: info.titel } }, smagsproeve);
     const findes = await Lib.findByTitle(titelUdenHentning);
     if (findes && findes.epub) return findes.id;
 
@@ -253,7 +268,7 @@ ${spine.join('\n')}
     status('Laver e-bogen …');
     const titel = bogTitel(serie, nr, bog, smagsproeve);
     const epub = await byggEpub(bog, billeder, root.JSZip, smagsproeve
-      ? { titel, kunKapitler: 1, slutnote: `Det var første kapitel af ${bog.meta.titel}. Hele serien ${serie.titel} kan læses med Premium, eller vælges som din gratis serie.` }
+      ? { titel, kunKapitler: 1, slutnote: sprogTekst(bog.meta.lang || serie.lang).slutnote(bog.meta.titel, serie.titel) }
       : { titel });
     const omslag = bog.meta.omslag && billeder[bog.meta.omslag] && billeder[bog.meta.omslag].data
       ? new Blob([billeder[bog.meta.omslag].data], { type: billeder[bog.meta.omslag].type }) : null;
@@ -262,6 +277,6 @@ ${spine.join('\n')}
     return b.id;
   }
 
-  const api = { parseBog, billedIder, byggEpub, hentBillede, findAdresser, aabn, bogTitel, inline, ren };
+  const api = { TEKST, parseBog, billedIder, byggEpub, hentBillede, findAdresser, aabn, bogTitel, inline, ren };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MonaSerier = api;
 })(typeof window !== 'undefined' ? window : globalThis);

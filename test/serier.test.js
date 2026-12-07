@@ -16,9 +16,10 @@ const JSZip = require('jszip');
       for (const id of S.billedIder(bog)) {
         assert.ok(liste[id], 'billede mangler i billeder.json: ' + id);
         assert.ok(/^https:\/\/(thumb|upload)\.wikimedia\.org\//.test(liste[id].url || '') || liste[id].commons, 'billede skal have url eller commons-navn: ' + id);
-        assert.match(liste[id].tekst, /ophavsret|licens/i, 'billedtekst skal nævne licens: ' + id);
+        assert.match(liste[id].tekst, serie.lang === 'en' ? /copyright|licen[cs]e|public domain/i : /ophavsret|licens/i, 'billedtekst skal nævne licens: ' + id);
       }
-      bog.kapitler.filter(k => /^Kapitel/.test(k.titel)).forEach(k => assert.ok(k.dele.some(d => d.type === 'fakta'), 'faktaboks mangler i ' + k.titel));
+      assert.strictEqual(bog.meta.lang || 'da', serie.lang || 'da', 'bogens sprog skal svare til seriens');
+      bog.kapitler.filter(k => /^(Kapitel|Chapter)/.test(k.titel)).forEach(k => assert.ok(k.dele.some(d => d.type === 'fakta'), 'faktaboks mangler i ' + k.titel));
       // Byg med et lille testbillede i stedet for de rigtige
       const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
       const billeder = {};
@@ -33,7 +34,8 @@ const JSZip = require('jszip');
         assert.strictEqual(kap.length, smag ? 1 : bog.kapitler.length);
         const k1 = await zip.file('OEBPS/kapitel1.xhtml').async('string');
         assert.match(k1, /<figure><img src="billeder\/[\w-]+\.png"/);
-        assert.match(k1, /<aside class="fakta"><h2>Sådan var det<\/h2>/);
+        assert.ok(k1.includes(`<aside class="fakta"><h2>${S.TEKST[serie.lang || 'da'].fakta}</h2>`), 'faktaboks med standardtitel');
+        assert.ok(opf.includes(`<dc:language>${serie.lang || 'da'}</dc:language>`), 'sprog i OPF');
 
         assert.ok(zip.file('OEBPS/billedkilder.xhtml'), 'billedkilder-side');
         if (!smag) fs.writeFileSync('/tmp/' + serie.id + '-1-test.epub', buf);
