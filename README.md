@@ -30,3 +30,7 @@ Skæve fotos rettes ud, og mørke eller ujævnt belyste sider gøres sort/hvide 
 - Meget buede sider tæt ved bogryggen kan stadig give fejl. Tryk bogen lidt fladt.
 - Opslag (to sider i ét foto) deles ikke automatisk endnu.
 - Fodnoter, billeder og kursiv kommer ikke med i e-bogen endnu.
+
+## Konto, login og betaling
+Se `BETALING.md` (modellen) og `OPSAETNING.md` (rigtig login med Supabase og betaling med Stripe, trin for trin).
+Test: `node test/konto.test.js` og `node test/server.test.mjs`.

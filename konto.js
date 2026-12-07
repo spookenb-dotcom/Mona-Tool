@@ -1,6 +1,7 @@
-// Mona Tool – konto, abonnement og adgang til funktioner (prototype).
-// Kontoen gemmes kun i browserens localStorage på denne enhed. Der er ingen server endnu,
-// så alt her kan ændres af brugeren selv. Den rigtige kontrol skal ligge på en server (se BETALING.md).
+// Mona Tool – konto, abonnement og adgang til funktioner.
+// Kontoen gemmes i browserens localStorage, så appen også virker uden net. Er serveren sat op (config.js),
+// er den lokale konto en kopi: Premium kommer fra serveren (Supabase), som kun Stripe-webhooken kan ændre.
+// Uden server er det en prototype, hvor alt kan ændres af brugeren selv (se BETALING.md og OPSAETNING.md).
 (function (root) {
   'use strict';
   const NOGLE = 'mona-konto';
@@ -8,10 +9,10 @@
   const PLANER = {
     gratis: { id: 'gratis', navn: 'Gratis', pris: 0, bogGraense: 3,
       fordele: ['Telefonens eller computerens egen stemme', '3 e-bøger om måneden', 'Én novelleserie gratis', 'Alt gemmes på enheden'] },
-    premium: { id: 'premium', navn: 'Premium', pris: 39, interval: 'måned', bogGraense: Infinity,
+    premium: { id: 'premium', navn: 'Mona Plus', pris: 49, interval: 'måned', prisAar: 399, bogGraense: Infinity,
       fordele: ['Premium AI-stemmer (naturlig dansk oplæsning)', 'Ubegrænset antal e-bøger og lydbøger', 'Synkronisering mellem mobil og pc', 'Alle novelleserier'] },
   };
-  // Prisen er en pladsholder mellem 29 og 49 kr. Ret den her.
+  // Priserne er forslag (ikke besluttet). De rigtige priser står i Stripe; ret begge steder.
 
   const STEMMER = [
     { id: 'enhed', navn: 'Enhedens egen stemme', udbyder: 'Telefon/pc', premium: false,
@@ -63,8 +64,49 @@
     return k;
   }
 
+  // ---------- Server (Supabase) ----------
+  // Lægger profil og adgang fra serveren ind i den lokale konto. Serveren bestemmer Premium.
+  // Emner og hede hentes kun, hvis brugeren har givet samtykke til at gemme dem på kontoen.
+  function fraServer(lokal, profil, adgang, email) {
+    const k = Object.assign(nyKonto({}), lokal || {});
+    k.server = true; k.email = email || k.email;
+    if (profil) {
+      if (profil.navn) k.navn = profil.navn;
+      if (profil.gratis_serie) k.gratisSerie = profil.gratis_serie;
+      k.voksen = !!profil.voksen;
+      if (profil.stemme) k.stemme = profil.stemme;
+      k.gemPraeferencer = !!profil.praeferencer_samtykke;
+      if (k.gemPraeferencer) {
+        if (Array.isArray(profil.praeferencer)) k.praeferencer = profil.praeferencer.slice();
+        if (profil.maks_hede != null) k.maksHede = profil.maks_hede;
+      }
+    }
+    const til = adgang ? [adgang.abonnement_til, adgang.aarskort_til].filter(Boolean).map(d => Date.parse(d)) : [];
+    const premiumTil = til.length ? Math.max(...til) : null;
+    const abonnementTil = adgang && adgang.abonnement_til ? Date.parse(adgang.abonnement_til) : 0;
+    k.plan = premiumTil ? 'premium' : 'gratis';
+    k.premiumTil = premiumTil;
+    k.kilde = !premiumTil ? null : abonnementTil === premiumTil ? 'abonnement' : 'aarskort';
+    k.opsagt = k.kilde === 'abonnement' ? !!adgang.opsagt : false;
+    k.harStripe = !!(adgang && adgang.stripe_customer_id);
+    k.loebendeAbonnement = !!(adgang && adgang.stripe_subscription_id && abonnementTil > Date.now());
+    if (!k.voksen && k.maksHede > 2) k.maksHede = 2;
+    return k;
+  }
+  // Det, der må sendes til tabellen `profiler`. Følsomme valg kun med samtykke; uden samtykke sendes null,
+  // så databasen sletter dem.
+  function tilServerProfil(k, nu = Date.now()) {
+    const p = { navn: (k.navn || '').slice(0, 80), voksen: !!k.voksen, stemme: k.stemme || 'enhed' };
+    if (k.gratisSerie) p.gratis_serie = k.gratisSerie;
+    if (k.gemPraeferencer) {
+      p.praeferencer_samtykke = new Date(k.samtykkeTid || nu).toISOString();
+      p.praeferencer = (k.praeferencer || []).slice(0, 40); p.maks_hede = k.maksHede == null ? 2 : k.maksHede;
+    } else { p.praeferencer_samtykke = null; p.praeferencer = null; p.maks_hede = null; }
+    return p;
+  }
+
   const kerne = { PLANER, STEMMER, maaned, nyKonto, erPremium, plan, bogeBrugt, bogeTilbage, registrerBog,
-    harSerie, kanBrugeStemme, aktiverPremium, opsig, ryd };
+    harSerie, kanBrugeStemme, aktiverPremium, opsig, ryd, fraServer, tilServerProfil };
   if (typeof module !== 'undefined' && module.exports) { module.exports = kerne; return; }
 
   // ---------- Browser-API ----------
@@ -100,11 +142,11 @@
     const p = PLANER.premium;
     const m = el(`<div id="kontoOpgrader" class="kModal" role="dialog" aria-modal="true">
       <div class="kBoks">
-        <h2>Opgrader til Premium</h2>
+        <h2>Opgrader til ${p.navn}</h2>
         <p class="kGrund"></p>
         <ul>${p.fordele.map(f => `<li>${f}</li>`).join('')}</ul>
-        <p class="kPris"><strong>${p.pris} kr.</strong> om ${p.interval}en · kan opsiges når som helst</p>
-        <div class="row"><a class="btn primary" href="konto.html#premium">Se Premium</a><button class="btn" data-luk>Ikke nu</button></div>
+        <p class="kPris"><strong>${p.pris} kr.</strong> om ${p.interval}en · kan opsiges når som helst<br>eller <strong>${p.prisAar} kr.</strong> for et helt år</p>
+        <div class="row"><a class="btn primary" href="konto.html#premium">Se ${p.navn}</a><button class="btn" data-luk>Ikke nu</button></div>
       </div></div>`);
     m.querySelector('.kGrund').textContent = grund || '';
     m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-luk')) m.remove(); });

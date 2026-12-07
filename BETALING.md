@@ -1,12 +1,12 @@
 # Konti og betaling i Mona Tool
 
-Status: **prototype**. Konti, abonnement og betaling virker i appen, men alt ligger i browserens `localStorage`
-på den enkelte enhed, og betalingen er en test, hvor der ikke trækkes penge. Denne fil beskriver modellen,
-hvad der er bygget, og hvad der skal til for at tage rigtige penge.
+Status: **rigtig login og betaling er bygget og klar til test** (Supabase + Stripe). Den aktiveres, når `config.js` er udfyldt.
+Indtil da kører appen som prototype, hvor kontoen kun ligger på enheden, og betalingen er en test.
+**Opsætning trin for trin: [OPSAETNING.md](OPSAETNING.md).**
 
 ## Modellen (freemium)
 
-| | Gratis | Premium (39 kr./md, pladsholder 29–49 kr.) |
+| | Gratis | Mona Plus (forslag: 49 kr./md eller 399 kr./år) |
 |---|---|---|
 | Stemme | Enhedens egen (telefon/Windows) | Premium AI-stemmer (Azure Neural, ElevenLabs) |
 | E-bøger | 3 om måneden | Ubegrænset |
@@ -26,39 +26,28 @@ hele serien med Premium) og ophavsretsfrie klassikere, der frit må scannes. Flo
   stopper *Lav e-bog*, når gratis-grænsen er nået. Ren logik kan testes med `node test/konto.test.js`.
 - `katalog.js`: de 7 serier fra udkastet, nøgleord, hedeskala, klassikere og anbefalinger (`MonaKatalog`).
   Bøgerne er ikke skrevet endnu (`UDKAST = true`).
-- `betaling.js`: betalings-stub (`MonaBetaling`). `TILSTAND = 'demo'` viser et test-kasseapparat.
+- `betaling.js`: køb (`MonaBetaling.koeb`) og kundeportal. `TILSTAND` er `'stripe'`, når `config.js` er udfyldt, ellers `'demo'` med et test-kasseapparat.
+- `config.js`, `server.js`: forbindelse til Supabase (`MonaServer`): login med kode på e-mail, profil, adgang og serverfunktioner.
+- `supabase/`: database, adgangsregler og serverfunktioner. Se OPSAETNING.md.
 
 Til lydbogsdelen: brug `MonaKonto.valgtStemme()`. Den giver altid en stemme, brugeren har adgang til
 (`id: 'enhed'` betyder telefonens/Windows' egen tale), og `MonaKonto.kan('premiumStemmer')`.
 
-## Hvad en rigtig opsætning kræver
+## Sådan virker den rigtige løsning
 
-### 1. En server med rigtige konti
-Grænser i browseren kan brugeren selv slå fra. Det er fint i en prototype, men ikke når der er penge involveret.
-- Login: fx e-mail med engangslink, eller "Log ind med Google/Apple". Færdige tjenester som Supabase Auth,
-  Firebase Auth eller Clerk sparer meget arbejde.
-- Database med `brugere` (id, e-mail, præferencer, gratis serie) og `abonnementer`
-  (stripe_customer_id, status, periode_slut).
-- Serveren afgør adgang. Appen spørger `GET /api/mig` og får fx `{plan:'premium', til:'2027-01-06'}`.
-- 18+-tjekket er i prototypen kun et flueben. Til rigtig drift med hede 3–5 bør alder bekræftes ved login,
-  og eksplicitte serier kan støde på App Store/Google Play-regler.
-- Seriernes tekst og lyd må kun udleveres af serveren til brugere, der har adgang (fx tidsbegrænsede download-links).
-- Premium-stemmer kører på serveren, så API-nøglerne til Azure/ElevenLabs aldrig ligger i appen.
-
-### 2. Stripe
-1. Opret en Stripe-konto (dansk virksomhed/CVR, bankkonto) og et produkt *Mona Premium* med en månedlig pris i DKK, inkl. moms.
-2. `POST /api/betaling/checkout`: serveren opretter en **Checkout Session** (`mode: 'subscription'`) og sender
-   brugeren til Stripes betalingsside. Erstat stubben i `betaling.js` (koden står allerede som kommentar).
-3. **Webhook** (`/api/stripe/webhook`, med signaturtjek): lyt på `checkout.session.completed`,
-   `customer.subscription.updated`, `customer.subscription.deleted` og `invoice.payment_failed`, og opdater
-   abonnementet i databasen. Premium aktiveres først her, ikke når brugeren kommer tilbage fra betalingssiden.
-4. `POST /api/betaling/portal`: **Customer Portal**, hvor brugeren selv opsiger, skifter kort og henter kvitteringer.
-5. Hemmelige nøgler (`sk_live_…`, webhook-secret) ligger kun på serveren som miljøvariabler, aldrig i repoet.
-6. Test først med testnøgler og kortet 4242 4242 4242 4242.
+- **Login:** e-mail med 6-cifret kode (Supabase Auth). Ingen adgangskode. Kontoen følger med på mobil og pc.
+- **Database:** `profiler` (navn, gratis serie, stemme, 18+, og emner/hede kun med samtykke), `adgang` (Stripe-kunde,
+  abonnement, årskort, `premium_til`) og `betalinger` (engangskøb). Brugeren kan kun læse sine egne rækker og kan aldrig
+  selv ændre `adgang`. Den gratis serie kan kun vælges én gang.
+- **Køb:** appen kalder `betaling-checkout`, som opretter en Stripe Checkout-side. Månedsabonnement betales med kort,
+  Apple Pay eller Google Pay. Årskortet er et engangskøb, der også kan betales med MobilePay, og som ikke fornyes.
+- **Premium tændes kun af webhooken** (`stripe-webhook`, med signaturtjek), ikke når brugeren kommer tilbage fra Stripe.
+- **Opsigelse, kortskift og kvitteringer:** Stripes kundeportal (`betaling-portal`).
+- **Slet konto:** `slet-konto` stopper abonnementet og sletter login, profil og adgang.
+- E-bog-grænsen for gratisbrugere tælles stadig på enheden, fordi scanningen foregår helt lokalt.
 
 **MobilePay:** Stripe understøtter MobilePay, men kun til enkeltbetalinger, ikke til løbende abonnement
-([Stripe-dokumentation](https://docs.stripe.com/payments/mobilepay)). Abonnementet skal derfor betales med kort,
-Apple Pay eller Google Pay. MobilePay kan bruges til engangskøb, fx køb af en enkelt serie eller 12 måneder forudbetalt.
+([Stripe-dokumentation](https://docs.stripe.com/payments/mobilepay)). Derfor årskortet.
 
 ### 3. Moms, vilkår og privatliv
 - Priser til forbrugere skal vises inkl. 25 % moms. Stripe Tax kan beregne moms for salg til andre EU-lande.

@@ -2,9 +2,12 @@
 'use strict';
 (function () {
   const $ = s => document.querySelector(s);
-  const K = MonaKonto, KAT = MonaKatalog;
+  const K = MonaKonto, KAT = MonaKatalog, S = window.MonaServer;
+  const server = !!(S && S.aktiv); // false: prototype uden server (config.js er tom)
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const kladde = { praeferencer: [], gratisSerie: null, voksen: false, maksHede: 2 };
+  const kladde = { praeferencer: [], gratisSerie: null, voksen: false, maksHede: 2, gemPraeferencer: false };
+  let loggetInd = false;
+  function besked(tekst, fejl) { const b = $('#kBesked'); if (!b) return; b.textContent = tekst || ''; b.hidden = !tekst; b.classList.toggle('fejl', !!fejl); }
 
   // ---------- Fælles byggeklodser ----------
   function chips(boks, valgte, onSkift) {
@@ -92,24 +95,107 @@
     const ordKnap = () => { $('#oOrdNaeste').textContent = kladde.praeferencer.length ? 'Næste' : 'Spring over'; };
     chips($('#oOrd'), kladde.praeferencer, ordKnap); ordKnap();
     $('#oVoksen').onchange = () => { kladde.voksen = $('#oVoksen').checked; hedeVaelger($('#oHede'), kladde, () => {}); };
+    $('#oGemPraefBoks').hidden = !server;
+    $('#oGemPraef').onchange = () => { kladde.gemPraeferencer = $('#oGemPraef').checked; };
+    $('#oEmailLabel').firstChild.textContent = server ? 'E-mail (bruges til at logge ind) ' : 'E-mail (valgfri) ';
+    $('#oLagerHint').textContent = server
+      ? 'Vi sender en kode til din e-mail, så du kan logge ind på mobil og pc. Ingen adgangskode.'
+      : 'Kontoen gemmes kun på denne enhed, indtil Mona Tool får en server.';
+    $('#oLoginLink').hidden = !server || loggetInd;
+    $('#oLoginLink').onclick = e => { e.preventDefault(); visLogin({ tilstand: 'login' }); };
     hedeVaelger($('#oHede'), kladde, () => {});
     $('#opret').onclick = e => {
       if (e.target.closest('[data-naeste]')) {
         if (trin === 1 && !$('#oNavn').value.trim()) { $('#oNavn').focus(); $('#oNavn').classList.add('fejl'); return; }
+        if (trin === 1 && server && !loggetInd && !/^\S+@\S+\.\S+$/.test($('#oEmail').value.trim())) { $('#oEmail').focus(); $('#oEmail').classList.add('fejl'); return; }
         visTrin(trin + 1);
       } else if (e.target.closest('[data-tilbage]')) visTrin(trin - 1);
       const v = e.target.closest('[data-serie]');
       if (v) { kladde.gratisSerie = v.dataset.serie; visSerieValg(); }
     };
     $('#oNavn').oninput = () => $('#oNavn').classList.remove('fejl');
+    $('#oEmail').oninput = () => $('#oEmail').classList.remove('fejl');
     $('#oOpret').onclick = () => {
-      const k = K.opret({ navn: $('#oNavn').value, email: $('#oEmail').value, praeferencer: kladde.praeferencer.slice(), gratisSerie: kladde.gratisSerie, voksen: kladde.voksen, maksHede: kladde.maksHede });
-      $('#oVelkommen').textContent = k.navn;
-      $('#oAnbefalet').innerHTML = anbefalinger(k);
-      visTrin(4);
+      // Med server: bekræft e-mailen med en kode først. Kontoen oprettes, når koden er tastet.
+      if (server && !loggetInd) return visLogin({ tilstand: 'opret', email: $('#oEmail').value.trim(), navn: $('#oNavn').value.trim() });
+      fuldfoerOprettelse();
     };
     $('#oFaerdig').onclick = visKonto;
     visTrin(1);
+  }
+
+  async function fuldfoerOprettelse() {
+    const k = K.opret({ navn: $('#oNavn').value, email: $('#oEmail').value, praeferencer: kladde.praeferencer.slice(), gratisSerie: kladde.gratisSerie, voksen: kladde.voksen, maksHede: kladde.maksHede });
+    if (server && loggetInd) {
+      k.gemPraeferencer = kladde.gemPraeferencer; k.samtykkeTid = Date.now(); k.server = true; K.gem(k);
+      try { await S.gemProfil(K.tilServerProfil(k)); await synk(); } catch (e) { besked('Kontoen er oprettet, men kunne ikke gemmes på serveren: ' + e.message, true); }
+    }
+    $('#login').hidden = true; $('#opret').hidden = false;
+    $('#oVelkommen').textContent = k.navn;
+    $('#oAnbefalet').innerHTML = anbefalinger(K.hent() || k);
+    visTrin(4);
+  }
+
+  // ---------- Login med e-mail-kode ----------
+  let loginTilstand = 'login';
+  function visLogin({ tilstand, email, navn }) {
+    loginTilstand = tilstand;
+    $('#login').hidden = false; $('#opret').hidden = true; $('#konto').hidden = true;
+    $('#lTitel').textContent = tilstand === 'opret' ? 'Bekræft din e-mail' : tilstand === 'gem' ? 'Gem din konto' : 'Log ind';
+    $('#lTekst').textContent = tilstand === 'opret'
+      ? 'Vi har sendt en kode til din e-mail. Tast den her for at oprette kontoen.'
+      : tilstand === 'gem' ? 'Få en kode på e-mail. Så gemmes din konto, din gratis serie og dit abonnement, og du kan logge ind på andre enheder.'
+        : 'Skriv din e-mail, så sender vi en kode. Du skal ikke huske nogen adgangskode.';
+    $('#lEmail').value = email || $('#lEmail').value || '';
+    $('#lKodeBoks').hidden = true; $('#lKode').value = ''; $('#lFejl').textContent = '';
+    $('#lEmail').dataset.navn = navn || '';
+    if (tilstand === 'opret' && email) sendKode(); else $('#lEmail').focus();
+  }
+  async function sendKode() {
+    const email = $('#lEmail').value.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { $('#lFejl').textContent = 'Skriv en gyldig e-mail.'; $('#lEmail').focus(); return; }
+    $('#lSend').disabled = true; $('#lFejl').textContent = 'Sender kode …';
+    try {
+      await S.sendKode(email, $('#lEmail').dataset.navn || undefined);
+      $('#lKodeBoks').hidden = false; $('#lFejl').textContent = `Koden er sendt til ${email}. Den virker i en time. Tjek også spam.`;
+      $('#lKode').focus();
+    } catch (e) { $('#lFejl').textContent = e.message; }
+    finally { $('#lSend').disabled = false; }
+  }
+  async function bekraeftKode() {
+    $('#lLogInd').disabled = true; $('#lFejl').textContent = 'Tjekker koden …';
+    try { await S.bekraeftKode($('#lEmail').value.trim(), $('#lKode').value); await efterLogin(); }
+    catch (e) { $('#lFejl').textContent = e.message; }
+    finally { $('#lLogInd').disabled = false; }
+  }
+  async function efterLogin() {
+    loggetInd = true; $('#login').hidden = true;
+    if (loginTilstand === 'opret') return fuldfoerOprettelse();
+    const data = await S.hent(), lokal = K.hent();
+    if (data && data.profil && data.profil.gratis_serie) { await synk(data); return visKonto(); }
+    if (lokal && lokal.gratisSerie) { // konto lavet på enheden før login: gem den på serveren
+      const k = K.fraServer(lokal, null, data && data.adgang, data && data.email); K.gem(k);
+      await S.gemProfil(K.tilServerProfil(k)).catch(e => besked(e.message, true));
+      await synk(); return visKonto();
+    }
+    // Ny bruger, som endnu ikke har valgt serie: fortsæt oprettelsen fra trin 2.
+    $('#oNavn').value = (data && data.profil && data.profil.navn) || $('#oNavn').value;
+    $('#oEmail').value = data ? data.email : '';
+    startOprettelse(); visTrin(2);
+  }
+  // Hent profil og adgang fra serveren og læg dem i den lokale konto (som også virker uden net).
+  async function synk(data) {
+    if (!server) return K.hent();
+    data = data || await S.hent();
+    if (!data) return null;
+    const k = K.fraServer(K.hent(), data.profil, data.adgang, data.email);
+    K.gem(k); loggetInd = true; return k;
+  }
+  let gemTimer = null;
+  function gemPaaServer(k) {
+    if (!server || !loggetInd || !k || !k.server) return;
+    clearTimeout(gemTimer);
+    gemTimer = setTimeout(() => S.gemProfil(K.tilServerProfil(k)).catch(e => besked('Kunne ikke gemme på serveren: ' + e.message, true)), 600);
   }
 
   // ---------- Kontoen ----------
@@ -121,18 +207,26 @@
     const premium = K.erPremium(k), plan = K.plan(k);
     $('#kNavn').textContent = k.navn || 'læser';
     $('#kEmail').textContent = k.email || '';
-    $('#kPlan').textContent = premium ? '★ Premium' : 'Gratis';
+    visLoginStatus(k);
+    $('#kPlan').textContent = premium ? '★ ' + K.PLANER.premium.navn : 'Gratis';
     $('#kPlan').classList.toggle('premium', premium);
     $('#kStatus').textContent = premium
-      ? `Premium ${k.opsagt ? 'er opsagt og slutter' : 'fornyes'} ${datoTekst(k.premiumTil)}. Ubegrænsede e-bøger.`
+      ? `${K.PLANER.premium.navn} ${k.kilde === 'aarskort' ? 'er betalt til' : k.opsagt ? 'er opsagt og slutter' : 'fornyes'} ${datoTekst(k.premiumTil)}. Ubegrænsede e-bøger.`
       : `Du har lavet ${K.bogeBrugt(k)} af ${plan.bogGraense} gratis e-bøger denne måned.`;
 
     visSerier(k);
 
     const praef = k.praeferencer.slice();
-    chips($('#kOrd'), praef, v => { const kk = K.hent(); kk.praeferencer = v.slice(); K.gem(kk); visSerier(kk); });
+    chips($('#kOrd'), praef, v => { const kk = K.hent(); kk.praeferencer = v.slice(); K.gem(kk); visSerier(kk); gemPaaServer(kk); });
     const hede = { voksen: !!k.voksen, maksHede: k.maksHede == null ? 2 : k.maksHede };
-    const gemHede = () => { const kk = K.hent(); kk.voksen = hede.voksen; kk.maksHede = hede.maksHede; K.gem(kk); };
+    const gemHede = () => { const kk = K.hent(); kk.voksen = hede.voksen; kk.maksHede = hede.maksHede; K.gem(kk); gemPaaServer(kk); };
+    $('#kGemPraefBoks').hidden = !(server && loggetInd);
+    $('#kGemPraef').checked = !!k.gemPraeferencer;
+    $('#kGemPraef').onchange = () => {
+      const kk = K.hent(); kk.gemPraeferencer = $('#kGemPraef').checked; kk.samtykkeTid = Date.now(); K.gem(kk);
+      gemPaaServer(kk);
+      besked(kk.gemPraeferencer ? 'Dine emner gemmes nu på din konto.' : 'Dine emner er slettet fra serveren og ligger kun på denne enhed.');
+    };
     hedeVaelger($('#kHede'), hede, () => { gemHede(); visSerier(K.hent()); });
     $('#kVoksen').checked = hede.voksen;
     $('#kVoksen').onchange = () => { hede.voksen = $('#kVoksen').checked; hedeVaelger($('#kHede'), hede, () => { gemHede(); visSerier(K.hent()); }); gemHede(); visSerier(K.hent()); };
@@ -141,9 +235,9 @@
     visPlaner(k);
 
     $('#kSync').checked = premium && !!k.sync; $('#kSync').disabled = !premium;
-    $('#kSyncHint').textContent = premium
-      ? 'Prototype: der er endnu ingen server at synkronisere med. Valget huskes til den er klar.'
-      : 'Kræver Premium.';
+    $('#kSyncHint').textContent = !premium ? 'Kræver ' + K.PLANER.premium.navn + '.'
+      : server && loggetInd ? 'Din konto, serie og dit abonnement følger dig allerede, når du logger ind. Synkronisering af selve bøgerne kommer senere.'
+        : 'Prototype: der er endnu ingen server at synkronisere med. Valget huskes til den er klar.';
     $('#kSync').onchange = () => { const kk = K.hent(); kk.sync = $('#kSync').checked; K.gem(kk); };
   }
 
@@ -175,7 +269,7 @@
     $('#kStemmeHint').textContent = '';
     $('#kStemmer').onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.stemme) { const kk = K.hent(); kk.stemme = b.dataset.stemme; K.gem(kk); visStemmer(kk); }
+      if (b.dataset.stemme) { const kk = K.hent(); kk.stemme = b.dataset.stemme; K.gem(kk); visStemmer(kk); gemPaaServer(kk); }
       else if (b.dataset.laas) K.visOpgrader('Premium-stemmerne lyder som en rigtig oplæser og gør lydbøgerne meget behageligere at lytte til.');
       else if (b.dataset.proev) proev(b.dataset.proev);
     };
@@ -198,38 +292,118 @@
     speechSynthesis.speak(u);
   }
 
-  function visPlaner(k) {
-    const premium = K.erPremium(k);
-    $('#kPlaner').innerHTML = ['gratis', 'premium'].map(id => {
-      const p = K.PLANER[id], aktiv = (id === 'premium') === premium;
-      let knap = '';
-      if (id === 'premium' && !premium) knap = `<button class="btn primary" id="kKoeb">Prøv Premium</button>`;
-      if (id === 'premium' && premium) knap = k.opsagt ? `<button class="btn" id="kGenoptag">Genoptag</button>` : `<button class="btn" id="kOpsig">Opsig</button>`;
-      return `<div class="plan${aktiv ? ' aktiv' : ''}${id === 'premium' ? ' pp' : ''}">
-        <h3>${p.navn}${aktiv ? ' <span class="maerke">Din plan</span>' : ''}</h3>
-        <p class="pris">${p.pris ? `<strong>${p.pris} kr.</strong> / ${p.interval}` : '<strong>0 kr.</strong>'}</p>
-        <ul>${p.fordele.map(f => `<li>${esc(f)}</li>`).join('')}</ul>${knap}</div>`;
-    }).join('');
-    $('#kDemoHint').textContent = MonaBetaling.TILSTAND === 'demo' ? 'Prototype: betalingen er en test, og der trækkes ingen penge.' : '';
-    const koeb = $('#kKoeb'), opsig = $('#kOpsig'), genoptag = $('#kGenoptag');
-    if (koeb) koeb.onclick = async () => {
-      try {
-        const r = await MonaBetaling.startAbonnement(K.PLANER.premium);
-        if (r.ok) { const kk = K.hent(); K.aktiverPremium(kk, r.dage); K.gem(kk); visKonto(); }
-      } catch (e) { alert(e.message); }
-    };
-    if (opsig) opsig.onclick = async () => {
-      if (!confirm('Opsig Premium? Du beholder Premium til perioden udløber.')) return;
-      const r = await MonaBetaling.opsig(); if (r.ok) { const kk = K.hent(); K.opsig(kk); K.gem(kk); visKonto(); }
-    };
-    if (genoptag) genoptag.onclick = () => { const kk = K.hent(); kk.opsagt = false; K.gem(kk); visKonto(); };
+  function visLoginStatus(k) {
+    const boks = $('#kLogin');
+    if (!server) { boks.innerHTML = ''; return; }
+    if (loggetInd) {
+      boks.innerHTML = `<p class="hint">Logget ind som <strong>${esc(k.email || '')}</strong> · <a href="#" id="kLogUd">Log ud</a></p>`;
+      $('#kLogUd').onclick = async e => {
+        e.preventDefault(); await S.logUd().catch(() => {}); loggetInd = false;
+        const kk = K.hent(); if (kk) { kk.server = false; kk.plan = 'gratis'; kk.premiumTil = null; kk.kilde = null; K.gem(kk); }
+        visKonto();
+      };
+    } else {
+      boks.innerHTML = `<p class="kAdvar">Kontoen er kun gemt på denne enhed. <button class="btn" id="kGem">Log ind eller gem kontoen</button></p>`;
+      $('#kGem').onclick = () => visLogin({ tilstand: 'gem', email: k.email, navn: k.navn });
+    }
   }
 
-  $('#kSlet') && ($('#kSlet').onclick = () => {
-    if (!confirm('Slet kontoen på denne enhed?')) return;
+  function datoKort(ms) { return new Date(ms).toLocaleDateString('da-DK', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function visPlaner(k) {
+    const premium = K.erPremium(k), P = K.PLANER.premium, G = K.PLANER.gratis;
+    let knapper = '';
+    if (server && !loggetInd) {
+      knapper = '<p class="hint">Log ind for at købe, så dit abonnement følger dig på alle enheder.</p><button class="btn primary" id="kLogIndKoeb">Log ind</button>';
+    } else if (premium && k.kilde === 'abonnement') {
+      knapper = `<p class="hint">${k.opsagt ? 'Opsagt. Stopper' : 'Fornyes automatisk'} ${datoKort(k.premiumTil)}.</p>` +
+        `<button class="btn" id="kAdministrer">${server ? 'Administrer abonnement' : k.opsagt ? 'Genoptag' : 'Opsig'}</button>`;
+    } else {
+      const forlaeng = premium && k.kilde === 'aarskort';
+      knapper = (forlaeng ? `<p class="hint">Betalt til ${datoKort(k.premiumTil)}. Fornyes ikke automatisk.</p>` : '') +
+        `<label class="check kSamtykke"><input type="checkbox" id="kSamtykke"><span>Jeg accepterer <a href="handelsbetingelser.html" target="_blank">handelsbetingelserne</a> og at ${esc(P.navn)} starter med det samme, så fortrydelsesretten bortfalder.</span></label>` +
+        (forlaeng ? '' : `<button class="btn primary" data-koeb="maaned">${P.pris} kr. om måneden</button><p class="hint kMetode">Kort, Apple Pay eller Google Pay. Kan opsiges når som helst.</p>`) +
+        `<button class="btn${forlaeng ? ' primary' : ''}" data-koeb="aar">${forlaeng ? `Forlæng et år: ${P.prisAar} kr.` : `${P.prisAar} kr. for et år`}</button><p class="hint kMetode">Også MobilePay. Betales én gang og fornyes ikke.</p>` +
+        (k.harStripe && server ? '<p class="hint"><a href="#" id="kKvitteringer">Se kvitteringer</a></p>' : '');
+    }
+    $('#kPlaner').innerHTML = `
+      <div class="plan${premium ? '' : ' aktiv'}"><h3>${G.navn}${premium ? '' : ' <span class="maerke">Din plan</span>'}</h3>
+        <p class="pris"><strong>0 kr.</strong></p><ul>${G.fordele.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
+      <div class="plan pp${premium ? ' aktiv' : ''}"><h3>${esc(P.navn)}${premium ? ' <span class="maerke">Din plan</span>' : ''}</h3>
+        <p class="pris"><strong>${P.pris} kr.</strong> / måned <span class="hint">eller ${P.prisAar} kr. / år</span></p>
+        <ul>${P.fordele.map(f => `<li>${esc(f)}</li>`).join('')}</ul>${knapper}</div>`;
+    $('#kDemoHint').textContent = MonaBetaling.TILSTAND === 'demo' ? 'Prototype: betalingen er en test, og der trækkes ingen penge.' : 'Betaling sker sikkert hos Stripe. Mona Tool ser aldrig dine kortoplysninger. Sælger: The Social Blanket, CVR 46900006.';
+
+    const li = $('#kLogIndKoeb'); if (li) li.onclick = () => visLogin({ tilstand: 'gem', email: k.email, navn: k.navn });
+    $('#kPlaner').querySelectorAll('[data-koeb]').forEach(b => b.onclick = async () => {
+      if (!$('#kSamtykke').checked) { besked('Sæt flueben ved handelsbetingelserne først.', true); $('#kSamtykke').focus(); return; }
+      b.disabled = true; besked(server ? 'Åbner Stripes betalingsside …' : '');
+      try {
+        const r = await MonaBetaling.koeb(P, b.dataset.koeb, true);
+        if (r.ok) { const kk = K.hent(); K.aktiverPremium(kk, r.dage); kk.kilde = b.dataset.koeb === 'aar' ? 'aarskort' : 'abonnement'; K.gem(kk); besked(''); visKonto(); }
+        else if (!r.omdirigerer) besked('');
+      } catch (e) { besked(e.message, true); }
+      finally { b.disabled = false; }
+    });
+    const adm = $('#kAdministrer'), kv = $('#kKvitteringer');
+    const portal = async e => {
+      if (e) e.preventDefault();
+      if (!server) { // prototype: opsig/genoptag lokalt
+        const kk = K.hent();
+        if (kk.opsagt) kk.opsagt = false;
+        else { if (!confirm('Opsig? Du beholder ' + P.navn + ' til perioden udløber.')) return; K.opsig(kk); }
+        K.gem(kk); return visKonto();
+      }
+      besked('Åbner Stripes kundeportal …');
+      try { await MonaBetaling.administrer(); } catch (err) { besked(err.message, true); }
+    };
+    if (adm) adm.onclick = portal;
+    if (kv) kv.onclick = portal;
+  }
+
+  $('#kSlet') && ($('#kSlet').onclick = async () => {
+    if (server && loggetInd) {
+      if (!confirm('Slet din konto permanent? Et løbende abonnement stoppes, og din gratis serie og dine valg slettes. Det kan ikke fortrydes.')) return;
+      try { await S.sletKonto(); loggetInd = false; } catch (e) { besked('Kontoen kunne ikke slettes: ' + e.message, true); return; }
+    } else if (!confirm('Slet kontoen på denne enhed?')) return;
     K.slet(); Object.assign(kladde, { praeferencer: [], gratisSerie: null, voksen: false, maksHede: 2 }); $('#oVoksen').checked = false; startOprettelse();
   });
 
-  visKonto();
-  if (location.hash === '#premium' && !$('#konto').hidden) setTimeout(() => $('#premium').scrollIntoView(), 50);
+  // Efter Stripe: vent på at serveren har fået Stripes besked (webhook), som regel få sekunder.
+  async function efterBetaling(status) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (status === 'annulleret') return besked('Betalingen blev annulleret. Der er ikke trukket noget.');
+    besked('Tak for dit køb! Vi venter på bekræftelse fra Stripe …');
+    for (let i = 0; i < 15; i++) {
+      const k = await synk().catch(() => null);
+      if (k && K.erPremium(k)) { visKonto(); return besked(`Tak! ${K.PLANER.premium.navn} er aktiveret.`); }
+      await new Promise(r => setTimeout(r, 2000));
+    }
+    besked('Betalingen er modtaget, men bekræftelsen er ikke kommet endnu. Genindlæs siden om et øjeblik.', true);
+  }
+
+  async function start() {
+    $('#lSend').onclick = sendKode;
+    $('#lLogInd').onclick = bekraeftKode;
+    $('#lKode').onkeydown = e => { if (e.key === 'Enter') bekraeftKode(); };
+    $('#lEmail').onkeydown = e => { if (e.key === 'Enter') sendKode(); };
+    $('#lAnnuller').onclick = () => { $('#login').hidden = true; K.hent() ? visKonto() : startOprettelse(); };
+    if (server) {
+      try {
+        loggetInd = !!(await S.bruger());
+        if (loggetInd) {
+          const data = await S.hent();
+          if (data && data.profil && data.profil.gratis_serie) await synk(data);
+          else return efterLogin();
+        } else {
+          const k = K.hent(); // logget ud (eller udløbet login): Premium gælder først igen efter login
+          if (k && k.server) { k.server = false; k.plan = 'gratis'; k.premiumTil = null; k.kilde = null; K.gem(k); }
+        }
+      } catch (e) { besked('Kunne ikke kontakte serveren. Viser kontoen, som den sidst var gemt på enheden.', true); }
+    }
+    visKonto();
+    const status = new URLSearchParams(location.search).get('betaling');
+    if (status && server) efterBetaling(status);
+    if (location.hash === '#premium' && !$('#konto').hidden) setTimeout(() => $('#premium').scrollIntoView(), 50);
+  }
+  start();
 })();

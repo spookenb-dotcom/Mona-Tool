@@ -17,6 +17,22 @@
 </header>
 
 <main>
+  <p id="kBesked" class="kBesked" role="status" hidden></p>
+
+  <!-- Login med kode på e-mail (kun når serveren er sat op) -->
+  <section id="login" class="card" hidden>
+    <h2 id="lTitel">Log ind</h2>
+    <p id="lTekst"></p>
+    <label>E-mail <input id="lEmail" type="email" autocomplete="email" placeholder="navn@eksempel.dk"></label>
+    <div class="row"><button class="btn" id="lSend">Send kode</button></div>
+    <div id="lKodeBoks" hidden>
+      <label>Kode fra e-mailen <input id="lKode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"></label>
+      <div class="row"><button class="btn primary" id="lLogInd">Log ind</button></div>
+    </div>
+    <p class="hint" id="lFejl" aria-live="polite"></p>
+    <p class="hint">Du kan også trykke på linket i e-mailen. <a href="privatliv.html">Sådan behandler vi dine oplysninger</a>.</p>
+    <div class="row"><button class="btn" id="lAnnuller">Annuller</button></div>
+  </section>
   <!-- Oprettelse: vises når der ikke er en konto -->
   <section id="opret" class="card" hidden>
     <div class="trin" aria-hidden="true"><span data-t="1">1</span><span data-t="2">2</span><span data-t="3">3</span><span data-t="4">4</span></div>
@@ -25,11 +41,12 @@
       <h2>Opret en gratis konto</h2>
       <p>Du får én af vores historiske novelleserier gratis, og vi anbefaler bøger ud fra det, du godt kan lide.</p>
       <label>Dit navn <input id="oNavn" autocomplete="given-name" placeholder="Fornavn"></label>
-      <label>E-mail (valgfri) <input id="oEmail" type="email" autocomplete="email" placeholder="navn@eksempel.dk"></label>
+      <label id="oEmailLabel">E-mail (valgfri) <input id="oEmail" type="email" autocomplete="email" placeholder="navn@eksempel.dk"></label>
       <label class="check"><input type="checkbox" id="oVoksen"> Jeg er fyldt 18 år</label>
       <p class="hint">Kræves for at se serier med sanselige scener (hede 3–5).</p>
-      <p class="hint">Kontoen gemmes kun på denne enhed, indtil Mona Tool får en server.</p>
+      <p class="hint" id="oLagerHint">Kontoen gemmes kun på denne enhed, indtil Mona Tool får en server.</p>
       <div class="row"><button class="btn primary" data-naeste>Næste</button></div>
+      <p class="hint"><a href="#" id="oLoginLink" hidden>Har du allerede en konto? Log ind</a></p>
     </div>
 
     <div class="side" data-side="2" hidden>
@@ -37,6 +54,10 @@
       <p>Vælg 3–10 emner, der lyder spændende. Du kan springe over og ændre dem senere.</p>
       <div id="oOrd"></div>
       <div id="oHede" class="hedeVaelger"></div>
+      <div id="oGemPraefBoks" class="samtykke" hidden>
+        <label class="check"><input type="checkbox" id="oGemPraef"> Gem mine emner og hede-valg på min konto, så de følger med til mine andre enheder</label>
+        <p class="hint">Valgfrit. Uden flueben bliver de kun på denne enhed. Emner om forhold og hede kan sige noget om dit seksualliv, som er følsomme oplysninger. Vi bruger dem kun til dine anbefalinger, og du kan altid trække samtykket tilbage under Min konto.</p>
+      </div>
       <div class="row"><button class="btn" data-tilbage>Tilbage</button><button class="btn primary" data-naeste id="oOrdNaeste">Spring over</button></div>
     </div>
 
@@ -63,6 +84,7 @@
         <span id="kPlan" class="planMaerke"></span>
       </div>
       <p id="kStatus"></p>
+      <div id="kLogin"></div>
     </section>
 
     <section class="card">
@@ -81,6 +103,10 @@
       <div id="kOrd"></div>
       <label class="check"><input type="checkbox" id="kVoksen"> Jeg er fyldt 18 år</label>
       <div id="kHede" class="hedeVaelger"></div>
+      <div id="kGemPraefBoks" class="samtykke" hidden>
+        <label class="check"><input type="checkbox" id="kGemPraef"> Gem mine emner og hede-valg på min konto</label>
+        <p class="hint">Følsomme oplysninger. Uden flueben ligger de kun på denne enhed, og fjerner du fluebenet, slettes de fra serveren med det samme.</p>
+      </div>
     </section>
 
     <section class="card" id="stemmer">
@@ -103,12 +129,14 @@
 
     <section class="card">
       <h2>Data</h2>
-      <p class="hint">Kontoen ligger kun i denne browser. Sletter du den, forsvinder dine valg, men ikke dine scannede bøger.</p>
+      <p class="hint">Sletter du kontoen, forsvinder dine valg og din gratis serie, men ikke dine scannede bøger, som altid kun ligger på din enhed. <a href="privatliv.html">Privatlivspolitik</a> · <a href="handelsbetingelser.html">Handelsbetingelser</a></p>
       <button class="btn danger" id="kSlet">Slet konto på denne enhed</button>
     </section>
   </div>
 </main>
 
+<script src="config.js"></script>
+<script src="server.js"></script>
 <script src="katalog.js"></script>
 <script src="konto.js"></script>
 <script src="betaling.js"></script>
