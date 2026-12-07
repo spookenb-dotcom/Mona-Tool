@@ -307,7 +307,10 @@ function scrollFrac() {
 function updatePct() {
   if (!cur || !cur.epub) return;
   const n = cur.epub.spine.length;
-  const pct = Math.round(((cur.spineIdx + scrollFrac()) / n) * 100);
+  // En side, der ikke kan rulles, er læst, når den vises. Ellers ender sidste side på (n-1)/n, fx 89 %.
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const frac = max > 0 ? Math.min(1, scrollY / max) : 1;
+  const pct = Math.round(((cur.spineIdx + frac) / n) * 100);
   $('#rPct').textContent = T('{p} % af bogen', { p: pct });
 }
 let saveT = 0;
@@ -356,7 +359,7 @@ function startTts() {
   // start ved første afsnit, der er synligt på skærmen
   const top = 70;
   tts.i = Math.max(0, tts.blocks.findIndex(b => b.el.getBoundingClientRect().bottom > top));
-  tts.on = true; $('#ttsPanel').hidden = true; $('#rTtsBtn').classList.add('on');
+  tts.on = true; $('#ttsPanel').hidden = true; $('#rTtsBtn').classList.add('on'); showTtsBar(true);
   speakNext();
 }
 function speakNext() {
@@ -364,7 +367,7 @@ function speakNext() {
   if (!tts.on) return;
   if (tts.i >= tts.blocks.length) { // videre til næste kapitel
     if (cur && cur.epub && cur.spineIdx < cur.epub.spine.length - 1) {
-      goSpine(cur.spineIdx + 1, 0).then(() => { tts.on = true; $('#rTtsBtn').classList.add('on'); tts.blocks = ttsBlocks(); tts.i = 0; speakNext(); });
+      goSpine(cur.spineIdx + 1, 0).then(() => { tts.on = true; $('#rTtsBtn').classList.add('on'); showTtsBar(true); tts.blocks = ttsBlocks(); tts.i = 0; speakNext(); });
     } else stopTts();
     return;
   }
@@ -385,6 +388,13 @@ function stopTts() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   $$('#rText .speaking').forEach(e => e.classList.remove('speaking'));
   const btn = $('#rTtsBtn'); if (btn) btn.classList.remove('on');
+  showTtsBar(false);
+}
+// Synlig stop-knap, så længe der læses højt (panelet lukker, når oplæsningen starter).
+function showTtsBar(on) {
+  const bar = $('#ttsBar'); if (!bar) return;
+  bar.hidden = !on;
+  if (on) { const pl = $('#player'); bar.style.bottom = `calc(${pl && !pl.hidden ? pl.offsetHeight : 0}px + 1rem + env(safe-area-inset-bottom))`; }
 }
 
 // ================= Lydbogsafspiller =================
@@ -589,6 +599,7 @@ $$('.font').forEach(b => { b.onclick = () => { prefs.font = b.dataset.font; save
 $$('.lh').forEach(b => { b.onclick = () => { prefs.lh = +b.dataset.lh; savePrefs(); }; });
 $('#ttsPlay').onclick = startTts;
 $('#ttsStop').onclick = stopTts;
+$('#ttsBarStop').onclick = stopTts;
 $('#ttsSlower').onclick = () => { prefs.ttsRate = Math.max(0.5, Math.round((prefs.ttsRate - 0.1) * 10) / 10); savePrefs(); };
 $('#ttsFaster').onclick = () => { prefs.ttsRate = Math.min(2.5, Math.round((prefs.ttsRate + 0.1) * 10) / 10); savePrefs(); };
 $('#ttsVoice').onchange = () => { prefs.ttsVoice = $('#ttsVoice').value; savePrefs(); };

@@ -88,3 +88,6 @@ body.reading{background:var(--r-bg);color:var(--r-fg)}
   .rText{padding:1rem .95rem 1.6rem}
   .book{gap:.7rem}.cover{width:72px;height:104px}
 }
+.ttsBar{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(1rem + env(safe-area-inset-bottom));display:flex;align-items:center;gap:.8rem;background:#203f37;color:#fff;border-radius:999px;padding:.4rem .5rem .4rem 1rem;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:.95rem}
+.ttsBar[hidden]{display:none}
+.ttsBar .btn{background:#fff;color:#203f37;border:0;font-weight:600}
