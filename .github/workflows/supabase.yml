@@ -1,0 +1,60 @@
+# Lægger database og serverfunktioner (login og betaling) op på Supabase.
+# Startes manuelt: GitHub → Actions → "Server: Supabase" → Run workflow. Se OPSAETNING.md, trin 4.
+name: "Server: Supabase"
+on:
+  workflow_dispatch:
+    inputs:
+      database:
+        description: "Opdatér også databasen (tabeller og regler)"
+        type: boolean
+        default: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Tjek at hemmelighederne findes
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          STRIPE_PRIS_MAANED: ${{ secrets.STRIPE_PRIS_MAANED }}
+          STRIPE_PRIS_AAR: ${{ secrets.STRIPE_PRIS_AAR }}
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          mangler=""
+          for n in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD PROJECT_REF STRIPE_SECRET_KEY STRIPE_PRIS_MAANED STRIPE_PRIS_AAR APP_URL; do
+            [ -z "${!n}" ] && mangler="$mangler $n"
+          done
+          if [ -n "$mangler" ]; then echo "::error::Disse hemmeligheder mangler i GitHub:$mangler"; exit 1; fi
+          [ -z "$STRIPE_WEBHOOK_SECRET" ] && echo "::warning::STRIPE_WEBHOOK_SECRET mangler. Kør igen, når webhooken er oprettet i Stripe (trin 5)."
+          true
+      - name: Forbind til projektet
+        run: supabase link --project-ref "$PROJECT_REF"
+      - name: Opdatér databasen
+        if: ${{ inputs.database }}
+        run: supabase db push --include-all
+      - name: Gem nøgler på serveren
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          STRIPE_PRIS_MAANED: ${{ secrets.STRIPE_PRIS_MAANED }}
+          STRIPE_PRIS_AAR: ${{ secrets.STRIPE_PRIS_AAR }}
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          args="STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY STRIPE_PRIS_MAANED=$STRIPE_PRIS_MAANED STRIPE_PRIS_AAR=$STRIPE_PRIS_AAR APP_URL=$APP_URL"
+          [ -n "$STRIPE_WEBHOOK_SECRET" ] && args="$args STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET"
+          supabase secrets set --project-ref "$PROJECT_REF" $args
+      - name: Læg serverfunktionerne op
+        run: supabase functions deploy --project-ref "$PROJECT_REF" --yes
+      - name: Adresser
+        run: |
+          echo "Webhook til Stripe: https://$PROJECT_REF.supabase.co/functions/v1/stripe-webhook" >> "$GITHUB_STEP_SUMMARY"
+          echo "Supabase URL til config.js: https://$PROJECT_REF.supabase.co" >> "$GITHUB_STEP_SUMMARY"

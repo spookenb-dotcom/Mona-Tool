@@ -3,3 +3,6 @@ __pycache__/
 /dist/
 .pytest_cache/
 android/build/
+supabase/.temp/
+supabase/.branches/
+.env

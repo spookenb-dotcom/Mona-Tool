@@ -1,0 +1,16 @@
+# Supabase-opsætning for Mona Tool. Se OPSAETNING.md.
+project_id = "mona-tool"
+
+[auth]
+# Erstat med jeres domæne, når det er købt (fx https://monatool.dk).
+site_url = "https://spookenb-dotcom.github.io/Mona-Tool"
+additional_redirect_urls = ["https://spookenb-dotcom.github.io/Mona-Tool/konto.html", "http://localhost:8000/konto.html"]
+
+[auth.email]
+enable_signup = true
+otp_length = 6
+otp_expiry = 3600
+
+# Stripe kalder webhooken uden Supabase-login. Signaturen tjekkes i koden i stedet.
+[functions.stripe-webhook]
+verify_jwt = false

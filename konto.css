@@ -65,3 +65,15 @@ input.fejl{border-color:#c33;background:#fff5f5}
 .hedeVaelger{margin:1rem 0 .4rem;padding:.7rem;border:1px solid var(--line);border-radius:10px;background:#faf8f3}
 .hedeVaelger input[type=range]{padding:0;border:0;accent-color:var(--g)}
 .hedeVaelger .hint{margin:.2rem 0 0}
+.kBesked{background:#e8f3ee;border:1px solid #b9d8c9;color:#1f4a3c;border-radius:10px;padding:.6rem .8rem;margin:0 0 1rem}
+.kBesked.fejl{background:#fff5f5;border-color:#e6b3b3;color:#7a1f1f}
+.kAdvar{background:#fff8e6;border-radius:8px;padding:.5rem .7rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.samtykke{margin:.8rem 0;padding:.6rem .7rem;border:1px dashed var(--line);border-radius:10px}
+.samtykke .hint{margin:.3rem 0 0}
+.kSamtykke{font-size:.88rem;margin:.4rem 0 .6rem;align-items:flex-start}
+.kSamtykke input{margin-top:.2rem}
+.plan .btn{width:100%;margin-top:.4rem}
+.kMetode{margin:.2rem 0 .3rem;font-size:.8rem}
+.tekstside h2{font-size:1.1rem;margin:1.3rem 0 .4rem}
+.dataTabel{border-collapse:collapse;width:100%;font-size:.9rem}
+.dataTabel th,.dataTabel td{border:1px solid var(--line);padding:.4rem;text-align:left;vertical-align:top}

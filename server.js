@@ -1,0 +1,92 @@
+// Mona Tool – login og betaling via serveren (Supabase + Stripe).
+// Er config.js ikke udfyldt, er MonaServer.aktiv false, og appen kører som prototype.
+(function (root) {
+  'use strict';
+  const C = root.MONA_CONFIG || {};
+  const aktiv = !!(C.supabaseUrl && C.supabaseAnonKey);
+  const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+  let klientLoefte = null;
+
+  function indlaesScript(src) {
+    return new Promise((ok, fejl) => {
+      const s = document.createElement('script'); s.src = src; s.async = true;
+      s.onload = ok; s.onerror = () => fejl(new Error('Kunne ikke hente login-modulet. Er der internet?'));
+      document.head.appendChild(s);
+    });
+  }
+  function klient() {
+    if (!aktiv) return Promise.reject(new Error('Serveren er ikke sat op.'));
+    if (!klientLoefte) {
+      klientLoefte = indlaesScript(SDK).then(() => root.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+      }));
+      klientLoefte.catch(() => { klientLoefte = null; });
+    }
+    return klientLoefte;
+  }
+  function dansk(e) {
+    const m = (e && e.message) || String(e);
+    if (/rate limit|too many/i.test(m)) return 'Der er sendt for mange koder. Vent et par minutter og prøv igen.';
+    if (/expired|invalid|otp/i.test(m)) return 'Koden er forkert eller udløbet. Prøv igen, eller få en ny kode.';
+    if (/fetch|network/i.test(m)) return 'Ingen forbindelse til serveren. Tjek internettet og prøv igen.';
+    return m;
+  }
+  async function bruger() {
+    const sb = await klient();
+    const { data } = await sb.auth.getSession();
+    return data.session ? data.session.user : null;
+  }
+  // Kalder en Edge Function og giver serverens danske fejltekst videre.
+  async function kald(navn, body) {
+    const sb = await klient();
+    const { data, error } = await sb.functions.invoke(navn, { body: body || {} });
+    if (error) {
+      let tekst = error.message;
+      try { const j = await error.context.json(); if (j && j.fejl) tekst = j.fejl; } catch (e) { /* ingen JSON */ }
+      throw new Error(tekst);
+    }
+    return data;
+  }
+
+  const MonaServer = {
+    aktiv,
+    bruger,
+    // Sender en e-mail med en 6-cifret kode (og et link). Opretter brugeren, hvis e-mailen er ny.
+    async sendKode(email, navn) {
+      const sb = await klient();
+      const { error } = await sb.auth.signInWithOtp({ email, options: {
+        shouldCreateUser: true, data: navn ? { navn } : undefined,
+        emailRedirectTo: location.origin + location.pathname } });
+      if (error) throw new Error(dansk(error));
+    },
+    async bekraeftKode(email, kode) {
+      const sb = await klient();
+      const { data, error } = await sb.auth.verifyOtp({ email, token: String(kode).replace(/\s/g, ''), type: 'email' });
+      if (error) throw new Error(dansk(error));
+      return data.user;
+    },
+    async logUd() { const sb = await klient(); await sb.auth.signOut(); },
+    // { email, profil, adgang } for den indloggede bruger, eller null.
+    async hent() {
+      const u = await bruger(); if (!u) return null;
+      const sb = await klient();
+      const [p, a] = await Promise.all([
+        sb.from('profiler').select('*').eq('id', u.id).maybeSingle(),
+        sb.from('adgang').select('*').eq('id', u.id).maybeSingle(),
+      ]);
+      if (p.error) throw new Error(dansk(p.error));
+      if (a.error) throw new Error(dansk(a.error));
+      return { email: u.email, profil: p.data, adgang: a.data };
+    },
+    async gemProfil(felter) {
+      const u = await bruger(); if (!u) throw new Error('Du er ikke logget ind.');
+      const sb = await klient();
+      const { error } = await sb.from('profiler').update(felter).eq('id', u.id);
+      if (error) throw new Error(dansk(error));
+    },
+    async checkout(produkt, samtykke) { return kald('betaling-checkout', { produkt, samtykke }); },
+    async portal() { return kald('betaling-portal'); },
+    async sletKonto() { const r = await kald('slet-konto'); await this.logUd().catch(() => {}); return r; },
+  };
+  root.MonaServer = MonaServer;
+})(window);
