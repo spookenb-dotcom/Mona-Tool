@@ -2,7 +2,8 @@
 // hvis telefonen genindlæser siden mens kameraet er åbent.
 'use strict';
 const $ = s => document.querySelector(s);
-// side: {id, orig (blob), corners ([[x,y]x4] i orig, eller null), blob (udrettet), text, ocrDone, conf, chapter, chapterTitle}
+// side: {id, orig (blob), corners ([[x,y]x4] i orig, eller null), blob (udrettet), text, ocrDone, conf, chapter, chapterTitle,
+//        ocr ({lines, width, height} fra genkendelsen), removed (fjernede sidetal/sidehoveder), chapterAuto, chapterManual}
 let pages = [];
 
 // ---------- Lagring (IndexedDB) ----------
@@ -37,8 +38,13 @@ async function load() {
 }
 
 // ---------- Billed-hjælpere ----------
+// Ældre Chrome/WebView (under ca. version 87) kender ikke imageOrientation: 'from-image' og kaster TypeError
+async function bitmap(blob) {
+  try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); }
+  catch (e) { if (e && e.name === 'TypeError') return createImageBitmap(blob); throw e; }
+}
 async function blobToImg(blob) {
-  const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+  const bmp = await bitmap(blob);
   const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
   const ctx = c.getContext('2d'); ctx.drawImage(bmp, 0, 0);
   return ctx.getImageData(0, 0, c.width, c.height);
@@ -52,7 +58,7 @@ const canvasToBlob = (c, type, q) => new Promise(r => c.toBlob(r, type || 'image
 // Skalér store fotos ned (hurtigere, mindre hukommelse)
 async function prepareImage(file, max) {
   max = max || 2600;
-  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
+  const bmp = await bitmap(file).catch(() => null);
   if (!bmp) return file;
   const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas');
@@ -65,7 +71,7 @@ async function applyCorners(p) {
   else { const img = await blobToImg(p.orig); p.blob = await canvasToBlob(imgToCanvas(MonaImg.warp(img, p.corners))); }
   if (p.url) URL.revokeObjectURL(p.url);
   p.url = URL.createObjectURL(p.blob);
-  p.ocrDone = false; p.conf = null;
+  p.ocrDone = false; p.conf = null; p.ocr = null; p.removed = null;
 }
 // Godtag automatisk fundne hjørner kun hvis de ser fornuftige ud
 function sane(c, w, h) {
@@ -77,7 +83,7 @@ function sane(c, w, h) {
 // ---------- Tilføj sider ----------
 function newPage(orig) {
   return { id: Date.now() + '-' + Math.random().toString(36).slice(2), orig, corners: null, blob: orig,
-    text: '', ocrDone: false, conf: null, chapter: pages.length === 0, chapterTitle: '' };
+    text: '', ocrDone: false, conf: null, chapter: pages.length === 0, chapterTitle: '', ocr: null, removed: null };
 }
 async function addFiles(files) {
   for (const f of files) {
@@ -104,8 +110,14 @@ function render() {
     else st.textContent = '✓ genkendt' + (p.conf != null ? ` (${Math.round(p.conf)}%)` : '');
     const chap = li.querySelector('.chap'), ct = li.querySelector('.chapTitle'), ta = li.querySelector('.text');
     chap.checked = !!p.chapter; ct.hidden = !p.chapter; ct.value = p.chapterTitle || ''; ta.value = p.text || '';
-    chap.onchange = () => { p.chapter = chap.checked; ct.hidden = !p.chapter; savePage(p); };
-    ct.oninput = () => { p.chapterTitle = ct.value; savePage(p); };
+    li.querySelector('.auto').hidden = !(p.chapter && p.chapterAuto && !p.chapterManual);
+    const rm = li.querySelector('.removed');
+    if (p.removed && p.removed.length) {
+      rm.hidden = false;
+      rm.textContent = 'Fjernet fra e-bogen: ' + p.removed.map(r => `»${r.text}«` + (r.kind === 'pagenum' ? ' (sidetal)' : ' (sidehoved)')).join(', ');
+    }
+    chap.onchange = () => { p.chapter = chap.checked; p.chapterManual = true; ct.hidden = !p.chapter; savePage(p); render(); };
+    ct.oninput = () => { p.chapterTitle = ct.value; p.chapterManual = true; savePage(p); };
     ta.oninput = () => { p.text = ta.value; savePage(p); };
     li.querySelector('.edit').onclick = async () => {
       const r = await editCorners(p.orig, p.corners); if (!r) return;
@@ -134,7 +146,7 @@ function status(t) { $('#status').textContent = t; }
 function editCorners(origBlob, corners) {
   return new Promise(async resolve => {
     const modal = $('#edModal'), cv = $('#edCanvas'), ctx = cv.getContext('2d');
-    let blob = origBlob, bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+    let blob = origBlob, bmp = await bitmap(blob);
     let pts = corners ? corners.map(p => p.slice()) : null, drag = -1, scale = 1;
     const inset = () => { const w = bmp.width, h = bmp.height, m = 0.04; return [[w * m, h * m], [w * (1 - m), h * m], [w * (1 - m), h * (1 - m)], [w * m, h * (1 - m)]]; };
     if (!pts) pts = inset();
@@ -359,7 +371,14 @@ async function getWorker(lang, onProgress) {
   if (worker && workerLang === lang) return worker;
   if (worker) await worker.terminate();
   status('Henter sprogdata (første gang tager det lidt tid)…');
-  worker = await Tesseract.createWorker(lang, 1, { logger: m => m.status === 'recognizing text' && onProgress(m.progress) });
+  // På nogle gamle WebViews fejler workeren uden at give besked, så vi venter højst 90 sekunder
+  let timer;
+  const start = Tesseract.createWorker(lang, 1, { logger: m => m.status === 'recognizing text' && onProgress(m.progress) });
+  const timeout = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(
+    'Tekstgenkendelsen kunne ikke starte inden for 90 sekunder. Tjek internetforbindelsen, eller prøv en nyere browser')), 90000); });
+  try { worker = await Promise.race([start, timeout]); }
+  catch (e) { worker = null; workerLang = null; start.then(w => w.terminate()).catch(() => {}); throw e; }
+  finally { clearTimeout(timer); }
   workerLang = lang; return worker;
 }
 async function runOcr(all) {
@@ -372,19 +391,25 @@ async function runOcr(all) {
     const w = await getWorker($('#lang').value, f => { prog.value = (n + f) / todo.length; });
     for (const p of todo) {
       status(`Genkender side ${pages.indexOf(p) + 1} (${n + 1} af ${todo.length})…`);
-      let input = p.blob;
-      if ($('#enhance').checked) input = imgToCanvas(MonaImg.enhance(await blobToImg(p.blob)));
-      const { data } = await w.recognize(input, {}, { text: true, blocks: true });
+      let img = await blobToImg(p.blob);
+      img = upscaleSmall(img);                       // små billeder genkendes bedre lidt forstørret
+      if ($('#enhance').checked) img = MonaImg.enhance(img);
+      const { data } = await w.recognize(imgToCanvas(img), {}, { text: true, blocks: true });
       const lines = [];
       (data.blocks || []).forEach(b => b.paragraphs.forEach(pa => pa.lines.forEach(l => {
-        if (l.confidence > 25 && /[\p{L}\p{N}]/u.test(l.text)) lines.push({ text: l.text, ...l.bbox }); // drop støj-linjer
+        if (l.confidence > 25 && /[\p{L}\p{N}]/u.test(l.text)) // drop støj-linjer
+          lines.push({ text: l.text.trim(), ...l.bbox, conf: Math.round(l.confidence),
+            words: (l.words || []).map(wd => ({ text: wd.text, conf: Math.round(wd.confidence) })) });
       })));
+      p.ocr = { lines, width: img.width, height: img.height };
       p.text = lines.length ? MonaEpub.layoutToText(lines) : data.text.trim();
       p.conf = data.confidence; p.ocrDone = true; await savePage(p);
       n++; prog.value = n / todo.length; render();
     }
+    const info = await finishText(todo);
+    render();
     const bad = todo.filter(p => p.conf < 70).length;
-    status(`Færdig. ${todo.length} side(r) genkendt.` + (bad ? ` ${bad} side(r) er usikre, se ⚠.` : '') + ' Læs teksten igennem og ret fejl.');
+    status(`Færdig. ${todo.length} side(r) genkendt.` + (bad ? ` ${bad} side(r) er usikre, se ⚠.` : '') + info + ' Læs teksten igennem og ret fejl.');
     return true;
   } catch (e) {
     console.error(e); status('Fejl under genkendelse: ' + (e.message || e) + '. Kræver internet første gang.');
@@ -392,6 +417,35 @@ async function runOcr(all) {
   } finally {
     prog.hidden = true; document.querySelectorAll('button').forEach(b => b.disabled = false);
   }
+}
+
+// Forstør små billeder, så teksten bliver mindst ca. 2400 punkter høj (højst 2x)
+function upscaleSmall(img) {
+  const side = Math.max(img.width, img.height); if (side >= 1800) return img;
+  const k = Math.min(2, 2400 / side), src = imgToCanvas(img), c = document.createElement('canvas');
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(src, 0, 0, c.width, c.height);
+  return ctx.getImageData(0, 0, c.width, c.height);
+}
+// Efterbehandling for hele bogen: ret danske OCR-fejl, fjern sidetal/sidehoveder, find kapitler.
+// Bruger alle siders genkendte linjer (sidehoveder går igen på tværs af sider), men ændrer kun siderne i `done`.
+async function finishText(done) {
+  const auto = $('#autoChap').checked;
+  const res = MonaText.finishBook(pages.map(p => p.ocr || null), {
+    lang: $('#lang').value, removePageNumbers: $('#rmNums').checked, removeHeaders: $('#rmNums').checked, chapters: auto });
+  let fixes = 0, removed = 0, found = 0;
+  for (const p of done) {
+    const r = res[pages.indexOf(p)]; if (!r) continue;
+    p.text = r.text; p.removed = r.removed; fixes += r.fixes; removed += r.removed.length;
+    if (auto && !p.chapterManual) {
+      const first = pages.indexOf(p) === 0;
+      p.chapterAuto = !!r.chapter; p.chapter = first || !!r.chapter; p.chapterTitle = r.chapter ? r.chapter.title : '';
+      if (r.chapter) found++;
+    }
+    await savePage(p);
+  }
+  return (found ? ` Fandt ${found} kapitelstart(er).` : '') + (removed ? ` Fjernede ${removed} sidetal/sidehoveder.` : '') +
+    (fixes ? ` Rettede ${fixes} ord.` : '');
 }
 
 // ---------- Eksport ----------
@@ -406,7 +460,7 @@ function download(blob, name) {
 // Byg EPUB'en i hukommelsen. Returnerer {blob, chapters} eller null hvis der ingen tekst er.
 async function buildEpub() {
   if (!pages.some(p => p.text.trim())) return null;
-  const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked });
+  const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked, removeHeaders: $('#rmNums').checked });
   const cover = $('#useCover').checked && pages[0] ? await pages[0].blob.arrayBuffer() : null;
   const blob = await MonaEpub.makeEpub({ title: $('#title').value.trim(), author: $('#author').value.trim(), lang: bookLang(), chapters,
     cover: cover && new Uint8Array(cover), coverType: pages[0] && pages[0].blob.type }, JSZip, 'blob');
@@ -420,7 +474,7 @@ async function makeEpub() {
   status(`E-bog gemt med ${r.chapters.length} kapitel/kapitler.`);
 }
 function makeTxt() {
-  const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked });
+  const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked, removeHeaders: $('#rmNums').checked });
   const t = [$('#title').value, $('#author').value, ''].concat(chapters.map(c => '# ' + c.title + '\n\n' + c.paragraphs.join('\n\n'))).join('\n\n');
   download(new Blob([t], { type: 'text/plain;charset=utf-8' }), fileName('.txt'));
 }

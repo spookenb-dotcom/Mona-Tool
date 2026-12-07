@@ -45,7 +45,7 @@
       </label>
     </div>
     <p class="hint"><b>Hurtig-scan:</b> Læg bogen under telefonen og vend bare siderne. Appen tager selv billedet, når siden ligger stille (du hører et bip). Ret rækkefølge og slet dubletter bagefter med <i>Sortér sider</i>.</p>
-    <p class="hint">Tip: Hold telefonen lige over siden, så siden fylder boksen. Brug godt lys, gerne dagslys, og undgå skygge fra telefonen. Markér hvor et nyt kapitel starter.</p>
+    <p class="hint">Tip: Hold telefonen lige over siden, så siden fylder boksen. Brug godt lys, gerne dagslys, og undgå skygge fra telefonen. Kapitler findes automatisk, men tjek at fluebenet sidder rigtigt.</p>
     <div class="row"><button id="sortBtn" class="btn" hidden>🔀 Sortér sider</button></div>
     <ol id="pages"></ol>
   </section>
@@ -57,6 +57,7 @@
       <button id="ocrAll" class="btn">Genkend alle igen</button>
     </div>
     <label class="check"><input id="enhance" type="checkbox" checked> Forbedr billedet før genkendelse (anbefalet ved mørke eller ujævnt lys)</label>
+    <label class="check"><input id="autoChap" type="checkbox" checked> Find kapitler automatisk (du kan rette bagefter)</label>
     <progress id="progress" value="0" max="1" hidden></progress>
     <p id="status" class="hint"></p>
   </section>
@@ -64,7 +65,7 @@
   <section class="card">
     <h2>4. E-bog</h2>
     <label class="check"><input id="useCover" type="checkbox" checked> Brug første side som forside-billede</label>
-    <label class="check"><input id="rmNums" type="checkbox" checked> Fjern sidetal</label>
+    <label class="check"><input id="rmNums" type="checkbox" checked> Fjern sidetal og sidehoveder</label>
     <div class="row">
       <button id="epub" class="btn primary">📘 Lav e-bog (EPUB)</button>
       <button id="txt" class="btn">Gem som tekst</button>
@@ -118,8 +119,9 @@
         <button class="down" title="Flyt ned">↓</button>
         <button class="del" title="Slet">✕</button>
       </div>
-      <label class="check"><input type="checkbox" class="chap"> Nyt kapitel starter her</label>
+      <label class="check"><input type="checkbox" class="chap"> Nyt kapitel starter her <span class="auto" hidden>(fundet automatisk)</span></label>
       <input class="chapTitle" placeholder="Kapitlets titel" hidden>
+      <small class="removed" hidden></small>
       <textarea class="text" rows="6" placeholder="Teksten vises her efter genkendelse. Du kan rette den."></textarea>
     </div>
   </li>
@@ -178,6 +180,8 @@
 <script src="imgproc.js"></script>
 <script src="batch.js"></script>
 <script src="epub.js"></script>
+<script src="ordliste.js"></script>
+<script src="ocrtext.js"></script>
 <script src="app.js"></script>
 <script src="lydbog.js"></script>
 <script src="sorter.js"></script>
