@@ -191,6 +191,32 @@ ${spine.join('\n')}
     return { data: new Uint8Array(await blob.arrayBuffer()), type: blob.type || 'image/jpeg' };
   }
 
+  // Billeder angivet med et Commons-filnavn slås op i Commons' API (tillader CORS med origin=*),
+  // som giver en adresse på en udgave med højst 960 px bredde. Billeder med "url" bruges direkte.
+  async function findAdresser(liste, ider) {
+    const mangler = ider.filter(id => liste[id] && !liste[id].url && liste[id].commons);
+    for (let i = 0; i < mangler.length; i += 40) {
+      const del = mangler.slice(i, i + 40);
+      const titler = del.map(id => 'File:' + liste[id].commons);
+      const api = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=960&titles=' +
+        encodeURIComponent(titler.join('|'));
+      const j = await (await fetch(api)).json();
+      const navn = t => t.replace(/^File:/, '').replace(/_/g, ' ');
+      const norm = {};
+      ((j.query && j.query.normalized) || []).forEach(n => { norm[navn(n.from)] = navn(n.to); });
+      const sider = Object.values((j.query && j.query.pages) || {});
+      for (const id of del) {
+        const want = norm[liste[id].commons.replace(/_/g, ' ')] || liste[id].commons.replace(/_/g, ' ');
+        const side = sider.find(p => navn(p.title || '') === want);
+        const info = side && side.imageinfo && side.imageinfo[0];
+        if (info) {
+          liste[id].url = info.thumburl || info.url;
+          liste[id].side = liste[id].side || info.descriptionurl;
+        }
+      }
+    }
+  }
+
   function bogTitel(serie, nr, bog, smagsproeve) {
     return `${serie.titel} ${nr} – ${bog.meta.titel || 'Uden titel'}${smagsproeve ? ' (smagsprøve)' : ''}`;
   }
@@ -212,11 +238,16 @@ ${spine.join('\n')}
     const mappe = info.kilde.replace(/[^/]+$/, '');
     const liste = await (await fetch(mappe + 'billeder.json', { cache: 'no-cache' })).json();
     const ider = billedIder(bog).filter(id => liste[id]);
+    ider.forEach(id => { const x = liste[id]; if (x.commons && !x.side) x.side = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(x.commons.replace(/ /g, '_')); });
+    try { await findAdresser(liste, ider); } catch (e) { console.warn('Commons-opslag fejlede', e); }
     const billeder = {};
     let n = 0, fejl = 0;
     for (const id of ider) {
       status(`Henter historiske billeder (${++n} af ${ider.length}) …`);
-      try { billeder[id] = Object.assign(await hentBillede(liste[id].url), liste[id]); }
+      try {
+        if (!liste[id].url) throw new Error('ingen adresse');
+        billeder[id] = Object.assign({}, liste[id], await hentBillede(liste[id].url));
+      }
       catch (e) { fejl++; billeder[id] = Object.assign({ data: null }, liste[id]); console.warn('Billede mangler', id, e); }
     }
     status('Laver e-bogen …');
@@ -231,6 +262,6 @@ ${spine.join('\n')}
     return b.id;
   }
 
-  const api = { parseBog, billedIder, byggEpub, hentBillede, aabn, bogTitel, inline, ren };
+  const api = { parseBog, billedIder, byggEpub, hentBillede, findAdresser, aabn, bogTitel, inline, ren };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MonaSerier = api;
 })(typeof window !== 'undefined' ? window : globalThis);

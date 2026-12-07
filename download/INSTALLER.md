@@ -14,7 +14,7 @@ Til senere opdateringer skal den samme nøgle (mappen `noegle`) bruges, ellers k
 
 ## Opdatering fra en ældre version
 
-Har du allerede en ældre version på mobilen (den hed før *Mona Tool*), så installer bare den nye på samme måde. Den lægger sig oven på den gamle, og dine sider bliver liggende.
+Har du allerede en ældre version på mobilen (den hed før *Mona*), så installer bare den nye på samme måde. Den lægger sig oven på den gamle, og dine sider bliver liggende.
 
 Appen kan også lave lydbog på telefonen med telefonens egen stemme (knappen *Lav lydbog*). `Mona.apk` er altid den nyeste. De ældre filer (`MonaTool-1.1.apk`, `MonaTool-1.2.apk`) ligger her stadig, så gamle links virker. Fra 1.3 hedder appen *Mona*, og nye filer gemmes i *Overførsler › Mona*.
 

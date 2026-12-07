@@ -1,10 +1,10 @@
 // Mona – katalog over serier, præference-nøgleord og frie klassikere.
 // Serierne følger udkastet "Mona – nye historiske novelleserier" (dec 2026).
-  // Udgivne bøger står i serie.boeger (markdown under serier/, se serier.js). Indtil videre kun Isens folk, bog 1.
+  // Udgivne bøger står i serie.boeger (markdown under serier/, se serier.js). Bog 1 er udgivet i alle serier.
 // Nøgleord beskriver læsesmag (hvad historien handler om), ikke hvem læseren er.
 (function (root) {
   'use strict';
-  const UDKAST = true; // sæt til false når serierne er udgivet
+  const UDKAST = false; // første bog i hver serie er udgivet
 
   const GRUPPER = [
     { id: 'tid', navn: 'Tid og sted' },
@@ -29,27 +29,33 @@
     { id: 'dronningens-naetter', titel: 'Dronningens nætter', epoke: 'København 1770–72', hede: [5, 5], farve: '#7a2f45',
       tone: 'Lummer, farlig, hofintrige',
       beskrivelse: 'Da Struensee afskaffer censuren i 1770, oversvømmes København af frække skrifter, og ved hoffet lever man, som skrifterne beskriver. Kammerjomfru Sophie Leth ser alt og tager selv for sig, mens magten vakler.',
-      noegleord: ['1700tal', 'hoffet', 'spaending', 'mand-kvinde', 'flere'] },
+      noegleord: ['1700tal', 'hoffet', 'spaending', 'mand-kvinde', 'flere'],
+      boeger: [{ nr: 1, titel: 'Censuren falder', kilde: 'serier/dronningens-naetter/bog1.md' }], antalBoeger: 5 },
     { id: 'jazz-paa-wivel', titel: 'Jazz på Wivel', epoke: 'København 1923–29', hede: [4, 4], farve: '#8a5a1f',
       tone: 'Festlig, frisindet, bittersød',
       beskrivelse: 'En pianist, en sekretær med kortklippet hår og en nyrig grossererarving deler en lejlighed og hinanden i jazzens første år i København.',
-      noegleord: ['1900tal', 'storby', 'flere', 'humor'] },
+      noegleord: ['1900tal', 'storby', 'flere', 'humor'],
+      boeger: [{ nr: 1, titel: 'Første tone', kilde: 'serier/jazz-paa-wivel/bog1.md' }], antalBoeger: 4 },
     { id: 'skagenlys', titel: 'Skagenlys', epoke: 'Skagen 1883–99', hede: [3, 4], farve: '#2f6b8a',
       tone: 'Lys, sanselig, kunstnerisk',
       beskrivelse: 'To malerinder mødes på Brøndums Hotel i 1883, da kvinder endnu ikke måtte gå på Kunstakademiet. Mellem staffelier, strand og sommernætter bliver de elskende.',
-      noegleord: ['1800tal', 'kyst', 'kunst', 'kvinde-kvinde'] },
+      noegleord: ['1800tal', 'kyst', 'kunst', 'kvinde-kvinde'],
+      boeger: [{ nr: 1, titel: 'Brøndums gæster', kilde: 'serier/skagenlys/bog1.md' }], antalBoeger: 5 },
     { id: 'natlampen', titel: 'Natlampen', epoke: 'København 1906–33', hede: [3, 3], farve: '#3b3a5a',
       tone: 'Spændt, varm, modig',
       beskrivelse: 'Bogholderen Aksel og skuespilleren Emil har et hemmeligt forhold, da "den store sædelighedssag" bryder ud i 1906. Serien følger dem frem til straffeloven af 1930.',
-      noegleord: ['1900tal', 'storby', 'spaending', 'mand-mand'] },
+      noegleord: ['1900tal', 'storby', 'spaending', 'mand-mand'],
+      boeger: [{ nr: 1, titel: 'Efteråret 1906', kilde: 'serier/natlampen/bog1.md' }], antalBoeger: 5 },
     { id: 'breve-fra-skansen', titel: 'Breve fra skansen', epoke: 'Sønderjylland 1864', hede: [1, 2], farve: '#5a4a3a',
       tone: 'Stille, inderlig, krig i baggrunden',
       beskrivelse: 'Diakonissen Karen og menig Niels skriver sammen, fordi han ikke selv kan skrive. Kærligheden vokser først, når tilliden er fuldt opbygget.',
-      noegleord: ['1800tal', 'krig', 'langsom'] },
+      noegleord: ['1800tal', 'krig', 'langsom'],
+      boeger: [{ nr: 1, titel: 'Dannevirke', kilde: 'serier/breve-fra-skansen/bog1.md' }], antalBoeger: 5 },
     { id: 'froeknerne-paa-valloe', titel: 'Frøknerne på Vallø', epoke: 'Vallø Stift 1738–70', hede: [0, 1], farve: '#4f6b2f',
       tone: 'Hyggelig krimi, skarp humor',
       beskrivelse: 'To stiftsdamer, som aldrig har villet giftes, løser mysterier på slottet og bygger et livslangt partnerskab. Venskabet er hovedsagen.',
-      noegleord: ['1700tal', 'krimi', 'hyggelig', 'humor', 'venskab', 'ingen-romantik'] },
+      noegleord: ['1700tal', 'krimi', 'hyggelig', 'humor', 'venskab', 'ingen-romantik'],
+      boeger: [{ nr: 1, titel: 'Den første vinter', kilde: 'serier/froeknerne-paa-valloe/bog1.md' }], antalBoeger: 4 },
     { id: 'isens-folk', titel: 'Isens folk', epoke: 'Nordøstgrønland 1906–08', hede: [0, 0], farve: '#3b5b7a',
       tone: 'Barsk, kammeratlig, rørende',
       beskrivelse: 'Danmark-ekspeditionen sejler i 1906 for at kortlægge Nordøstgrønland. Assistenten Ejnar Holm har aldrig passet ind derhjemme, men i isen finder han et fællesskab bygget på arbejde, humor og tillid.',
