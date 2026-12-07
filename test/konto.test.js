@@ -33,17 +33,27 @@ K.ryd(k, nu + 61 * dag);
 assert.strictEqual(k.plan, 'gratis'); assert.strictEqual(k.stemme, 'enhed'); assert(!k.opsagt);
 
 // Anbefalinger
-const r = KAT.anbefal(KAT.SERIER, ['1700tal', 'krimi', 'humor'], ['isens-folk']);
+const DA = KAT.paaSprog('da'), EN = KAT.paaSprog('en');
+assert.strictEqual(DA.length, 7); assert.strictEqual(EN.length, 7);
+assert.strictEqual(KAT.SERIER[0].lang, 'en', 'engelske serier står først');
+const r = KAT.anbefal(DA, ['1700tal', 'krimi', 'humor'], ['isens-folk']);
 assert.strictEqual(r[0].id, 'froeknerne-paa-valloe');
 assert.strictEqual(r[0].point, 3);
 assert(!r.some(s => s.id === 'isens-folk'));
+assert.strictEqual(KAT.anbefal(EN, ['1700tal', 'krimi', 'humor'])[0].id, 'spinsters-of-bath');
 assert.deepStrictEqual(KAT.anbefal(KAT.SERIER, []).map(s => s.id), KAT.SERIER.map(s => s.id), 'uden emner: katalogets rækkefølge');
 // Hede: uden 18+ højst hede 2, selv hvis skyderen står højere
-const barn = KAT.anbefal(KAT.SERIER, [], [], { maksHede: 5, voksen: false }).map(s => s.id);
+const barn = KAT.anbefal(DA, [], [], { maksHede: 5, voksen: false }).map(s => s.id);
 assert.deepStrictEqual(barn, ['breve-fra-skansen', 'froeknerne-paa-valloe', 'isens-folk']);
-assert.strictEqual(KAT.anbefal(KAT.SERIER, [], [], { maksHede: 3, voksen: true }).length, 5);
-assert.strictEqual(KAT.anbefal(KAT.SERIER, [], [], { maksHede: 5, voksen: true }).length, 7);
-assert.strictEqual(KAT.anbefal(KAT.SERIER, [], [], { maksHede: 0, voksen: true }).length, 2);
+assert.deepStrictEqual(KAT.anbefal(EN, [], [], { maksHede: 5, voksen: false }).map(s => s.id), ['letters-from-scutari', 'spinsters-of-bath', 'the-long-night']);
+for (const liste of [DA, EN]) {
+  assert.strictEqual(KAT.anbefal(liste, [], [], { maksHede: 3, voksen: true }).length, 5);
+  assert.strictEqual(KAT.anbefal(liste, [], [], { maksHede: 5, voksen: true }).length, 7);
+  assert.strictEqual(KAT.anbefal(liste, [], [], { maksHede: 0, voksen: true }).length, 2);
+}
+assert.strictEqual(KAT.ordNavn('kyst', 'en'), 'Coast'); assert.strictEqual(KAT.ordNavn('kyst'), 'Kyst');
+assert.strictEqual(KAT.HEDE_EN.length, KAT.HEDE.length);
+KAT.NOEGLEORD.forEach(n => assert(n.navnEn, 'engelsk navn mangler: ' + n.id));
 const ids = new Set(KAT.NOEGLEORD.map(n => n.id));
 [...KAT.SERIER, ...KAT.KLASSIKERE].forEach(e => e.noegleord.forEach(n => assert(ids.has(n), 'ukendt nøgleord ' + n)));
 KAT.NOEGLEORD.forEach(n => assert(KAT.GRUPPER.some(g => g.id === n.gruppe)));
