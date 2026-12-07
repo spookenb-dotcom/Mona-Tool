@@ -74,7 +74,8 @@ assert(K.erPremium(k)); assert.strictEqual(k.kilde, 'operator'); assert(K.harSer
 assert.strictEqual(K.bogeTilbage(k), Infinity);
 k = K.fraServer({ ...lokal, operator: true }, profil, { operator: false }, 'm@x.dk');
 assert(!K.erPremium(k), 'serveren bestemmer operator, ikke den lokale kopi');
-assert.match(K.OPERATOR_HASH, /^[0-9a-f]{64}$/); assert.strictEqual(K.normaliserKode(' mona-ab cd '), 'MONA-ABCD');
+assert.match(K.OPERATOR_HASH, /^[0-9a-f]{64}$/); for (const v of ['MONA-AAAA-BBBB-CCCC.', ' mona-aaaa-bbbb-cccc ', 'MONA AAAA BBBB CCCC', 'monaaaaabbbbcccc', '"MONA-AAAA-BBBB-CCCC",'])
+  assert.strictEqual(K.normaliserKode(v), 'MONA-AAAA-BBBB-CCCC', v);
 
 // Til serveren: følsomme valg kun med samtykke
 let p = K.tilServerProfil(lokal, nu);

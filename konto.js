@@ -110,7 +110,11 @@
   // Operator-kode til prototypen (uden server). Kun SHA-256 af koden står her, ikke selve koden.
   const OPERATOR_SALT = 'mona-tool-operator:';
   const OPERATOR_HASH = 'b5d37a3dfc49cd040d1794a9581437dae8a1ee4e983b2aa3b5cbc26eb5e91bd2';
-  function normaliserKode(kode) { return String(kode || '').trim().toUpperCase().replace(/\s+/g, ''); }
+  // Tilgivende: store/små bogstaver, mellemrum, punktum og bindestreger er ligegyldige.
+  function normaliserKode(kode) {
+    const tegn = String(kode || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return (tegn.match(/.{1,4}/g) || []).join('-');
+  }
 
   const kerne = { PLANER, STEMMER, maaned, nyKonto, erPremium, plan, bogeBrugt, bogeTilbage, registrerBog,
     harSerie, kanBrugeStemme, aktiverPremium, opsig, ryd, fraServer, tilServerProfil,
