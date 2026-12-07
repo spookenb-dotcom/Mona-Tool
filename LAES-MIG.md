@@ -62,3 +62,10 @@ Knappen øverst til højre åbner *Min konto*. Ved oprettelse vælger man emner,
 - Meget buede sider tæt ved bogryggen kan stadig give fejl. Tryk bogen lidt fladt.
 - Opslag (to sider i ét foto) deles ikke automatisk endnu.
 - Fodnoter, billeder og kursiv kommer ikke med i e-bogen endnu.
+
+## Novelleserier (Min konto)
+Den første bog er skrevet: **Isens folk 1 – Afrejsen** (Danmark-ekspeditionen 1906, hede 0, 6 kapitler, ca. 5.000 ord).
+- Vælg *Isens folk* som gratis serie under **Min konto**, og tryk *Læs bog 1*. Har du valgt en anden serie, kan du læse første kapitel gratis.
+- Appen henter bogen (`serier/isens-folk/bog1.md`) og de 9 historiske billeder fra Wikimedia Commons, laver en EPUB på enheden og åbner den i læseren. Kræver internet første gang; derefter ligger bogen i biblioteket.
+- Tryk 🗣 i læseren for at få bogen læst højt med enhedens stemme. Billedtekster og faktabokse læses også op.
+- Nye bøger: læg en `bogN.md` og en `billeder.json` i `serier/<serie>/` og tilføj bogen under `boeger` i `katalog.js`. Formatet står i toppen af `serier.js`. Test: `node test/serier.test.js` (kræver jszip).

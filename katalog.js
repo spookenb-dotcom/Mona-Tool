@@ -1,5 +1,6 @@
 // Mona Tool – katalog over serier, præference-nøgleord og frie klassikere.
-// Serierne følger udkastet "Mona Tool – nye historiske novelleserier" (dec 2026). Bøgerne er ikke skrevet endnu.
+// Serierne følger udkastet "Mona Tool – nye historiske novelleserier" (dec 2026).
+  // Udgivne bøger står i serie.boeger (markdown under serier/, se serier.js). Indtil videre kun Isens folk, bog 1.
 // Nøgleord beskriver læsesmag (hvad historien handler om), ikke hvem læseren er.
 (function (root) {
   'use strict';
@@ -52,7 +53,8 @@
     { id: 'isens-folk', titel: 'Isens folk', epoke: 'Nordøstgrønland 1906–08', hede: [0, 0], farve: '#3b5b7a',
       tone: 'Barsk, kammeratlig, rørende',
       beskrivelse: 'Danmark-ekspeditionen sejler i 1906 for at kortlægge Nordøstgrønland. Assistenten Ejnar Holm har aldrig passet ind derhjemme, men i isen finder han et fællesskab bygget på arbejde, humor og tillid.',
-      noegleord: ['1900tal', 'polar', 'eventyr', 'venskab', 'ingen-romantik'] },
+      noegleord: ['1900tal', 'polar', 'eventyr', 'venskab', 'ingen-romantik'],
+      boeger: [{ nr: 1, titel: 'Afrejsen', kilde: 'serier/isens-folk/bog1.md' }], antalBoeger: 6 },
   ];
 
   // Ophavsretsfrie danske klassikere (forfatteren død for over 70 år siden), som må scannes og læses frit.
