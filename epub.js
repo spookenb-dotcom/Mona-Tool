@@ -1,4 +1,4 @@
-// Mona Tool – EPUB-bygger og tekstoprydning.
+// Mona – EPUB-bygger og tekstoprydning.
 // Virker både i browseren (window.MonaEpub) og i Node (module.exports) til test.
 (function (root) {
   'use strict';

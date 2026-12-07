@@ -1,4 +1,4 @@
-"""Mona Tool til Windows: starter scanner + lydbog i ét app-vindue.
+"""Mona til Windows: starter scanner + lydbog i ét app-vindue.
 
 Dobbeltklik på MonaTool.exe:
   1. starter den lokale server (mona_lydbog.server) på http://localhost:8765
@@ -23,7 +23,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-APP_NAME = "Mona Tool"
+APP_NAME = "Mona"
 FROZEN = getattr(sys, "frozen", False)
 BASE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent.parent))
 DATA = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share") / APP_NAME
@@ -141,7 +141,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="MonaTool")
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--ingen-browser", action="store_true")
-    p.add_argument("--mappe", help="Hvor lydbøger gemmes (standard: Dokumenter\\Mona Tool\\Lydbøger)")
+    p.add_argument("--mappe", help="Hvor lydbøger gemmes (standard: Dokumenter\\Mona\\Lydbøger)")
     a = p.parse_args(argv)
     setup_log()
     url = f"http://localhost:{a.port}/"
@@ -157,7 +157,7 @@ def main(argv=None):
     try:
         httpd = make_server(a.port, web_dir=wd, out_dir=a.mappe)
     except OSError as e:
-        message_box(f"Mona Tool kunne ikke starte, fordi port {a.port} er optaget af et andet program.\n\n{e}")
+        message_box(f"Mona kunne ikke starte, fordi port {a.port} er optaget af et andet program.\n\n{e}")
         return 1
     print(f"Server: {url}  scanner: {wd}  ffmpeg: {have_ffmpeg()}  lydbøger: {httpd.mona_state.out_dir}", flush=True)
     t = threading.Thread(target=httpd.serve_forever, daemon=True)

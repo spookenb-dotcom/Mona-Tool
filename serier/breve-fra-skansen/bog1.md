@@ -3,7 +3,7 @@ serie: breve-fra-skansen
 bog: 1
 titel: Dannevirke
 undertitel: Breve fra skansen · Bog 1
-forfatter: Mona Tool
+forfatter: Mona
 hede: 1
 omslag: skanserne
 ---

@@ -3,7 +3,7 @@ serie: natlampen
 bog: 1
 titel: Efteråret 1906
 undertitel: Natlampen · Bog 1
-forfatter: Mona Tool
+forfatter: Mona
 hede: 3
 omslag: vinter-kbh
 ---

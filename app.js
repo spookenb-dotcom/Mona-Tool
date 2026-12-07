@@ -1,4 +1,4 @@
-// Mona Tool – app-logik. Sider gemmes i browserens IndexedDB, så intet går tabt
+// Mona – app-logik. Sider gemmes i browserens IndexedDB, så intet går tabt
 // hvis telefonen genindlæser siden mens kameraet er åbent.
 'use strict';
 const $ = s => document.querySelector(s);

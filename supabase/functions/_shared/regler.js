@@ -1,4 +1,4 @@
-// Mona Tool – ren forretningslogik til serverfunktionerne (ingen netværk, kan testes med Node).
+// Mona – ren forretningslogik til serverfunktionerne (ingen netværk, kan testes med Node).
 // Bruges af Edge Functions (Deno) og af test/server.test.mjs.
 
 /** Produkterne. Priserne står i Stripe; her er kun hvad de giver. */

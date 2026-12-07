@@ -1,4 +1,4 @@
-# Konti og betaling i Mona Tool
+# Konti og betaling i Mona
 
 Status: **rigtig login og betaling er bygget og klar til test** (Supabase + Stripe). Den aktiveres, når `config.js` er udfyldt.
 Indtil da kører appen som prototype, hvor kontoen kun ligger på enheden, og betalingen er en test.
@@ -17,7 +17,7 @@ Ved oprettelse bekræfter brugeren evt. at være fyldt 18, vælger emner (nøgle
 forhold i historien) og hvor meget hede (0–5) der må være. Uden 18+ vises højst hede 2. Derefter vises de tre bedst
 matchende serier, og brugeren vælger én gratis. Bagefter kommer anbefalinger: andre serier (første kapitel gratis,
 hele serien med Premium) og ophavsretsfrie klassikere, der frit må scannes. Flowet følger serie-udkastet
-(Claude Doc "Mona Tool – nye historiske novelleserier").
+(Claude Doc "Mona – nye historiske novelleserier").
 
 ## Filer
 

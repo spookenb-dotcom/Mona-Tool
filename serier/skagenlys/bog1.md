@@ -3,7 +3,7 @@ serie: skagenlys
 bog: 1
 titel: Brøndums gæster
 undertitel: Skagenlys · Bog 1
-forfatter: Mona Tool
+forfatter: Mona
 hede: 4
 omslag: sommeraften
 ---

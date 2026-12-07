@@ -1,4 +1,4 @@
-// Mona Tool – betaling.
+// Mona – betaling.
 // 'stripe': rigtig betaling via serveren (Stripe Checkout). Testnøgler = testtilstand, der trækkes ingen penge.
 // 'demo':   serveren er ikke sat op (config.js tom). Viser et test-kasseapparat, og intet sendes nogen steder.
 (function (root) {

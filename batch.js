@@ -1,4 +1,4 @@
-// Mona Tool – logik til hurtig-scanning (serie-tilstand) og sortering af sider.
+// Mona – logik til hurtig-scanning (serie-tilstand) og sortering af sider.
 // Ingen DOM her, så det kan testes i Node.
 (function (root) {
   'use strict';

@@ -3,7 +3,7 @@ serie: dronningens-naetter
 bog: 1
 titel: Censuren falder
 undertitel: Dronningens nætter · Bog 1
-forfatter: Mona Tool
+forfatter: Mona
 hede: 5
 omslag: christiansborg
 ---

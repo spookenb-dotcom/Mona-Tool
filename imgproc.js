@@ -1,4 +1,4 @@
-// Mona Tool – billedbehandling til bedre tekstgenkendelse af mobilfotos.
+// Mona – billedbehandling til bedre tekstgenkendelse af mobilfotos.
 // Arbejder på {data: Uint8ClampedArray (RGBA), width, height} (som canvas ImageData).
 (function (root) {
   'use strict';

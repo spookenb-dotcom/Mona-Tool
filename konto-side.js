@@ -1,4 +1,4 @@
-// Mona Tool – siden "Min konto": oprettelse, serier, anbefalinger, stemmer og abonnement.
+// Mona – siden "Min konto": oprettelse, serier, anbefalinger, stemmer og abonnement.
 'use strict';
 (function () {
   const $ = s => document.querySelector(s);
@@ -121,7 +121,7 @@
     $('#oEmailLabel').firstChild.textContent = server ? 'E-mail (bruges til at logge ind) ' : 'E-mail (valgfri) ';
     $('#oLagerHint').textContent = server
       ? 'Vi sender en kode til din e-mail, så du kan logge ind på mobil og pc. Ingen adgangskode.'
-      : 'Kontoen gemmes kun på denne enhed, indtil Mona Tool får en server.';
+      : 'Kontoen gemmes kun på denne enhed, indtil Mona får en server.';
     $('#oLoginLink').hidden = !server || loggetInd;
     $('#oLoginLink').onclick = e => { e.preventDefault(); visLogin({ tilstand: 'login' }); };
     hedeVaelger($('#oHede'), kladde, () => {});
@@ -355,7 +355,7 @@
       <div class="plan pp${premium ? ' aktiv' : ''}"><h3>${esc(P.navn)}${premium ? ' <span class="maerke">Din plan</span>' : ''}</h3>
         <p class="pris"><strong>${P.pris} kr.</strong> / måned <span class="hint">eller ${P.prisAar} kr. / år</span></p>
         <ul>${P.fordele.map(f => `<li>${esc(f)}</li>`).join('')}</ul>${knapper}</div>`;
-    $('#kDemoHint').textContent = MonaBetaling.TILSTAND === 'demo' ? 'Prototype: betalingen er en test, og der trækkes ingen penge.' : 'Betaling sker sikkert hos Stripe. Mona Tool ser aldrig dine kortoplysninger. Sælger: The Social Blanket, CVR 46900006.';
+    $('#kDemoHint').textContent = MonaBetaling.TILSTAND === 'demo' ? 'Prototype: betalingen er en test, og der trækkes ingen penge.' : 'Betaling sker sikkert hos Stripe. Mona ser aldrig dine kortoplysninger. Sælger: The Social Blanket, CVR 46900006.';
 
     const of = $('#kOperatorFra'); if (of) of.onclick = () => { K.slaaOperatorFra(); visKonto(); besked('Operator er slået fra på denne enhed.'); };
     const li = $('#kLogIndKoeb'); if (li) li.onclick = () => visLogin({ tilstand: 'gem', email: k.email, navn: k.navn });

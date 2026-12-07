@@ -1,4 +1,4 @@
-// Mona Tool – indbygget læser (EPUB) og lydbogsafspiller (MP3/M4B).
+// Mona – indbygget læser (EPUB) og lydbogsafspiller (MP3/M4B).
 // Alt foregår i browseren; bøger og lydfiler ligger i IndexedDB på enheden (se bibliotek.js).
 'use strict';
 const $ = s => document.querySelector(s);

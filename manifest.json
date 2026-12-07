@@ -1,6 +1,6 @@
 {
-  "name": "Mona Tool – bogscanner",
-  "short_name": "Mona Tool",
+  "name": "Mona – bogscanner",
+  "short_name": "Mona",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#f5f2ea",

@@ -1,4 +1,4 @@
-/* Mona Tool – læser og afspiller */
+/* Mona – læser og afspiller */
 :root{--r-size:112%;--r-lh:1.65;--r-bg:#fff;--r-fg:#222;--r-mute:#777;--r-bar:#fbfaf6;--r-line:#e3ddd0;--r-hl:#fff3b0}
 :root[data-theme=sepia]{--r-bg:#f6efdf;--r-fg:#3b2f22;--r-mute:#86745d;--r-bar:#efe6d2;--r-line:#dccfb4;--r-hl:#f3dc8f}
 :root[data-theme=moerk]{--r-bg:#16181a;--r-fg:#d9d6cf;--r-mute:#8a8780;--r-bar:#202326;--r-line:#33373b;--r-hl:#4a4320}

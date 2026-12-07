@@ -49,7 +49,7 @@ def default_out_dir() -> Path:
     docs = Path.home() / "Documents"
     if not docs.exists():
         docs = Path.home()
-    return docs / "Mona Tool" / "Lydbøger"
+    return docs / "Mona" / "Lydbøger"
 
 
 def default_web_dir() -> Path | None:
@@ -329,11 +329,11 @@ def serve(port: int = DEFAULT_PORT, web_dir: str | Path | None = "auto", out_dir
     try:
         httpd = make_server(port, web_dir, out_dir, lan, engine)
     except OSError:
-        print(f"Port {port} er optaget. Kører Mona Tool lydbog allerede?")
+        print(f"Port {port} er optaget. Kører Mona lydbog allerede?")
         raise
     st = httpd.mona_state  # type: ignore[attr-defined]
     url = f"http://localhost:{port}/"
-    print("Mona Tool lydbog-server kører.")
+    print("Mona lydbog-server kører.")
     if st.web_dir:
         print(f"  Scanner:  {url}")
     else:

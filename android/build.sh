@@ -1,5 +1,5 @@
 #!/bin/bash
-# Bygger Mona Tool-APK uden Gradle: aapt + javac + dx + zipalign + apksigner (Ubuntu-pakker).
+# Bygger Mona-APK uden Gradle: aapt + javac + dx + zipalign + apksigner (Ubuntu-pakker).
 set -eo pipefail
 cd "$(dirname "$0")"
 SDK=/usr/lib/android-sdk/platforms/android-23/android.jar

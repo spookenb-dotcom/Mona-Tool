@@ -1,4 +1,4 @@
-# Supabase-opsætning for Mona Tool. Se OPSAETNING.md.
+# Supabase-opsætning for Mona. Se OPSAETNING.md.
 project_id = "mona-tool"
 
 [auth]

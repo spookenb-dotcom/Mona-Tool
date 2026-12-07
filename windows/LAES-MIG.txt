@@ -1,17 +1,17 @@
 MONA TOOL TIL WINDOWS
 =====================
 
-Mona Tool scanner bøger, laver dem til e-bøger (EPUB) og indtaler dem
+Mona scanner bøger, laver dem til e-bøger (EPUB) og indtaler dem
 som lydbøger (MP3 og M4B). Alt, hvad programmet skal bruge, er med i
 installationen. Du skal ikke installere Python eller ffmpeg.
 
 SÅDAN BRUGER DU DET
-1. Start "Mona Tool" fra Start-menuen eller skrivebordet.
+1. Start "Mona" fra Start-menuen eller skrivebordet.
    Et vindue med scanneren åbner.
 2. Scan siderne med webkameraet, eller vælg billeder fra pc'en.
 3. Tryk "Genkend tekst" og derefter "Lav e-bog (EPUB)".
 4. Tryk "Lav lydbog". Lydbogen bliver lavet på pc'en og gemt i
-   Dokumenter\Mona Tool\Lydbøger (genvej: Start-menuen > Mona Tool >
+   Dokumenter\Mona\Lydbøger (genvej: Start-menuen > Mona >
    Mine lydbøger).
 Luk vinduet for at stoppe programmet. Er en lydbog i gang, bliver den
 færdig i baggrunden først.
@@ -23,11 +23,11 @@ GODT AT VIDE
 - Windows kan vise "Windows beskyttede din pc", fordi programmet ikke er
   købt-signeret. Tryk "Flere oplysninger" og så "Kør alligevel".
 - Dit arbejde i scanneren gemmes automatisk og er der næste gang.
-- Fejllog: %LOCALAPPDATA%\Mona Tool\mona-tool.log
+- Fejllog: %LOCALAPPDATA%\Mona\mona-tool.log
 
 AFINSTALLERING
-Indstillinger > Apps > Mona Tool > Afinstaller. Dine lydbøger i
-Dokumenter\Mona Tool bliver liggende.
+Indstillinger > Apps > Mona > Afinstaller. Dine lydbøger i
+Dokumenter\Mona bliver liggende.
 
 Programmet indeholder ffmpeg (https://ffmpeg.org), som er fri software
 under LGPL-licensen. Kildekoden kan hentes fra https://ffmpeg.org og

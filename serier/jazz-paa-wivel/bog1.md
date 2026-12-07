@@ -3,7 +3,7 @@ serie: jazz-paa-wivel
 bog: 1
 titel: Første tone
 undertitel: Jazz på Wivel · Bog 1
-forfatter: Mona Tool
+forfatter: Mona
 hede: 4
 omslag: wivel
 ---

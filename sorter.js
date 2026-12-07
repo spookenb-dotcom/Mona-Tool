@@ -1,4 +1,4 @@
-// Mona Tool – sortér sider bagefter: træk og slip, vælg flere, vend rækkefølge,
+// Mona – sortér sider bagefter: træk og slip, vælg flere, vend rækkefølge,
 // sortér efter sidetal og find dubletter. Virker med mus og touch.
 'use strict';
 (function () {

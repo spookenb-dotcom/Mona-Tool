@@ -1,4 +1,4 @@
-// Mona Tool – konto, abonnement og adgang til funktioner.
+// Mona – konto, abonnement og adgang til funktioner.
 // Kontoen gemmes i browserens localStorage, så appen også virker uden net. Er serveren sat op (config.js),
 // er den lokale konto en kopi: Premium kommer fra serveren (Supabase), som kun Stripe-webhooken kan ændre.
 // Uden server er det en prototype, hvor alt kan ændres af brugeren selv (se BETALING.md og OPSAETNING.md).

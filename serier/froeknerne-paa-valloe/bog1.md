@@ -3,7 +3,7 @@ serie: froeknerne-paa-valloe
 bog: 1
 titel: Den første vinter
 undertitel: Frøknerne på Vallø · Bog 1
-forfatter: Mona Tool
+forfatter: Mona
 hede: 0
 omslag: valloe
 ---
