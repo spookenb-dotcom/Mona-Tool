@@ -77,6 +77,7 @@ public class MainActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         web.addJavascriptInterface(new Bridge(), "MonaAndroid");
+        web.addJavascriptInterface(new AudiobookMaker(this, web), "MonaLydbog");
 
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return handleUrl(url); }
