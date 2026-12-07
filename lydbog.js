@@ -9,8 +9,25 @@
   let mode = null;   // {kind: 'android'} | {kind: 'pc', base, local} | null
   let running = false, cancelled = false, currentJob = null;
 
-  const setWhere = t => { $('#lbWhere').textContent = t; };
-  const lbStatus = t => { $('#lbStatus').textContent = t; };
+  // Teksterne oversættes her (T), så faste beskeder kan skrives direkte.
+  const setWhere = t => { $('#lbWhere').textContent = T(t); };
+  const lbStatus = t => { $('#lbStatus').textContent = T(t); };
+  // Beskeder fra lydbog-serveren på pc'en er på dansk; oversæt de kendte mønstre.
+  const SERVER_MSG = [
+    [/^Indtaler (\d+) kapitel\/kapitler med (.+)…$/, 'Indtaler {1} kapitel/kapitler med {2}…'],
+    [/^Indtaler… (\d+) af (\d+) bidder$/, 'Indtaler… {1} af {2} bidder'],
+    [/^Kapitel (\d+)\/(\d+): (.*) \((\d+) bidder\)$/, 'Kapitel {1}/{2}: {3} ({4} bidder)'],
+    [/^Færdig: (.*)$/, 'Færdig: {1}'],
+    [/^Fejl: (.*)$/, 'Fejl: {1}'],
+  ];
+  function serverMsg(m) {
+    if (!m) return '';
+    for (const [re, key] of SERVER_MSG) {
+      const x = String(m).match(re);
+      if (x) return T(key, Object.fromEntries(x.slice(1).map((v, i) => [i + 1, v])));
+    }
+    return T(m);
+  }
   function progress(v) { const p = $('#lbProgress'); p.hidden = v == null; if (v != null) p.value = v; }
 
   // ---------- Find værktøjet ----------
@@ -34,7 +51,7 @@
       mode = { kind: 'android', info: a };
       if (!a.klar) { setWhere('Gør telefonens stemme klar…'); setTimeout(() => detect(true), 1000); return mode; }
       if (a.fejl) setWhere('⚠ ' + a.fejl);
-      else setWhere(`✓ Lydbogen laves på telefonen med ${a.dansk ? 'dansk stemme' : 'telefonens stemme'}${a.motor ? ' (' + a.motor + ')' : ''}. Filerne gemmes i Overførsler › Mona.`);
+      else setWhere(T(a.dansk ? '✓ Lydbogen laves på telefonen med dansk stemme{m}. Filerne gemmes i Overførsler › Mona.' : '✓ Lydbogen laves på telefonen med telefonens stemme{m}. Filerne gemmes i Overførsler › Mona.', { m: a.motor ? ' (' + a.motor + ')' : '' }));
       $('#lbVoice').closest('label').hidden = !(a.stemmer > 1);
       return mode;
     }
@@ -46,7 +63,7 @@
       if (st) {
         if (base) localStorage.setItem('mona-pc-lydbog', '1');
         mode = { kind: 'pc', base, local: !!st.lokal, folder: st.mappe };
-        setWhere(st.lokal ? `✓ Lydbog-værktøjet på pc'en er klar. Lydbøger gemmes i ${st.mappe}.`
+        setWhere(st.lokal ? T('✓ Lydbog-værktøjet på pc\'en er klar. Lydbøger gemmes i {m}.', { m: st.mappe })
                           : '✓ Forbundet til lydbog-værktøjet på pc\'en. Filerne hentes til denne enhed, når de er færdige.');
         if (!st.ffmpeg) setWhere('⚠ Lydbog-værktøjet mangler ffmpeg. Installer det på pc\'en med:  winget install Gyan.FFmpeg');
         return mode;
@@ -61,7 +78,7 @@
   // ---------- Ét tryk ----------
   async function go() {
     if (running) return;
-    if (!MonaApp.pageCount()) { alert('Scan eller vælg nogle sider først.'); return; }
+    if (!MonaApp.pageCount()) { alert(T('Scan eller vælg nogle sider først.')); return; }
     await detect();
     if (!mode) { $('#lbHelp').open = true; $('#lbHelp').scrollIntoView({ behavior: 'smooth' }); return; }
     running = true; cancelled = false; $('#lbGo').disabled = true; $('#lbStop').hidden = false; $('#lbResult').innerHTML = '';
@@ -79,7 +96,7 @@
       if (mode.kind === 'android') await viaAndroid(book);
       else await viaPc(book);
     } catch (e) {
-      console.error(e); lbStatus('Fejl: ' + (e.message || e)); progress(null);
+      console.error(e); lbStatus(T('Fejl:') + ' ' + (e.message || e)); progress(null);
     } finally {
       running = false; $('#lbGo').disabled = false; $('#lbStop').hidden = true;
     }
@@ -87,50 +104,50 @@
 
   // ---------- Pc-serveren ----------
   async function viaPc(book) {
-    const q = new URLSearchParams({ navn: MonaApp.title() || 'bog', koen: $('#lbVoice').value, tempo: $('#lbSpeed').value });
+    const q = new URLSearchParams({ navn: MonaApp.title() || T('bog'), koen: $('#lbVoice').value, tempo: $('#lbSpeed').value });
     if ($('#lbTest').checked) q.set('kapitler', '1');
     lbStatus('Sender e-bogen til lydbog-værktøjet…'); progress(0);
     let r;
     try {
       r = await fetch(mode.base + '/api/lydbog?' + q, { method: 'POST', body: book.blob, headers: { 'Content-Type': 'application/epub+zip' } });
-    } catch (e) { throw new Error('Kunne ikke nå lydbog-værktøjet på pc\'en. Kører vinduet stadig?'); }
+    } catch (e) { throw new Error(T('Kunne ikke nå lydbog-værktøjet på pc\'en. Kører vinduet stadig?')); }
     const start = await r.json();
-    if (!r.ok) throw new Error(start.fejl || ('HTTP ' + r.status));
+    if (!r.ok) throw new Error(serverMsg(start.fejl) || ('HTTP ' + r.status));
     currentJob = start.id;
     let job;
     while (true) {
       await new Promise(res => setTimeout(res, 1000));
       job = await (await fetch(`${mode.base}/api/job/${start.id}`, { cache: 'no-store' })).json();
-      progress(job.pct || 0); lbStatus(job.besked);
+      progress(job.pct || 0); lbStatus(serverMsg(job.besked));
       if (job.tilstand === 'færdig' || job.tilstand === 'fejl') break;
-      if (cancelled) { lbStatus('Lydbogen bliver færdig på pc\'en i baggrunden. Du finder den i ' + job.mappe); progress(null); return; }
+      if (cancelled) { lbStatus(T('Lydbogen bliver færdig på pc\'en i baggrunden. Du finder den i {m}', { m: job.mappe })); progress(null); return; }
     }
     currentJob = null; progress(null);
-    if (job.tilstand === 'fejl') throw new Error(job.fejl || 'ukendt fejl');
+    if (job.tilstand === 'fejl') throw new Error(serverMsg(job.fejl) || T('ukendt fejl'));
     const res = $('#lbResult');
     job.filer.forEach(f => {
       const b = document.createElement('button'); b.className = 'btn';
-      b.textContent = (f.navn.endsWith('.zip') ? '⬇ MP3-filer (zip)' : '⬇ Lydbog (M4B)') + ` ${(f.bytes / 1048576).toFixed(1)} MB`;
+      b.textContent = T(f.navn.endsWith('.zip') ? '⬇ MP3-filer (zip)' : '⬇ Lydbog (M4B)') + ` ${(f.bytes / 1048576).toFixed(1)} MB`;
       b.onclick = () => fetchDownload(mode.base + f.url, f.navn, b);
       res.appendChild(b);
     });
     if (mode.local) {
-      const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = '📂 Åbn mappen';
+      const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = T('📂 Åbn mappen');
       b.onclick = () => fetch(`${mode.base}/api/job/${job.id}/aabn`, { method: 'POST' });
       res.prepend(b);
-      lbStatus(`🎧 Lydbogen er færdig og ligger i ${job.mappe}`);
+      lbStatus(T('🎧 Lydbogen er færdig og ligger i {m}', { m: job.mappe }));
       fetch(`${mode.base}/api/job/${job.id}/aabn`, { method: 'POST' }).catch(() => {});
     } else {
       lbStatus('🎧 Lydbogen er færdig. Henter den til denne enhed…');
       const m4b = job.filer.find(f => f.navn.endsWith('.m4b')) || job.filer[0];
       if (m4b) await fetchDownload(mode.base + m4b.url, m4b.navn);
-      lbStatus('🎧 Lydbogen er hentet. Den ligger også på pc\'en i ' + job.mappe);
+      lbStatus(T('🎧 Lydbogen er hentet. Den ligger også på pc\'en i {m}', { m: job.mappe }));
     }
   }
   async function fetchDownload(url, name, btn) {
     if (btn) btn.disabled = true;
     try { const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); MonaApp.download(await r.blob(), name); }
-    catch (e) { alert('Kunne ikke hente filen: ' + e.message); }
+    catch (e) { alert(T('Kunne ikke hente filen:') + ' ' + e.message); }
     finally { if (btn) btn.disabled = false; }
   }
 
@@ -138,14 +155,14 @@
   function viaAndroid(book) {
     let chapters = book.chapters.map(c => ({ title: c.title, text: c.paragraphs.join('\n\n') })).filter(c => c.text.trim());
     if ($('#lbTest').checked) chapters = chapters.slice(0, 1);
-    const payload = { title: MonaApp.title() || 'Bog', author: MonaApp.author(), lang: MonaApp.bookLang(),
+    const payload = { title: MonaApp.title() || T('Bog'), author: MonaApp.author(), lang: MonaApp.bookLang(),
       gender: $('#lbVoice').value, rate: parseFloat($('#lbSpeed').value), chapters };
     return new Promise((resolve, reject) => {
       window.MonaLydbogCB = ev => {
         if (ev.type === 'progress') { progress(ev.pct); lbStatus(ev.besked); }
         else if (ev.type === 'done') {
           progress(null); window.MonaLydbogCB = null;
-          lbStatus(`🎧 Lydbogen er færdig: ${ev.filer.length} lydfil(er) i ${ev.mappe}. Åbn dem i appen Filer eller en lydbogsafspiller.`);
+          lbStatus(T('🎧 Lydbogen er færdig: {n} lydfil(er) i {m}. Åbn dem i appen Filer eller en lydbogsafspiller.', { n: ev.filer.length, m: ev.mappe }));
           resolve();
         } else if (ev.type === 'error') { progress(null); window.MonaLydbogCB = null; reject(new Error(ev.besked)); }
         else if (ev.type === 'stopped') { progress(null); window.MonaLydbogCB = null; lbStatus('Stoppet.'); resolve(); }

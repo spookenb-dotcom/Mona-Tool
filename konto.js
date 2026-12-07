@@ -146,7 +146,7 @@
     visOpgrader,
     // Slår operator til på denne enhed, hvis koden passer. Kun i prototypen: med server styres operator i databasen.
     async aktiverOperator(kode) {
-      if (root.MonaServer && root.MonaServer.aktiv) throw new Error('Operator gives på serveren. Se OPSAETNING.md under "Operator".');
+      if (root.MonaServer && root.MonaServer.aktiv) throw new Error(T('Operator gives på serveren. Se OPSAETNING.md under "Operator".'));
       const data = new TextEncoder().encode(OPERATOR_SALT + normaliserKode(kode));
       const hash = [...new Uint8Array(await root.crypto.subtle.digest('SHA-256', data))].map(b => b.toString(16).padStart(2, '0')).join('');
       if (hash !== OPERATOR_HASH) return false;
@@ -164,11 +164,11 @@
     const p = PLANER.premium;
     const m = el(`<div id="kontoOpgrader" class="kModal" role="dialog" aria-modal="true">
       <div class="kBoks">
-        <h2>Opgrader til ${p.navn}</h2>
+        <h2>${T('Opgrader til {p}', { p: p.navn })}</h2>
         <p class="kGrund"></p>
-        <ul>${p.fordele.map(f => `<li>${f}</li>`).join('')}</ul>
-        <p class="kPris"><strong>${p.pris} kr.</strong> om ${p.interval}en · kan opsiges når som helst<br>eller <strong>${p.prisAar} kr.</strong> for et helt år</p>
-        <div class="row"><a class="btn primary" href="konto.html#premium">Se ${p.navn}</a><button class="btn" data-luk>Ikke nu</button></div>
+        <ul>${p.fordele.map(f => `<li>${T(f)}</li>`).join('')}</ul>
+        <p class="kPris">${T('<strong>{p} kr.</strong> om måneden · kan opsiges når som helst<br>eller <strong>{a} kr.</strong> for et helt år', { p: p.pris, a: p.prisAar })}</p>
+        <div class="row"><a class="btn primary" href="konto.html#premium">${T('Se {p}', { p: p.navn })}</a><button class="btn" data-luk>${T('Ikke nu')}</button></div>
       </div></div>`);
     m.querySelector('.kGrund').textContent = grund || '';
     m.addEventListener('click', e => { if (e.target === m || e.target.hasAttribute('data-luk')) m.remove(); });
@@ -182,7 +182,7 @@
     h.classList.add('medKonto'); h.appendChild(a);
     const opdater = () => {
       const k = lager.hent();
-      a.textContent = k ? (erPremium(k) ? '★ ' : '') + (k.navn || 'Min konto') : 'Opret gratis konto';
+      a.textContent = k ? (erPremium(k) ? '★ ' : '') + (k.navn || T('Min konto')) : T('Opret gratis konto');
       a.classList.toggle('premium', erPremium(k));
     };
     opdater(); root.addEventListener('mona-konto', opdater); root.addEventListener('storage', opdater);
@@ -197,7 +197,7 @@
       if (!harTekst) return; // app.js siger selv at der mangler tekst
       if (!MonaKonto.kan('nyBog')) {
         e.preventDefault(); e.stopImmediatePropagation();
-        visOpgrader(`Du har lavet ${PLANER.gratis.bogGraense} e-bøger denne måned, som er grænsen i den gratis udgave. Med Premium kan du lave så mange du vil.`);
+        visOpgrader(T('Du har lavet {n} e-bøger denne måned, som er grænsen i den gratis udgave. Med Premium kan du lave så mange du vil.', { n: PLANER.gratis.bogGraense }));
         return;
       }
       MonaKonto.brugBog();

@@ -7,13 +7,21 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const kladde = { praeferencer: [], gratisSerie: null, voksen: false, maksHede: 2, gemPraeferencer: false };
   let loggetInd = false;
+  // Sprog: appens sprog styrer knapper og tekster. Serierne står på deres eget sprog, og serier på appens sprog vises først.
+  const UI = window.MONA_LANG === 'da' ? 'da' : 'en';
+  const serieSprog = s => s.lang || 'da';
+  const sprogFoerst = liste => liste.map((s, i) => ({ s, i })).sort((a, b) => (serieSprog(a.s) !== UI) - (serieSprog(b.s) !== UI) || a.i - b.i).map(x => x.s);
+  const navn = o => (UI === 'en' && o.navnEn) || T(o.navn);
+  const ordNavn = id => { const k = KAT.NOEGLEORD.find(k => k.id === id); return k ? navn(k) : id; };
+  const hedeNavn = v => (UI === 'en' && KAT.HEDE_EN && KAT.HEDE_EN[v]) || T(KAT.HEDE[v]);
+  const datoSprog = () => (window.MonaI18n ? MonaI18n.locale() : 'da-DK');
   function besked(tekst, fejl) { const b = $('#kBesked'); if (!b) return; b.textContent = tekst || ''; b.hidden = !tekst; b.classList.toggle('fejl', !!fejl); }
 
   // ---------- Fælles byggeklodser ----------
   function chips(boks, valgte, onSkift) {
-    boks.innerHTML = KAT.GRUPPER.map(g => `<div class="ordGruppe"><h4>${esc(g.navn)}</h4><div class="chips">` +
+    boks.innerHTML = KAT.GRUPPER.map(g => `<div class="ordGruppe"><h4>${esc(navn(g))}</h4><div class="chips">` +
       KAT.NOEGLEORD.filter(k => k.gruppe === g.id).map(k =>
-        `<button type="button" class="chip${valgte.includes(k.id) ? ' valgt' : ''}" data-id="${k.id}" aria-pressed="${valgte.includes(k.id)}">${esc(k.navn)}</button>`).join('') +
+        `<button type="button" class="chip${valgte.includes(k.id) ? ' valgt' : ''}" data-id="${k.id}" aria-pressed="${valgte.includes(k.id)}">${esc(navn(k))}</button>`).join('') +
       '</div></div>').join('');
     boks.onclick = e => {
       const b = e.target.closest('.chip'); if (!b) return;
@@ -27,12 +35,12 @@
   function hedeVaelger(boks, tilstand, onSkift) {
     const maks = tilstand.voksen ? 5 : KAT.VOKSEN_FRA - 1;
     if (tilstand.maksHede > maks) tilstand.maksHede = maks;
-    boks.innerHTML = `<label>Hvor meget hede må der være? <strong class="hTal"></strong>
+    boks.innerHTML = `<label>${T('Hvor meget hede må der være?')} <strong class="hTal"></strong>
       <input type="range" min="0" max="5" step="1" value="${tilstand.maksHede}"></label>
       <p class="hint hTekst"></p>`;
     const r = boks.querySelector('input'), vis = () => {
-      boks.querySelector('.hTal').textContent = 'højst ' + r.value;
-      boks.querySelector('.hTekst').textContent = KAT.HEDE[r.value] + (!tilstand.voksen ? '. Hede 3–5 kræver, at du er fyldt 18.' : '');
+      boks.querySelector('.hTal').textContent = T('højst {n}', { n: r.value });
+      boks.querySelector('.hTekst').textContent = hedeNavn(r.value) + (!tilstand.voksen ? '. ' + T('Hede 3–5 kræver, at du er fyldt 18.') : '');
     };
     r.oninput = () => { if (+r.value > maks) r.value = maks; tilstand.maksHede = +r.value; vis(); onSkift(); };
     vis();
@@ -44,20 +52,20 @@
     return `<div class="serie" data-id="${s.id}" style="--s:${s.farve}">
       <div class="omslag"><span>${esc(s.titel)}</span></div>
       <div class="sInfo">
-        <div class="sTop"><strong>${esc(s.titel)}</strong>${maerke ? `<span class="maerke">${maerke}</span>` : ''}</div>
-        <p class="hint">${esc(s.epoke)} · hede ${KAT.hedeTekst(s.hede)} · ${esc(s.tone)}</p>
-        <p>${esc(s.beskrivelse)}</p>
-        <p class="hint">${s.noegleord.map(k => fælles.includes(k) ? `<b>${esc(KAT.ordNavn(k))}</b>` : esc(KAT.ordNavn(k))).join(', ')}</p>
+        <div class="sTop"><strong lang="${serieSprog(s)}">${esc(s.titel)}</strong><span class="sprogMaerke" title="${T(serieSprog(s) === 'en' ? 'På engelsk' : 'På dansk')}">${serieSprog(s).toUpperCase()}</span>${maerke ? `<span class="maerke">${maerke}</span>` : ''}</div>
+        <p class="hint" lang="${serieSprog(s)}" data-noi18n>${esc(s.epoke)} · ${T('hede')} ${KAT.hedeTekst(s.hede)} · ${esc(s.tone)}</p>
+        <p lang="${serieSprog(s)}" data-noi18n>${esc(s.beskrivelse)}</p>
+        <p class="hint">${s.noegleord.map(k => fælles.includes(k) ? `<b>${esc(ordNavn(k))}</b>` : esc(ordNavn(k))).join(', ')}</p>
         ${knap || ''}
       </div></div>`;
   }
-  function eksempelNote() { return KAT.UDKAST ? '<p class="hint eksempel">Første bog i hver serie er udgivet. Flere bøger er på vej.</p>' : ''; }
+  function eksempelNote() { return KAT.UDKAST ? `<p class="hint eksempel">${T('Første bog i hver serie er udgivet. Flere bøger er på vej.')}</p>` : ''; }
   // Knapper til de bøger, der er skrevet. Ejer man serien, får man hele bogen, ellers første kapitel.
   function bogKnapper(s, ejer) {
     const b = s.boeger || [];
-    if (!b.length) return '<p class="hint">4–6 bøger · første bog er under skrivning</p>';
-    return '<div class="row">' + b.map(x => `<button class="btn${ejer ? ' primary' : ''}" data-laes="${s.id}" data-nr="${x.nr}"${ejer ? '' : ' data-smag="1"'}>${ejer ? `📖 Læs bog ${x.nr}: ${esc(x.titel)}` : `Læs første kapitel gratis`}</button>`).join('') +
-      `</div><p class="hint">${b.length} af ${s.antalBoeger || '4–6'} bøger udgivet · med historiske billeder · kan læses højt</p><p class="hint laesStatus" data-status="${s.id}"></p>`;
+    if (!b.length) return `<p class="hint">${T('4–6 bøger · første bog er under skrivning')}</p>`;
+    return '<div class="row">' + b.map(x => `<button class="btn${ejer ? ' primary' : ''}" data-laes="${s.id}" data-nr="${x.nr}"${ejer ? '' : ' data-smag="1"'}>${ejer ? T('📖 Læs bog {n}: {t}', { n: x.nr, t: esc(x.titel) }) : T('Læs første kapitel gratis')}</button>`).join('') +
+      `</div><p class="hint">${T('{n} af {k} bøger udgivet · med historiske billeder · kan læses højt', { n: b.length, k: s.antalBoeger || '4–6' })}</p><p class="hint laesStatus" data-status="${s.id}"></p>`;
   }
   async function laesBog(knap) {
     const s = KAT.SERIER.find(x => x.id === knap.dataset.laes);
@@ -68,26 +76,26 @@
       const id = await window.MonaSerier.aabn(s, Number(knap.dataset.nr), { smagsproeve: !!knap.dataset.smag, status: vis });
       location.href = 'laeser.html#bog=' + id;
     } catch (e) {
-      vis('Bogen kunne ikke åbnes: ' + e.message + '. Kræver internet første gang.');
+      vis(T('Bogen kunne ikke åbnes: {e}. Kræver internet første gang.', { e: e.message }));
       knap.disabled = false;
     }
   }
   document.addEventListener('click', e => { const k = e.target.closest('[data-laes]'); if (k) laesBog(k); });
   function anbefalinger(k) {
-    const serier = KAT.anbefal(KAT.SERIER, k.praeferencer, [k.gratisSerie], filter(k)).filter(s => s.point > 0).slice(0, 3);
+    const serier = sprogFoerst(KAT.anbefal(KAT.SERIER, k.praeferencer, [k.gratisSerie], filter(k)).filter(s => s.point > 0)).slice(0, 3);
     const klassikere = KAT.anbefal(KAT.KLASSIKERE, k.praeferencer).filter(b => b.point > 0).slice(0, 4);
     const premium = K.erPremium(k);
     let h = '';
     if (serier.length) {
-      h += '<h3>Serier</h3><div class="serier">' + serier.map(s => serieKort(s, { praef: k.praeferencer,
-        maerke: premium ? 'Inkluderet' : 'Første kapitel gratis',
-        knap: premium ? '' : '<a class="btn" href="#premium">Hele serien med Premium</a>' })).join('') + '</div>';
+      h += `<h3>${T('Serier')}</h3><div class="serier">` + serier.map(s => serieKort(s, { praef: k.praeferencer,
+        maerke: T(premium ? 'Inkluderet' : 'Første kapitel gratis'),
+        knap: premium ? '' : `<a class="btn" href="#premium">${T('Hele serien med Premium')}</a>` })).join('') + '</div>';
     }
     if (klassikere.length) {
-      h += '<h3>Klassikere du frit må scanne</h3><p class="hint">Ophavsretten er udløbet, så du må scanne dem og lave din egen e-bog og lydbog.</p><ul class="klassikere">' +
-        klassikere.map(b => `<li><strong>${esc(b.titel)}</strong> af ${esc(b.forfatter)} <span class="hint">· ${b.noegleord.map(KAT.ordNavn).join(', ')}</span></li>`).join('') + '</ul>';
+      h += `<h3>${T('Klassikere du frit må scanne')}</h3><p class="hint">${T('Ophavsretten er udløbet, så du må scanne dem og lave din egen e-bog og lydbog.')}</p><ul class="klassikere">` +
+        klassikere.map(b => `<li><strong>${esc(b.titel)}</strong> ${T('af')} ${esc(b.forfatter)} <span class="hint">· ${b.noegleord.map(ordNavn).join(', ')}</span></li>`).join('') + '</ul>';
     }
-    return (h || '<p class="hint">Vælg flere emner for at få anbefalinger.</p>') + eksempelNote();
+    return (h || `<p class="hint">${T('Vælg flere emner for at få anbefalinger.')}</p>`) + eksempelNote();
   }
 
   // ---------- Oprettelse ----------
@@ -100,28 +108,33 @@
     const f = $(`#opret [data-side="${t}"] input, #opret [data-side="${t}"] button`); if (f) f.focus();
   }
   function visSerieValg() {
-    const liste = KAT.anbefal(KAT.SERIER, kladde.praeferencer, [], filter(kladde));
+    const liste = sprogFoerst(KAT.anbefal(KAT.SERIER, kladde.praeferencer, [], filter(kladde)));
     if (kladde.gratisSerie && !liste.some(s => s.id === kladde.gratisSerie)) kladde.gratisSerie = null;
     const kort = s => serieKort(s, { praef: kladde.praeferencer,
-      maerke: s.point ? `${s.point} match` : '',
-      knap: `<button class="btn vaelg${kladde.gratisSerie === s.id ? ' primary' : ''}" data-serie="${s.id}">${kladde.gratisSerie === s.id ? '✓ Valgt' : 'Vælg gratis'}</button>` });
-    const top = liste.slice(0, 3), resten = liste.slice(3);
+      maerke: s.point ? T('{n} match', { n: s.point }) : '',
+      knap: `<button class="btn vaelg${kladde.gratisSerie === s.id ? ' primary' : ''}" data-serie="${s.id}">${T(kladde.gratisSerie === s.id ? '✓ Valgt' : 'Vælg gratis')}</button>` });
+    // Top 3 på appens sprog; resten på samme sprog under "Se alle", og serierne på det andet sprog i deres egen, synlige liste.
+    const egne = liste.filter(s => serieSprog(s) === UI), andre = liste.filter(s => serieSprog(s) !== UI);
+    const forrest = egne.length ? egne : andre, bagest = egne.length ? andre : [];
+    const top = forrest.slice(0, 3), resten = forrest.slice(3);
+    const liste2 = (l, titel) => l.length ? `<details class="laaste"${l.some(s => s.id === kladde.gratisSerie) ? ' open' : ''}><summary>${titel}</summary><div class="serier">${l.map(kort).join('')}</div></details>` : '';
     $('#oSerier').innerHTML = top.map(kort).join('') +
-      (resten.length ? `<details class="laaste"${resten.some(s => s.id === kladde.gratisSerie) ? ' open' : ''}><summary>Se alle ${liste.length} serier</summary><div class="serier">${resten.map(kort).join('')}</div></details>` : '') +
-      (liste.length < KAT.SERIER.length ? `<p class="hint">${KAT.SERIER.length - liste.length === 1 ? '1 serie er' : (KAT.SERIER.length - liste.length) + ' serier er'} skjult på grund af hede-valget.</p>` : '') + eksempelNote();
+      liste2(resten, T('Se alle {n} serier', { n: forrest.length })) +
+      liste2(bagest, T(UI === 'en' ? 'Serier på dansk ({n})' : 'Serier på engelsk ({n})', { n: bagest.length })) +
+      (liste.length < KAT.SERIER.length ? `<p class="hint">${TN(KAT.SERIER.length - liste.length, '1 serie er skjult på grund af hede-valget.', '{n} serier er skjult på grund af hede-valget.')}</p>` : '') + eksempelNote();
     $('#oOpret').disabled = !kladde.gratisSerie;
   }
   function startOprettelse() {
     $('#opret').hidden = false; $('#konto').hidden = true;
-    const ordKnap = () => { $('#oOrdNaeste').textContent = kladde.praeferencer.length ? 'Næste' : 'Spring over'; };
+    const ordKnap = () => { $('#oOrdNaeste').textContent = T(kladde.praeferencer.length ? 'Næste' : 'Spring over'); };
     chips($('#oOrd'), kladde.praeferencer, ordKnap); ordKnap();
     $('#oVoksen').onchange = () => { kladde.voksen = $('#oVoksen').checked; hedeVaelger($('#oHede'), kladde, () => {}); };
     $('#oGemPraefBoks').hidden = !server;
     $('#oGemPraef').onchange = () => { kladde.gemPraeferencer = $('#oGemPraef').checked; };
-    $('#oEmailLabel').firstChild.textContent = server ? 'E-mail (bruges til at logge ind) ' : 'E-mail (valgfri) ';
-    $('#oLagerHint').textContent = server
+    $('#oEmailLabel').firstChild.textContent = T(server ? 'E-mail (bruges til at logge ind)' : 'E-mail (valgfri)') + ' ';
+    $('#oLagerHint').textContent = T(server
       ? 'Vi sender en kode til din e-mail, så du kan logge ind på mobil og pc. Ingen adgangskode.'
-      : 'Kontoen gemmes kun på denne enhed, indtil Mona får en server.';
+      : 'Kontoen gemmes kun på denne enhed, indtil Mona får en server.');
     $('#oLoginLink').hidden = !server || loggetInd;
     $('#oLoginLink').onclick = e => { e.preventDefault(); visLogin({ tilstand: 'login' }); };
     hedeVaelger($('#oHede'), kladde, () => {});
@@ -149,7 +162,7 @@
     const k = K.opret({ navn: $('#oNavn').value, email: $('#oEmail').value, praeferencer: kladde.praeferencer.slice(), gratisSerie: kladde.gratisSerie, voksen: kladde.voksen, maksHede: kladde.maksHede });
     if (server && loggetInd) {
       k.gemPraeferencer = kladde.gemPraeferencer; k.samtykkeTid = Date.now(); k.server = true; K.gem(k);
-      try { await S.gemProfil(K.tilServerProfil(k)); await synk(); } catch (e) { besked('Kontoen er oprettet, men kunne ikke gemmes på serveren: ' + e.message, true); }
+      try { await S.gemProfil(K.tilServerProfil(k)); await synk(); } catch (e) { besked(T('Kontoen er oprettet, men kunne ikke gemmes på serveren:') + ' ' + e.message, true); }
     }
     $('#login').hidden = true; $('#opret').hidden = false;
     $('#oVelkommen').textContent = k.navn;
@@ -162,11 +175,11 @@
   function visLogin({ tilstand, email, navn }) {
     loginTilstand = tilstand;
     $('#login').hidden = false; $('#opret').hidden = true; $('#konto').hidden = true;
-    $('#lTitel').textContent = tilstand === 'opret' ? 'Bekræft din e-mail' : tilstand === 'gem' ? 'Gem din konto' : 'Log ind';
-    $('#lTekst').textContent = tilstand === 'opret'
+    $('#lTitel').textContent = T(tilstand === 'opret' ? 'Bekræft din e-mail' : tilstand === 'gem' ? 'Gem din konto' : 'Log ind');
+    $('#lTekst').textContent = T(tilstand === 'opret'
       ? 'Vi har sendt en kode til din e-mail. Tast den her for at oprette kontoen.'
       : tilstand === 'gem' ? 'Få en kode på e-mail. Så gemmes din konto, din gratis serie og dit abonnement, og du kan logge ind på andre enheder.'
-        : 'Skriv din e-mail, så sender vi en kode. Du skal ikke huske nogen adgangskode.';
+        : 'Skriv din e-mail, så sender vi en kode. Du skal ikke huske nogen adgangskode.');
     $('#lEmail').value = email || $('#lEmail').value || '';
     $('#lKodeBoks').hidden = true; $('#lKode').value = ''; $('#lFejl').textContent = '';
     $('#lEmail').dataset.navn = navn || '';
@@ -174,17 +187,17 @@
   }
   async function sendKode() {
     const email = $('#lEmail').value.trim();
-    if (!/^\S+@\S+\.\S+$/.test(email)) { $('#lFejl').textContent = 'Skriv en gyldig e-mail.'; $('#lEmail').focus(); return; }
-    $('#lSend').disabled = true; $('#lFejl').textContent = 'Sender kode …';
+    if (!/^\S+@\S+\.\S+$/.test(email)) { $('#lFejl').textContent = T('Skriv en gyldig e-mail.'); $('#lEmail').focus(); return; }
+    $('#lSend').disabled = true; $('#lFejl').textContent = T('Sender kode …');
     try {
       await S.sendKode(email, $('#lEmail').dataset.navn || undefined);
-      $('#lKodeBoks').hidden = false; $('#lFejl').textContent = `Koden er sendt til ${email}. Den virker i en time. Tjek også spam.`;
+      $('#lKodeBoks').hidden = false; $('#lFejl').textContent = T('Koden er sendt til {e}. Den virker i en time. Tjek også spam.', { e: email });
       $('#lKode').focus();
     } catch (e) { $('#lFejl').textContent = e.message; }
     finally { $('#lSend').disabled = false; }
   }
   async function bekraeftKode() {
-    $('#lLogInd').disabled = true; $('#lFejl').textContent = 'Tjekker koden …';
+    $('#lLogInd').disabled = true; $('#lFejl').textContent = T('Tjekker koden …');
     try { await S.bekraeftKode($('#lEmail').value.trim(), $('#lKode').value); await efterLogin(); }
     catch (e) { $('#lFejl').textContent = e.message; }
     finally { $('#lLogInd').disabled = false; }
@@ -216,24 +229,24 @@
   function gemPaaServer(k) {
     if (!server || !loggetInd || !k || !k.server) return;
     clearTimeout(gemTimer);
-    gemTimer = setTimeout(() => S.gemProfil(K.tilServerProfil(k)).catch(e => besked('Kunne ikke gemme på serveren: ' + e.message, true)), 600);
+    gemTimer = setTimeout(() => S.gemProfil(K.tilServerProfil(k)).catch(e => besked(T('Kunne ikke gemme på serveren:') + ' ' + e.message, true)), 600);
   }
 
   // ---------- Kontoen ----------
-  function datoTekst(ms) { return new Date(ms).toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function datoTekst(ms) { return new Date(ms).toLocaleDateString(datoSprog(), { day: 'numeric', month: 'long', year: 'numeric' }); }
 
   function visKonto() {
     const k = K.hent(); if (!k) return startOprettelse();
     $('#opret').hidden = true; $('#konto').hidden = false;
     const premium = K.erPremium(k), plan = K.plan(k);
-    $('#kNavn').textContent = k.navn || 'læser';
+    $('#kNavn').textContent = k.navn || T('læser');
     $('#kEmail').textContent = k.email || '';
     visLoginStatus(k);
-    $('#kPlan').textContent = k.operator ? '★ Operator' : premium ? '★ ' + K.PLANER.premium.navn : 'Gratis';
+    $('#kPlan').textContent = k.operator ? '★ Operator' : premium ? '★ ' + K.PLANER.premium.navn : T('Gratis');
     $('#kPlan').classList.toggle('premium', premium);
-    $('#kStatus').textContent = k.operator ? 'Operator-adgang: alle funktioner, serier og stemmer er låst op til test.' : premium
-      ? `${K.PLANER.premium.navn} ${k.kilde === 'aarskort' ? 'er betalt til' : k.opsagt ? 'er opsagt og slutter' : 'fornyes'} ${datoTekst(k.premiumTil)}. Ubegrænsede e-bøger.`
-      : `Du har lavet ${K.bogeBrugt(k)} af ${plan.bogGraense} gratis e-bøger denne måned.`;
+    $('#kStatus').textContent = k.operator ? T('Operator-adgang: alle funktioner, serier og stemmer er låst op til test.') : premium
+      ? T(k.kilde === 'aarskort' ? '{p} er betalt til {d}. Ubegrænsede e-bøger.' : k.opsagt ? '{p} er opsagt og slutter {d}. Ubegrænsede e-bøger.' : '{p} fornyes {d}. Ubegrænsede e-bøger.', { p: K.PLANER.premium.navn, d: datoTekst(k.premiumTil) })
+      : T('Du har lavet {n} af {k} gratis e-bøger denne måned.', { n: K.bogeBrugt(k), k: plan.bogGraense });
 
     visSerier(k);
 
@@ -246,7 +259,7 @@
     $('#kGemPraef').onchange = () => {
       const kk = K.hent(); kk.gemPraeferencer = $('#kGemPraef').checked; kk.samtykkeTid = Date.now(); K.gem(kk);
       gemPaaServer(kk);
-      besked(kk.gemPraeferencer ? 'Dine emner gemmes nu på din konto.' : 'Dine emner er slettet fra serveren og ligger kun på denne enhed.');
+      besked(T(kk.gemPraeferencer ? 'Dine emner gemmes nu på din konto.' : 'Dine emner er slettet fra serveren og ligger kun på denne enhed.'));
     };
     hedeVaelger($('#kHede'), hede, () => { gemHede(); visSerier(K.hent()); });
     $('#kVoksen').checked = hede.voksen;
@@ -256,21 +269,21 @@
     visPlaner(k);
 
     $('#kSync').checked = premium && !!k.sync; $('#kSync').disabled = !premium;
-    $('#kSyncHint').textContent = !premium ? 'Kræver ' + K.PLANER.premium.navn + '.'
-      : server && loggetInd ? 'Din konto, serie og dit abonnement følger dig allerede, når du logger ind. Synkronisering af selve bøgerne kommer senere.'
-        : 'Prototype: der er endnu ingen server at synkronisere med. Valget huskes til den er klar.';
+    $('#kSyncHint').textContent = !premium ? T('Kræver {p}.', { p: K.PLANER.premium.navn })
+      : T(server && loggetInd ? 'Din konto, serie og dit abonnement følger dig allerede, når du logger ind. Synkronisering af selve bøgerne kommer senere.'
+        : 'Prototype: der er endnu ingen server at synkronisere med. Valget huskes til den er klar.');
     $('#kSync').onchange = () => { const kk = K.hent(); kk.sync = $('#kSync').checked; K.gem(kk); };
   }
 
   function visSerier(k) {
     // Serier: gratis-serien først, derefter resten (låst uden Premium).
-    const synlige = KAT.anbefal(KAT.SERIER, k.praeferencer, [], filter(k));
+    const synlige = sprogFoerst(KAT.anbefal(KAT.SERIER, k.praeferencer, [], filter(k)));
     const egne = KAT.SERIER.filter(s => s.id === k.gratisSerie).concat(synlige.filter(s => s.id !== k.gratisSerie && K.harSerie(k, s.id)));
     const laaste = synlige.filter(s => !K.harSerie(k, s.id));
     $('#kSerier').innerHTML = egne.map(s => serieKort(s, { praef: k.praeferencer,
-      maerke: s.id === k.gratisSerie ? 'Din gratis serie' : 'Premium',
+      maerke: s.id === k.gratisSerie ? T('Din gratis serie') : 'Premium',
       knap: bogKnapper(s, true) })).join('') +
-      (laaste.length ? `<details class="laaste"><summary>${laaste.length} serier mere: første kapitel gratis, hele serien med Premium</summary><div class="serier">` +
+      (laaste.length ? `<details class="laaste"><summary>${T('{n} serier mere: første kapitel gratis, hele serien med Premium', { n: laaste.length })}</summary><div class="serier">` +
         laaste.map(s => serieKort(s, { praef: k.praeferencer, maerke: '🔒 Premium', knap: (s.boeger || []).length ? bogKnapper(s, false) : '' })).join('') + '</div></details>' : '') + eksempelNote();
 
     $('#kAnbefalet').innerHTML = anbefalinger(k);
@@ -282,34 +295,35 @@
     $('#kStemmer').innerHTML = K.STEMMER.map(s => {
       const laast = s.premium && !premium, valgt = k.stemme === s.id;
       return `<div class="stemme${valgt ? ' valgt' : ''}${laast ? ' laast' : ''}">
-        <div><strong>${esc(s.navn)}</strong> <span class="hint">· ${esc(s.udbyder)}</span>${s.premium ? ' <span class="maerke">Premium</span>' : ''}<br><span class="hint">${esc(s.note)}</span></div>
-        <div class="row"><button class="btn" data-proev="${s.id}">▶ Prøv</button>
-        ${laast ? `<button class="btn" data-laas="${s.id}">🔒 Lås op</button>` : `<button class="btn${valgt ? ' primary' : ''}" data-stemme="${s.id}">${valgt ? '✓ Valgt' : 'Vælg'}</button>`}</div>
+        <div><strong>${esc(T(s.navn))}</strong> <span class="hint">· ${esc(T(s.udbyder))}</span>${s.premium ? ' <span class="maerke">Premium</span>' : ''}<br><span class="hint">${esc(T(s.note))}</span></div>
+        <div class="row"><button class="btn" data-proev="${s.id}">${T('▶ Prøv')}</button>
+        ${laast ? `<button class="btn" data-laas="${s.id}">${T('🔒 Lås op')}</button>` : `<button class="btn${valgt ? ' primary' : ''}" data-stemme="${s.id}">${T(valgt ? '✓ Valgt' : 'Vælg')}</button>`}</div>
       </div>`;
     }).join('');
     $('#kStemmeHint').textContent = '';
     $('#kStemmer').onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.stemme) { const kk = K.hent(); kk.stemme = b.dataset.stemme; K.gem(kk); visStemmer(kk); gemPaaServer(kk); }
-      else if (b.dataset.laas) K.visOpgrader('Premium-stemmerne lyder som en rigtig oplæser og gør lydbøgerne meget behageligere at lytte til.');
+      else if (b.dataset.laas) K.visOpgrader(T('Premium-stemmerne lyder som en rigtig oplæser og gør lydbøgerne meget behageligere at lytte til.'));
       else if (b.dataset.proev) proev(b.dataset.proev);
     };
   }
 
-  const PROEVETEKST = 'Det var en kold vinter i Ribe, og isen lå tyk på åen.';
+  const PROEVETEKST = UI === 'en' ? 'It was a cold winter in York, and the ice lay thick on the river.' : 'Det var en kold vinter i Ribe, og isen lå tyk på åen.';
   function proev(id) {
     const s = K.STEMMER.find(s => s.id === id);
     if (s.premium) {
       // Rigtig version: afspil en færdig lydprøve (fx stemmer/azure-christel.mp3) lavet én gang på serveren.
-      $('#kStemmeHint').textContent = `Lydprøve af ${s.navn} (${s.udbyder}) kommer, når premium-stemmerne er koblet på. Prototype.`;
+      $('#kStemmeHint').textContent = T('Lydprøve af {n} ({u}) kommer, når premium-stemmerne er koblet på. Prototype.', { n: s.navn, u: s.udbyder });
       return;
     }
-    if (!('speechSynthesis' in window)) { $('#kStemmeHint').textContent = 'Denne browser kan ikke læse op.'; return; }
+    if (!('speechSynthesis' in window)) { $('#kStemmeHint').textContent = T('Denne browser kan ikke læse op.'); return; }
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(PROEVETEKST); u.lang = 'da-DK';
-    const dansk = speechSynthesis.getVoices().find(v => /^da/i.test(v.lang));
+    const u = new SpeechSynthesisUtterance(PROEVETEKST); u.lang = UI === 'en' ? 'en-GB' : 'da-DK';
+    const re = UI === 'en' ? /^en/i : /^da/i;
+    const dansk = speechSynthesis.getVoices().find(v => re.test(v.lang));
     if (dansk) u.voice = dansk;
-    $('#kStemmeHint').textContent = dansk ? `Afspiller med ${dansk.name}.` : 'Der er ingen dansk stemme på enheden, så en anden stemme bruges. Installér dansk tale i telefonens eller Windows\' indstillinger.';
+    $('#kStemmeHint').textContent = dansk ? T('Afspiller med {n}.', { n: dansk.name }) : T('Der er ingen dansk stemme på enheden, så en anden stemme bruges. Installér dansk tale i telefonens eller Windows\' indstillinger.');
     speechSynthesis.speak(u);
   }
 
@@ -317,51 +331,51 @@
     const boks = $('#kLogin');
     if (!server) { boks.innerHTML = ''; return; }
     if (loggetInd) {
-      boks.innerHTML = `<p class="hint">Logget ind som <strong>${esc(k.email || '')}</strong> · <a href="#" id="kLogUd">Log ud</a></p>`;
+      boks.innerHTML = `<p class="hint">${T('Logget ind som')} <strong>${esc(k.email || '')}</strong> · <a href="#" id="kLogUd">${T('Log ud')}</a></p>`;
       $('#kLogUd').onclick = async e => {
         e.preventDefault(); await S.logUd().catch(() => {}); loggetInd = false;
         const kk = K.hent(); if (kk) { kk.server = false; kk.operator = false; kk.plan = 'gratis'; kk.premiumTil = null; kk.kilde = null; K.gem(kk); }
         visKonto();
       };
     } else {
-      boks.innerHTML = `<p class="kAdvar">Kontoen er kun gemt på denne enhed. <button class="btn" id="kGem">Log ind eller gem kontoen</button></p>`;
+      boks.innerHTML = `<p class="kAdvar">${T('Kontoen er kun gemt på denne enhed.')} <button class="btn" id="kGem">${T('Log ind eller gem kontoen')}</button></p>`;
       $('#kGem').onclick = () => visLogin({ tilstand: 'gem', email: k.email, navn: k.navn });
     }
   }
 
-  function datoKort(ms) { return new Date(ms).toLocaleDateString('da-DK', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function datoKort(ms) { return new Date(ms).toLocaleDateString(datoSprog(), { day: 'numeric', month: 'short', year: 'numeric' }); }
   function visPlaner(k) {
     const premium = K.erPremium(k), P = K.PLANER.premium, G = K.PLANER.gratis;
     let knapper = '';
     if (server && !loggetInd) {
-      knapper = '<p class="hint">Log ind for at købe, så dit abonnement følger dig på alle enheder.</p><button class="btn primary" id="kLogIndKoeb">Log ind</button>';
+      knapper = `<p class="hint">${T('Log ind for at købe, så dit abonnement følger dig på alle enheder.')}</p><button class="btn primary" id="kLogIndKoeb">${T('Log ind')}</button>`;
     } else if (k.operator) {
-      knapper = '<p class="hint">Operator: alt er låst op, og der skal ikke betales.</p>' +
-        (server ? '' : '<button class="btn" id="kOperatorFra">Slå operator fra</button>');
+      knapper = `<p class="hint">${T('Operator: alt er låst op, og der skal ikke betales.')}</p>` +
+        (server ? '' : `<button class="btn" id="kOperatorFra">${T('Slå operator fra')}</button>`);
     } else if (premium && k.kilde === 'abonnement') {
-      knapper = `<p class="hint">${k.opsagt ? 'Opsagt. Stopper' : 'Fornyes automatisk'} ${datoKort(k.premiumTil)}.</p>` +
-        `<button class="btn" id="kAdministrer">${server ? 'Administrer abonnement' : k.opsagt ? 'Genoptag' : 'Opsig'}</button>`;
+      knapper = `<p class="hint">${T(k.opsagt ? 'Opsagt. Stopper {d}.' : 'Fornyes automatisk {d}.', { d: datoKort(k.premiumTil) })}</p>` +
+        `<button class="btn" id="kAdministrer">${T(server ? 'Administrer abonnement' : k.opsagt ? 'Genoptag' : 'Opsig')}</button>`;
     } else {
       const forlaeng = premium && k.kilde === 'aarskort';
-      knapper = (forlaeng ? `<p class="hint">Betalt til ${datoKort(k.premiumTil)}. Fornyes ikke automatisk.</p>` : '') +
-        `<label class="check kSamtykke"><input type="checkbox" id="kSamtykke"><span>Jeg accepterer <a href="handelsbetingelser.html" target="_blank">handelsbetingelserne</a> og at ${esc(P.navn)} starter med det samme, så fortrydelsesretten bortfalder.</span></label>` +
-        (forlaeng ? '' : `<button class="btn primary" data-koeb="maaned">${P.pris} kr. om måneden</button><p class="hint kMetode">Kort, Apple Pay eller Google Pay. Kan opsiges når som helst.</p>`) +
-        `<button class="btn${forlaeng ? ' primary' : ''}" data-koeb="aar">${forlaeng ? `Forlæng et år: ${P.prisAar} kr.` : `${P.prisAar} kr. for et år`}</button><p class="hint kMetode">Også MobilePay. Betales én gang og fornyes ikke.</p>` +
-        (k.harStripe && server ? '<p class="hint"><a href="#" id="kKvitteringer">Se kvitteringer</a></p>' : '');
+      knapper = (forlaeng ? `<p class="hint">${T('Betalt til {d}. Fornyes ikke automatisk.', { d: datoKort(k.premiumTil) })}</p>` : '') +
+        `<label class="check kSamtykke"><input type="checkbox" id="kSamtykke"><span>${T('Jeg accepterer <a href="handelsbetingelser.html" target="_blank">handelsbetingelserne</a> og at {p} starter med det samme, så fortrydelsesretten bortfalder.', { p: esc(P.navn) })}</span></label>` +
+        (forlaeng ? '' : `<button class="btn primary" data-koeb="maaned">${T('{p} kr. om måneden', { p: P.pris })}</button><p class="hint kMetode">${T('Kort, Apple Pay eller Google Pay. Kan opsiges når som helst.')}</p>`) +
+        `<button class="btn${forlaeng ? ' primary' : ''}" data-koeb="aar">${T(forlaeng ? 'Forlæng et år: {p} kr.' : '{p} kr. for et år', { p: P.prisAar })}</button><p class="hint kMetode">${T('Også MobilePay. Betales én gang og fornyes ikke.')}</p>` +
+        (k.harStripe && server ? `<p class="hint"><a href="#" id="kKvitteringer">${T('Se kvitteringer')}</a></p>` : '');
     }
     $('#kPlaner').innerHTML = `
-      <div class="plan${premium ? '' : ' aktiv'}"><h3>${G.navn}${premium ? '' : ' <span class="maerke">Din plan</span>'}</h3>
-        <p class="pris"><strong>0 kr.</strong></p><ul>${G.fordele.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>
-      <div class="plan pp${premium ? ' aktiv' : ''}"><h3>${esc(P.navn)}${premium ? ' <span class="maerke">Din plan</span>' : ''}</h3>
-        <p class="pris"><strong>${P.pris} kr.</strong> / måned <span class="hint">eller ${P.prisAar} kr. / år</span></p>
-        <ul>${P.fordele.map(f => `<li>${esc(f)}</li>`).join('')}</ul>${knapper}</div>`;
-    $('#kDemoHint').textContent = MonaBetaling.TILSTAND === 'demo' ? 'Prototype: betalingen er en test, og der trækkes ingen penge.' : 'Betaling sker sikkert hos Stripe. Mona ser aldrig dine kortoplysninger. Sælger: The Social Blanket, CVR 46900006.';
+      <div class="plan${premium ? '' : ' aktiv'}"><h3>${T(G.navn)}${premium ? '' : ` <span class="maerke">${T('Din plan')}</span>`}</h3>
+        <p class="pris"><strong>${T('0 kr.')}</strong></p><ul>${G.fordele.map(f => `<li>${esc(T(f))}</li>`).join('')}</ul></div>
+      <div class="plan pp${premium ? ' aktiv' : ''}"><h3>${esc(P.navn)}${premium ? ` <span class="maerke">${T('Din plan')}</span>` : ''}</h3>
+        <p class="pris">${T('<strong>{p} kr.</strong> / måned <span class="hint">eller {a} kr. / år</span>', { p: P.pris, a: P.prisAar })}</p>
+        <ul>${P.fordele.map(f => `<li>${esc(T(f))}</li>`).join('')}</ul>${knapper}</div>`;
+    $('#kDemoHint').textContent = T(MonaBetaling.TILSTAND === 'demo' ? 'Prototype: betalingen er en test, og der trækkes ingen penge.' : 'Betaling sker sikkert hos Stripe. Mona ser aldrig dine kortoplysninger. Sælger: The Social Blanket, CVR 46900006.');
 
-    const of = $('#kOperatorFra'); if (of) of.onclick = () => { K.slaaOperatorFra(); visKonto(); besked('Operator er slået fra på denne enhed.'); };
+    const of = $('#kOperatorFra'); if (of) of.onclick = () => { K.slaaOperatorFra(); visKonto(); besked(T('Operator er slået fra på denne enhed.')); };
     const li = $('#kLogIndKoeb'); if (li) li.onclick = () => visLogin({ tilstand: 'gem', email: k.email, navn: k.navn });
     $('#kPlaner').querySelectorAll('[data-koeb]').forEach(b => b.onclick = async () => {
-      if (!$('#kSamtykke').checked) { besked('Sæt flueben ved handelsbetingelserne først.', true); $('#kSamtykke').focus(); return; }
-      b.disabled = true; besked(server ? 'Åbner Stripes betalingsside …' : '');
+      if (!$('#kSamtykke').checked) { besked(T('Sæt flueben ved handelsbetingelserne først.'), true); $('#kSamtykke').focus(); return; }
+      b.disabled = true; besked(server ? T('Åbner Stripes betalingsside …') : '');
       try {
         const r = await MonaBetaling.koeb(P, b.dataset.koeb, true);
         if (r.ok) { const kk = K.hent(); K.aktiverPremium(kk, r.dage); kk.kilde = b.dataset.koeb === 'aar' ? 'aarskort' : 'abonnement'; K.gem(kk); besked(''); visKonto(); }
@@ -375,10 +389,10 @@
       if (!server) { // prototype: opsig/genoptag lokalt
         const kk = K.hent();
         if (kk.opsagt) kk.opsagt = false;
-        else { if (!confirm('Opsig? Du beholder ' + P.navn + ' til perioden udløber.')) return; K.opsig(kk); }
+        else { if (!confirm(T('Opsig? Du beholder {p} til perioden udløber.', { p: P.navn }))) return; K.opsig(kk); }
         K.gem(kk); return visKonto();
       }
-      besked('Åbner Stripes kundeportal …');
+      besked(T('Åbner Stripes kundeportal …'));
       try { await MonaBetaling.administrer(); } catch (err) { besked(err.message, true); }
     };
     if (adm) adm.onclick = portal;
@@ -387,23 +401,23 @@
 
   $('#kSlet') && ($('#kSlet').onclick = async () => {
     if (server && loggetInd) {
-      if (!confirm('Slet din konto permanent? Et løbende abonnement stoppes, og din gratis serie og dine valg slettes. Det kan ikke fortrydes.')) return;
-      try { await S.sletKonto(); loggetInd = false; } catch (e) { besked('Kontoen kunne ikke slettes: ' + e.message, true); return; }
-    } else if (!confirm('Slet kontoen på denne enhed?')) return;
+      if (!confirm(T('Slet din konto permanent? Et løbende abonnement stoppes, og din gratis serie og dine valg slettes. Det kan ikke fortrydes.'))) return;
+      try { await S.sletKonto(); loggetInd = false; } catch (e) { besked(T('Kontoen kunne ikke slettes:') + ' ' + e.message, true); return; }
+    } else if (!confirm(T('Slet kontoen på denne enhed?'))) return;
     K.slet(); Object.assign(kladde, { praeferencer: [], gratisSerie: null, voksen: false, maksHede: 2 }); $('#oVoksen').checked = false; startOprettelse();
   });
 
   // Efter Stripe: vent på at serveren har fået Stripes besked (webhook), som regel få sekunder.
   async function efterBetaling(status) {
     history.replaceState(null, '', location.pathname + location.hash);
-    if (status === 'annulleret') return besked('Betalingen blev annulleret. Der er ikke trukket noget.');
-    besked('Tak for dit køb! Vi venter på bekræftelse fra Stripe …');
+    if (status === 'annulleret') return besked(T('Betalingen blev annulleret. Der er ikke trukket noget.'));
+    besked(T('Tak for dit køb! Vi venter på bekræftelse fra Stripe …'));
     for (let i = 0; i < 15; i++) {
       const k = await synk().catch(() => null);
-      if (k && K.erPremium(k)) { visKonto(); return besked(`Tak! ${K.PLANER.premium.navn} er aktiveret.`); }
+      if (k && K.erPremium(k)) { visKonto(); return besked(T('Tak! {p} er aktiveret.', { p: K.PLANER.premium.navn })); }
       await new Promise(r => setTimeout(r, 2000));
     }
-    besked('Betalingen er modtaget, men bekræftelsen er ikke kommet endnu. Genindlæs siden om et øjeblik.', true);
+    besked(T('Betalingen er modtaget, men bekræftelsen er ikke kommet endnu. Genindlæs siden om et øjeblik.'), true);
   }
 
   // Operator-kode (kun prototypen). Åbnes med konto.html#operator.
@@ -413,9 +427,9 @@
     $('#opKnap').onclick = async () => {
       try {
         const ok = await K.aktiverOperator($('#opKode').value);
-        if (!ok) { $('#opFejl').textContent = 'Forkert kode.'; return; }
+        if (!ok) { $('#opFejl').textContent = T('Forkert kode.'); return; }
         kort.hidden = true; history.replaceState(null, '', location.pathname);
-        visKonto(); besked('Operator er slået til på denne enhed. Alt er låst op.');
+        visKonto(); besked(T('Operator er slået til på denne enhed. Alt er låst op.'));
       } catch (e) { $('#opFejl').textContent = e.message; }
     };
     $('#opKode').onkeydown = e => { if (e.key === 'Enter') $('#opKnap').click(); };
@@ -439,7 +453,7 @@
           const k = K.hent(); // logget ud (eller udløbet login): Premium gælder først igen efter login
           if (k && (k.server || k.operator)) { k.server = false; k.operator = false; k.plan = 'gratis'; k.premiumTil = null; k.kilde = null; K.gem(k); }
         }
-      } catch (e) { besked('Kunne ikke kontakte serveren. Viser kontoen, som den sidst var gemt på enheden.', true); }
+      } catch (e) { besked(T('Kunne ikke kontakte serveren. Viser kontoen, som den sidst var gemt på enheden.'), true); }
     }
     visKonto();
     const status = new URLSearchParams(location.search).get('betaling');

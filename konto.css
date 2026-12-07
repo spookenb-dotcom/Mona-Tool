@@ -77,3 +77,5 @@ input.fejl{border-color:#c33;background:#fff5f5}
 .tekstside h2{font-size:1.1rem;margin:1.3rem 0 .4rem}
 .dataTabel{border-collapse:collapse;width:100%;font-size:.9rem}
 .dataTabel th,.dataTabel td{border:1px solid var(--line);padding:.4rem;text-align:left;vertical-align:top}
+header.medKonto{grid-template-columns:1fr auto auto}
+header.medKonto > .langBtn{grid-column:3;grid-row:1;float:none;margin:0;align-self:center}

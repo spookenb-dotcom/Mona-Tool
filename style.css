@@ -84,3 +84,8 @@ progress{width:100%;height:1rem}
 .headRow h1{flex:1}
 .navLink{color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);padding:.4rem .8rem;border-radius:8px;text-decoration:none;white-space:nowrap}
 .navLink:hover{background:rgba(255,255,255,.25)}
+/* Sprogknap (i18n.js) */
+.langBtn{font:inherit;font-size:.85rem;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:.3rem .75rem;cursor:pointer;white-space:nowrap}
+.langBtn:hover{background:rgba(255,255,255,.15)}
+header > .langBtn{float:right;margin-left:.5rem}
+.sprogMaerke{font-size:.7rem;font-weight:700;letter-spacing:.04em;border:1px solid currentColor;border-radius:4px;padding:0 .3rem;margin-left:.4rem;opacity:.75;vertical-align:middle}
