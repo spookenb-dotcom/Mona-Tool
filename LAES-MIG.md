@@ -10,7 +10,15 @@ Fotografér bogsider, få teksten genkendt (OCR, også dansk) og gem bogen som E
 5. Læs teksten igennem og ret fejl direkte i tekstfelterne. En tom linje betyder nyt afsnit.
 6. **Lav e-bog (EPUB).** Filen downloades og kan åbnes i fx Apple Bøger, Google Play Bøger, Calibre, Kobo eller sendes til Kindle.
 
+7. **Lav lydbog.** Ét tryk under punkt 5: sider der mangler, bliver genkendt, e-bogen bygges (og gemmes, hvis fluebenet er sat), og lydbogen indtales. Vælg kvinde- eller mandestemme og tempo. *Kun første kapitel* giver en hurtig prøve.
+
 Alt arbejde gemmes automatisk i browseren på enheden, så du kan lukke og fortsætte senere. Billederne forlader aldrig din enhed.
+
+## Lydbog: hvor bliver den lavet?
+Scanneren finder selv det første værktøj, der er til rådighed:
+- **Android-appen** (APK): telefonens egen tekst-til-tale indtaler bogen, også uden internet. Hvert kapitel gemmes som `.m4a` i *Overførsler › Mona Tool › <titel> - lydbog*. Mangler der en dansk stemme, så installér *Talegenkendelse og -syntese fra Google* og hent dansk under *Indstillinger › Tekst-til-tale*.
+- **Windows-pc:** dobbeltklik på `lydbog/lav_lydbog.bat`. Det starter lydbog-værktøjet og åbner scanneren på `http://localhost:8765`. Lydbogen laves med Microsofts gratis danske stemmer (Christel eller Jeppe) som én M4B med kapitler plus en MP3 pr. kapitel i *Dokumenter › Mona Tool › Lydbøger*. Bruger du scanneren på GitHub Pages i stedet, finder den også værktøjet, så længe vinduet er åbent (tryk *Tillad*, hvis browseren spørger om adgang til lokalt netværk).
+- **iPhone eller anden mobil:** start værktøjet på pc'en med `python -m mona_lydbog --server --lan` og åbn den adresse, det viser, på mobilen (samme wifi). Lydbogen laves på pc'en og hentes til mobilen.
 
 ## Start på Windows
 Dobbeltklik på `index.html` (åbner i Edge/Chrome). Kræver internet første gang.
@@ -21,6 +29,9 @@ Mobilen skal hente appen fra en webadresse (https). Når den er lagt online, kan
 ## Filer
 - `index.html`, `style.css` – brugerfladen
 - `app.js` – sider, kamera, OCR (Tesseract.js) og lagring
+- `lydbog.js` – knappen *Lav lydbog* (fotos → e-bog → lydbog)
+- `lydbog/` – lydbogsmodulet i Python og den lokale lydbog-server
+- `android/` – Android-appen (WebView + telefonens tekst-til-tale i `AudiobookMaker.java`)
 - `epub.js` – tekstoprydning, afsnit/kapitler og EPUB-bygning
 - `sw.js`, `manifest.json`, `icons/` – gør det til en installerbar app, der virker offline
 
