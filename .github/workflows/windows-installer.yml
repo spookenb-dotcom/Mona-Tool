@@ -31,31 +31,6 @@ jobs:
       - name: Byg installer
         shell: pwsh
         run: windows\build.ps1
-      - name: Tjek lydbog med Microsoft-stemmen uden installer (kun info)
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          $env:PATH = "$PWD\build\ffmpeg;$env:PATH"
-          $env:PYTHONIOENCODING = "utf-8"
-          @'
-          import asyncio, sys, edge_tts, time
-          texts = ["Mona vaagnede tidligt - solen stod lavt.", "Mona vågnede tidligt. Solen stod lavt over fjorden, og det var koldt. Hun tog sin frakke på og gik ned til havnen."]
-          for boundary in ("SentenceBoundary", "WordBoundary"):
-              ok = 0
-              for i in range(6):
-                  try:
-                      asyncio.run(edge_tts.Communicate(texts[i % 2], "da-DK-ChristelNeural", boundary=boundary, max_retries=0).save("t.mp3"))
-                      ok += 1
-                  except Exception as e:
-                      pass
-                  time.sleep(2)
-              print(f"::notice::{boundary}: {ok}/6 lykkedes")
-          '@ | Set-Content -Encoding utf8 "$env:RUNNER_TEMP\t.py"
-          python "$env:RUNNER_TEMP\t.py"
-          python lydbog\tests\make_sample.py "$env:RUNNER_TEMP\s.epub"
-          $env:PYTHONPATH = "lydbog"
-          $o = python -m mona_lydbog "$env:RUNNER_TEMP\s.epub" --kun-kapitler 1 --format mp3 -o "$env:RUNNER_TEMP\py-ud" 2>&1 | Select-Object -Last 3
-          Write-Host "::notice::Python mona_lydbog edge: $($o -join ' | ')"
       - name: Test installer
         shell: pwsh
         run: windows\test-installer.ps1

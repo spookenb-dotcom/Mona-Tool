@@ -267,7 +267,7 @@ async function getWorker(lang, onProgress) {
 }
 async function runOcr(all) {
   const todo = pages.filter(p => all || !p.ocrDone);
-  if (!todo.length) { status('Alle sider er allerede genkendt.'); return; }
+  if (!todo.length) { status('Alle sider er allerede genkendt.'); return true; }
   const prog = $('#progress'); prog.hidden = false; prog.value = 0;
   document.querySelectorAll('button').forEach(b => b.disabled = true);
   try {
@@ -288,8 +288,10 @@ async function runOcr(all) {
     }
     const bad = todo.filter(p => p.conf < 70).length;
     status(`Færdig. ${todo.length} side(r) genkendt.` + (bad ? ` ${bad} side(r) er usikre, se ⚠.` : '') + ' Læs teksten igennem og ret fejl.');
+    return true;
   } catch (e) {
     console.error(e); status('Fejl under genkendelse: ' + (e.message || e) + '. Kræver internet første gang.');
+    return false;
   } finally {
     prog.hidden = true; document.querySelectorAll('button').forEach(b => b.disabled = false);
   }
@@ -304,15 +306,21 @@ function download(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-async function makeEpub() {
-  if (!pages.some(p => p.text.trim())) { alert('Der er ingen tekst endnu. Kør tekstgenkendelse først.'); return; }
+// Byg EPUB'en i hukommelsen. Returnerer {blob, chapters} eller null hvis der ingen tekst er.
+async function buildEpub() {
+  if (!pages.some(p => p.text.trim())) return null;
   const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked });
   const cover = $('#useCover').checked && pages[0] ? await pages[0].blob.arrayBuffer() : null;
-  const lang = { dan: 'da', 'dan+eng': 'da', eng: 'en', nor: 'no', swe: 'sv', deu: 'de' }[$('#lang').value] || 'da';
-  const blob = await MonaEpub.makeEpub({ title: $('#title').value.trim(), author: $('#author').value.trim(), lang, chapters,
+  const blob = await MonaEpub.makeEpub({ title: $('#title').value.trim(), author: $('#author').value.trim(), lang: bookLang(), chapters,
     cover: cover && new Uint8Array(cover), coverType: pages[0] && pages[0].blob.type }, JSZip, 'blob');
-  download(blob, fileName('.epub'));
-  status(`E-bog gemt med ${chapters.length} kapitel/kapitler.`);
+  return { blob, chapters };
+}
+function bookLang() { return { dan: 'da', 'dan+eng': 'da', eng: 'en', nor: 'no', swe: 'sv', deu: 'de' }[$('#lang').value] || 'da'; }
+async function makeEpub() {
+  const r = await buildEpub();
+  if (!r) { alert('Der er ingen tekst endnu. Kør tekstgenkendelse først.'); return; }
+  download(r.blob, fileName('.epub'));
+  status(`E-bog gemt med ${r.chapters.length} kapitel/kapitler.`);
 }
 function makeTxt() {
   const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked });
@@ -338,5 +346,9 @@ $('#clear').onclick = async () => {
   await tx('pages', 'readwrite', s => s.clear()); await saveOrder(); render();
 };
 ['#title', '#author', '#lang'].forEach(s => $(s).addEventListener('change', saveMeta));
+// Bruges af lydbog.js (scanner -> e-bog -> lydbog med ét tryk)
+window.MonaApp = { runOcr, buildEpub, fileName, download, status, bookLang,
+  pageCount: () => pages.length, needsOcr: () => pages.some(p => !p.ocrDone),
+  title: () => $('#title').value.trim(), author: () => $('#author').value.trim() };
 load();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');
