@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mona Tool – min konto</title>
+<meta name="theme-color" content="#2f5d50">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="konto.css">
+</head>
+<body>
+<header>
+  <h1><a href="index.html" class="hjem">Mona Tool</a></h1>
+  <p>Din konto, dine serier og dine stemmer.</p>
+</header>
+
+<main>
+  <!-- Oprettelse: vises når der ikke er en konto -->
+  <section id="opret" class="card" hidden>
+    <div class="trin" aria-hidden="true"><span data-t="1">1</span><span data-t="2">2</span><span data-t="3">3</span><span data-t="4">4</span></div>
+
+    <div class="side" data-side="1">
+      <h2>Opret en gratis konto</h2>
+      <p>Du får én af vores historiske novelleserier gratis, og vi anbefaler bøger ud fra det, du godt kan lide.</p>
+      <label>Dit navn <input id="oNavn" autocomplete="given-name" placeholder="Fornavn"></label>
+      <label>E-mail (valgfri) <input id="oEmail" type="email" autocomplete="email" placeholder="navn@eksempel.dk"></label>
+      <p class="hint">Kontoen gemmes kun på denne enhed, indtil Mona Tool får en server.</p>
+      <div class="row"><button class="btn primary" data-naeste>Næste</button></div>
+    </div>
+
+    <div class="side" data-side="2" hidden>
+      <h2>Hvad kan du lide at læse?</h2>
+      <p>Vælg mindst 3 emner. Du kan altid ændre dem senere.</p>
+      <div id="oOrd" class="chips"></div>
+      <div class="row"><button class="btn" data-tilbage>Tilbage</button><button class="btn primary" data-naeste id="oOrdNaeste" disabled>Næste</button></div>
+    </div>
+
+    <div class="side" data-side="3" hidden>
+      <h2>Vælg din gratis serie</h2>
+      <p>Første serie er gratis og din for altid. Dem øverst passer bedst til dine emner.</p>
+      <div id="oSerier" class="serier"></div>
+      <div class="row"><button class="btn" data-tilbage>Tilbage</button><button class="btn primary" id="oOpret" disabled>Opret konto</button></div>
+    </div>
+
+    <div class="side" data-side="4" hidden>
+      <h2>Velkommen, <span id="oVelkommen"></span>!</h2>
+      <p>Din gratis serie er klar. Her er flere ting, vi tror du vil kunne lide.</p>
+      <div id="oAnbefalet"></div>
+      <div class="row"><button class="btn primary" id="oFaerdig">Gå til min konto</button><a class="btn" href="index.html">Scan en bog</a></div>
+    </div>
+  </section>
+
+  <!-- Kontoen -->
+  <div id="konto" hidden>
+    <section class="card">
+      <div class="kTop">
+        <div><h2>Hej, <span id="kNavn"></span></h2><p class="hint" id="kEmail"></p></div>
+        <span id="kPlan" class="planMaerke"></span>
+      </div>
+      <p id="kStatus"></p>
+    </section>
+
+    <section class="card">
+      <h2>Mine serier</h2>
+      <div id="kSerier" class="serier"></div>
+    </section>
+
+    <section class="card">
+      <h2>Anbefalet til dig</h2>
+      <div id="kAnbefalet"></div>
+    </section>
+
+    <section class="card">
+      <h2>Mine emner</h2>
+      <p class="hint">Anbefalingerne bygger på de emner, du har valgt.</p>
+      <div id="kOrd" class="chips"></div>
+    </section>
+
+    <section class="card" id="stemmer">
+      <h2>Stemme til lydbøger</h2>
+      <div id="kStemmer" class="stemmer"></div>
+      <p class="hint" id="kStemmeHint"></p>
+    </section>
+
+    <section class="card" id="premium">
+      <h2>Abonnement</h2>
+      <div class="planer" id="kPlaner"></div>
+      <p class="hint" id="kDemoHint"></p>
+    </section>
+
+    <section class="card">
+      <h2>Synkronisering</h2>
+      <label class="check"><input type="checkbox" id="kSync"> Synkronisér bøger og lydbøger mellem mobil og pc</label>
+      <p class="hint" id="kSyncHint"></p>
+    </section>
+
+    <section class="card">
+      <h2>Data</h2>
+      <p class="hint">Kontoen ligger kun i denne browser. Sletter du den, forsvinder dine valg, men ikke dine scannede bøger.</p>
+      <button class="btn danger" id="kSlet">Slet konto på denne enhed</button>
+    </section>
+  </div>
+</main>
+
+<script src="katalog.js"></script>
+<script src="konto.js"></script>
+<script src="betaling.js"></script>
+<script src="konto-side.js"></script>
+</body>
+</html>
