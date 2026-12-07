@@ -1,0 +1,90 @@
+/* Mona Tool – læser og afspiller */
+:root{--r-size:112%;--r-lh:1.65;--r-bg:#fff;--r-fg:#222;--r-mute:#777;--r-bar:#fbfaf6;--r-line:#e3ddd0;--r-hl:#fff3b0}
+:root[data-theme=sepia]{--r-bg:#f6efdf;--r-fg:#3b2f22;--r-mute:#86745d;--r-bar:#efe6d2;--r-line:#dccfb4;--r-hl:#f3dc8f}
+:root[data-theme=moerk]{--r-bg:#16181a;--r-fg:#d9d6cf;--r-mute:#8a8780;--r-bar:#202326;--r-line:#33373b;--r-hl:#4a4320}
+
+
+/* Bibliotek */
+.books{list-style:none;padding:0;margin:0;display:grid;gap:.8rem}
+.book{display:flex;gap:.9rem;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.8rem}
+.cover{flex:none;width:84px;height:120px;padding:0;border-radius:6px;overflow:hidden;background:#e9e4d8;display:flex;align-items:center;justify-content:center;border:1px solid var(--line)}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover .ph{font-size:2rem}
+.binfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
+.btitle{font-size:1.1rem}
+.bauthor,.bprog{color:#666;font-size:.9rem}
+.binfo .row{margin-top:auto}
+.binfo .btn{padding:.45rem .75rem}
+.empty{text-align:center;color:#777;padding:2rem 1rem}
+[hidden]{display:none!important}
+
+/* Læser */
+body.reading{background:var(--r-bg);color:var(--r-fg)}
+.rTop{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:.3rem;padding:.4rem .5rem;background:var(--r-bar);border-bottom:1px solid var(--r-line)}
+.rTitle{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2;padding:0 .3rem}
+.rTitle strong,.rTitle span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rTitle span{font-size:.82rem;color:var(--r-mute)}
+.ib{background:none;border:0;color:inherit;font-size:1.25rem;min-width:2.6rem;height:2.6rem;padding:0 .4rem;border-radius:8px;cursor:pointer}
+.ib:hover{background:rgba(127,127,127,.15)}
+.ib.on,.rTop .ib.on{background:var(--g);color:#fff}
+.reading .btn{background:var(--r-bar);color:var(--r-fg);border-color:var(--r-line)}
+.reading .btn.primary{background:var(--g);color:#fff;border-color:var(--g)}
+.reading .btn.on{outline:2px solid var(--g);outline-offset:-2px;font-weight:600}
+.rText{max-width:40em;margin:0 auto;padding:1.2rem 1.2rem 2rem;font-size:var(--r-size);line-height:var(--r-lh);font-family:Georgia,"Iowan Old Style","Palatino Linotype",Cambria,serif;overflow-wrap:break-word;hyphens:auto}
+:root[data-font=sans] .rText{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.rText p{margin:0 0 .9em}
+.rText h1,.rText h2,.rText h3{line-height:1.25;margin:1.2em 0 .7em}
+.rText img{max-width:100%;max-height:85vh;height:auto;display:block;margin:1em auto}
+.rText a{color:var(--g)}
+:root[data-theme=moerk] .rText a{color:#7fc4ae}
+.rText blockquote{margin:1em 1.5em;color:var(--r-mute)}
+.rText table{border-collapse:collapse;max-width:100%}
+.rText td,.rText th{border:1px solid var(--r-line);padding:.3em .5em}
+.rText .speaking{background:var(--r-hl);border-radius:4px;box-shadow:0 0 0 .2em var(--r-hl)}
+.rNav{max-width:40em;margin:0 auto;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.6rem .5rem;padding:.6rem 1.2rem 1.5rem}
+#rListen{grid-row:2;grid-column:1/-1;justify-self:center}
+.rPct{flex:1;text-align:center;color:var(--r-mute);font-size:.88rem;min-width:6em}
+.reading #noBook{text-align:center;padding:1.5rem 1rem .5rem}
+#bigCover{width:min(60vw,240px);aspect-ratio:3/4;object-fit:cover;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.audioOnly .player{position:static;max-width:42em;margin:0 auto 1rem;border-radius:16px}
+.audioOnly #plFollowRow,.audioOnly #plCover{display:none}
+
+/* Paneler (indhold, indstillinger, læs højt) */
+.panel{position:fixed;z-index:20;top:3.4rem;right:.5rem;width:min(26rem,calc(100vw - 1rem));max-height:calc(100vh - 4rem);overflow:auto;background:var(--r-bar);color:var(--r-fg);border:1px solid var(--r-line);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:.6rem .9rem .9rem}
+.panel select{background:var(--r-bg);color:var(--r-fg);border-color:var(--r-line)}
+.panel .hint{color:var(--r-mute)}
+.pHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem}
+.setRow{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.setRow>span:first-child{min-width:6.5em}
+.val{min-width:3.5em;text-align:center}
+.tocList{list-style:none;padding:0;margin:0}
+.tocList button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--r-line);border-radius:0;color:inherit;padding:.65rem .3rem}
+.tocList button:hover{background:rgba(127,127,127,.12)}
+.tocList button.on{font-weight:700;color:var(--g)}
+:root[data-theme=moerk] .tocList button.on{color:#7fc4ae}
+
+/* Afspiller */
+.player{position:sticky;bottom:0;z-index:6;background:#203f37;color:#fff;padding:.5rem .8rem calc(.5rem + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.2)}
+.plMain{display:flex;align-items:center;gap:.6rem;max-width:40em;margin:0 auto}
+.plCover{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none}
+.plInfo{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.plInfo strong,.plInfo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plInfo span{font-size:.82rem;opacity:.75}
+.plSeek{display:flex;align-items:center;gap:.5rem;max-width:40em;margin:.3rem auto 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.plSeek input{flex:1;margin:0;padding:0;accent-color:#9fe0c7;border:0}
+.plSeek span{min-width:3.2em}.plSeek span:last-child{text-align:right}
+.plBtns{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.2rem}
+.ib.big{font-size:1.15rem;min-width:3rem;height:3rem;color:#fff}
+.ib.big:disabled{opacity:.35}
+.playBtn{width:3.4rem;height:3.4rem;border-radius:50%;border:0;background:#fff;color:#203f37;font-size:1.35rem;padding:0;display:flex;align-items:center;justify-content:center}
+.plMore{max-width:40em;margin:.4rem auto 0;max-height:45vh;overflow:auto;border-top:1px solid rgba(255,255,255,.2);padding-top:.3rem}
+.plMore .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+.plMore select{width:auto;margin:0;background:#2c5248;color:#fff;border-color:rgba(255,255,255,.3)}
+.plMore .hint{color:#cfe8df}
+.plMore .tocList button{border-color:rgba(255,255,255,.15)}
+.plMore .tocList button.on{color:#9fe0c7}
+#plExpand{color:#fff}
+@media (max-width:560px){
+  .rText{padding:1rem .95rem 1.6rem}
+  .book{gap:.7rem}.cover{width:72px;height:104px}
+}

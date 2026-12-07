@@ -304,15 +304,26 @@ function download(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-async function makeEpub() {
-  if (!pages.some(p => p.text.trim())) { alert('Der er ingen tekst endnu. Kør tekstgenkendelse først.'); return; }
+async function buildEpub() {
+  if (!pages.some(p => p.text.trim())) { alert('Der er ingen tekst endnu. Kør tekstgenkendelse først.'); return null; }
   const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked });
   const cover = $('#useCover').checked && pages[0] ? await pages[0].blob.arrayBuffer() : null;
   const lang = { dan: 'da', 'dan+eng': 'da', eng: 'en', nor: 'no', swe: 'sv', deu: 'de' }[$('#lang').value] || 'da';
   const blob = await MonaEpub.makeEpub({ title: $('#title').value.trim(), author: $('#author').value.trim(), lang, chapters,
     cover: cover && new Uint8Array(cover), coverType: pages[0] && pages[0].blob.type }, JSZip, 'blob');
-  download(blob, fileName('.epub'));
-  status(`E-bog gemt med ${chapters.length} kapitel/kapitler.`);
+  return { blob, chapters, cover: cover ? new Blob([cover], { type: pages[0].blob.type || 'image/jpeg' }) : null };
+}
+async function makeEpub() {
+  const r = await buildEpub(); if (!r) return;
+  download(r.blob, fileName('.epub'));
+  status(`E-bog gemt med ${r.chapters.length} kapitel/kapitler.`);
+}
+// Læg e-bogen i biblioteket og åbn den i den indbyggede læser
+async function openInReader() {
+  const r = await buildEpub(); if (!r) return;
+  const title = $('#title').value.trim() || 'Uden titel';
+  const book = await MonaLib.saveEpub({ title, author: $('#author').value.trim(), epub: r.blob, cover: r.cover });
+  location.href = 'laeser.html#bog=' + book.id;
 }
 function makeTxt() {
   const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked });
@@ -331,6 +342,7 @@ $('#files').onchange = e => { addFiles([...e.target.files].sort((a, b) => a.name
 $('#ocr').onclick = () => runOcr(false);
 $('#ocrAll').onclick = () => runOcr(true);
 $('#epub').onclick = () => makeEpub().catch(e => { console.error(e); alert('Kunne ikke lave e-bog: ' + e.message); });
+$('#toReader').onclick = () => openInReader().catch(e => { console.error(e); alert('Kunne ikke åbne i læseren: ' + e.message); });
 $('#txt').onclick = makeTxt;
 $('#clear').onclick = async () => {
   if (!confirm('Slet alle sider og tekst?')) return;

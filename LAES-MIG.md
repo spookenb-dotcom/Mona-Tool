@@ -12,6 +12,15 @@ Fotografér bogsider, få teksten genkendt (OCR, også dansk) og gem bogen som E
 
 Alt arbejde gemmes automatisk i browseren på enheden, så du kan lukke og fortsætte senere. Billederne forlader aldrig din enhed.
 
+## Læs og lyt (indbygget læser og afspiller)
+Tryk **📚 Læs og lyt** øverst, eller **📖 Åbn i læseren** efter scanningen. Så skal du ikke bruge andre apps.
+- **Bibliotek:** Tilføj e-bøger (EPUB) og lydbøger (MP3-filer, ét kapitel pr. fil, eller én M4B med kapitler). Lydbogen kobles selv til e-bogen med samme titel. Du kan også trykke *➕ Lyd* ved en bog.
+- **Læser:** Indholdsfortegnelse (☰), tekststørrelse, lys/sepia/mørk og skrifttype (Aa). Appen husker, hvor du er nået til.
+- **Læs højt (🗣):** Enheden læser teksten op med sin egen stemme, også uden net. Mangler der en dansk stemme, står der hvordan du tilføjer en.
+- **Lydbogsafspiller:** Afspil/pause, 15 sek. tilbage, 30 sek. frem, kapitler, tempo 0,75–2×, sove-timer. Virker fra låseskærmen. *Lyt herfra* starter lyden ved det kapitel, du læser, og teksten følger med, når lyden skifter kapitel.
+
+Bøger og lydfiler gemmes kun på enheden (i browseren). Lydbøger fylder meget, så slet dem i biblioteket (🗑), når du er færdig.
+
 ## Start på Windows
 Dobbeltklik på `index.html` (åbner i Edge/Chrome). Kræver internet første gang.
 
@@ -22,6 +31,9 @@ Mobilen skal hente appen fra en webadresse (https). Når den er lagt online, kan
 - `index.html`, `style.css` – brugerfladen
 - `app.js` – sider, kamera, OCR (Tesseract.js) og lagring
 - `epub.js` – tekstoprydning, afsnit/kapitler og EPUB-bygning
+- `laeser.html`, `laeser.css`, `laeser.js` – læser og lydbogsafspiller
+- `bibliotek.js` – bibliotek på enheden (bruges af både scanner og læser)
+- `lydmeta.js` – læser titel, forside og kapitler fra MP3/M4B
 - `sw.js`, `manifest.json`, `icons/` – gør det til en installerbar app, der virker offline
 
 Skæve fotos rettes ud, og mørke eller ujævnt belyste sider gøres sort/hvide før genkendelse. Sider med lav sikkerhed markeres med ⚠, så du ved, hvilke du skal tage om. Knappen ✂️ ved hver side retter hjørner og drejer billedet bagefter.
