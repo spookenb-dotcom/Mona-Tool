@@ -1,6 +1,6 @@
 # Sådan installeres Mona Tool på en Android-mobil
 
-1. Send filen **MonaTool-1.1.apk** til mobilen (mail, Messenger, Google Drev eller USB-kabel).
+1. Send filen **MonaTool-1.2.apk** til mobilen (mail, Messenger, Google Drev eller USB-kabel).
 2. Tryk på filen på mobilen (fx i mailen eller i appen *Filer* under *Overførsler*).
 3. Første gang spørger mobilen, om den må installere apps fra den app, du åbnede filen med (fx Gmail eller Filer). Tryk **Indstillinger**, slå **Tillad fra denne kilde** til, og gå tilbage.
 4. Tryk **Installer**. Hvis Google Play Protect advarer om en ukendt app, så tryk **Flere detaljer › Installer alligevel**.
@@ -14,7 +14,9 @@ Til senere opdateringer skal den samme nøgle (mappen `noegle`) bruges, ellers k
 
 ## Opdatering fra en ældre version
 
-Har du allerede Mona Tool 1.0 på mobilen, så installer bare 1.1 på samme måde. Den lægger sig oven på den gamle, og dine sider bliver liggende.
+Har du allerede Mona Tool 1.0 eller 1.1 på mobilen, så installer bare 1.2 på samme måde. Den lægger sig oven på den gamle, og dine sider bliver liggende.
+
+1.2 kan også lave lydbog på telefonen med telefonens egen stemme (knappen *Lav lydbog*). `MonaTool-1.1.apk` ligger her stadig, så gamle links virker.
 
 ## Hvis tekstgenkendelsen ikke virker
 
