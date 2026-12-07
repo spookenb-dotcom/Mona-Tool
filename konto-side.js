@@ -51,7 +51,7 @@
         ${knap || ''}
       </div></div>`;
   }
-  function eksempelNote() { return KAT.UDKAST ? '<p class="hint eksempel">Serierne er i udkast. Indtil videre er kun første bog af Isens folk skrevet.</p>' : ''; }
+  function eksempelNote() { return KAT.UDKAST ? '<p class="hint eksempel">Første bog i hver serie er udgivet. Flere bøger er på vej.</p>' : ''; }
   // Knapper til de bøger, der er skrevet. Ejer man serien, får man hele bogen, ellers første kapitel.
   function bogKnapper(s, ejer) {
     const b = s.boeger || [];
