@@ -21,7 +21,9 @@ Scanneren finder selv det første værktøj, der er til rådighed:
 - **iPhone eller anden mobil:** start værktøjet på pc'en med `python -m mona_lydbog --server --lan` og åbn den adresse, det viser, på mobilen (samme wifi). Lydbogen laves på pc'en og hentes til mobilen.
 
 ## Start på Windows
-Dobbeltklik på `index.html` (åbner i Edge/Chrome). Kræver internet første gang.
+Hent **MonaTool-Setup.exe** under [Releases](https://github.com/spookenb-dotcom/Mona-Tool/releases) og dobbeltklik på den. Installationen er på dansk, kræver ikke administrator, og Python og ffmpeg følger med. Bagefter åbner *Mona Tool* i Start-menuen scanneren i sit eget vindue med *Lav lydbog* klar. Viser Windows "Windows beskyttede din pc", så tryk *Flere oplysninger* og *Kør alligevel*. Se `windows/` for hvordan installeren bygges.
+
+Uden installer: dobbeltklik på `index.html` (åbner i Edge/Chrome). Kræver internet første gang.
 
 ## Start på mobil
 Mobilen skal hente appen fra en webadresse (https). Når den er lagt online, kan den føjes til hjemmeskærmen som en app.
