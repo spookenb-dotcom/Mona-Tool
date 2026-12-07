@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="da">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mona – bogscanner</title>
 <meta name="theme-color" content="#2f5d50">
@@ -48,7 +50,7 @@
         <input id="files" type="file" accept="image/*" multiple hidden>
       </label>
     </div>
-    <p class="hint"><b>Hurtig-scan:</b> Læg bogen under telefonen og vend bare siderne. Appen tager selv billedet, når siden ligger stille (du hører et bip). Ret rækkefølge og slet dubletter bagefter med <i>Sortér sider</i>.</p>
+    <p data-i18n class="hint"><b>Hurtig-scan:</b> Læg bogen under telefonen og vend bare siderne. Appen tager selv billedet, når siden ligger stille (du hører et bip). Ret rækkefølge og slet dubletter bagefter med <i>Sortér sider</i>.</p>
     <p class="hint">Tip: Hold telefonen lige over siden, så siden fylder boksen. Brug godt lys, gerne dagslys, og undgå skygge fra telefonen. Kapitler findes automatisk, men tjek at fluebenet sidder rigtigt.</p>
     <div class="row"><button id="sortBtn" class="btn" hidden>🔀 Sortér sider</button></div>
     <ol id="pages"></ol>
@@ -104,9 +106,9 @@
     <div id="lbResult" class="row"></div>
     <details id="lbHelp">
       <summary>Sådan får du lydbog-værktøjet</summary>
-      <p><b>Android:</b> Brug Mona-appen (APK). Den indtaler bogen med telefonens egen danske stemme, også uden internet, og gemmer lydfilerne i <i>Overførsler › Mona</i>. Hvis der ikke er en dansk stemme, så installér <i>Talegenkendelse og -syntese fra Google</i> og hent dansk under telefonens indstillinger for tekst-til-tale.</p>
-      <p><b>Windows-pc:</b> Dobbeltklik på <code>lav_lydbog.bat</code> i mappen <code>lydbog</code> (eller Mona-genvejen). Lad vinduet stå åbent. Så finder scanneren det selv, og lydbogen laves med Microsofts gratis danske stemmer (Christel eller Jeppe). Spørger browseren, om siden må bruge enheder på dit lokale netværk, så tryk <i>Tillad</i>.</p>
-      <p><b>iPhone eller anden mobil:</b> Start værktøjet på pc'en med <code>python -m mona_lydbog --server --lan</code> og åbn den adresse, det viser, på mobilen (samme wifi). Eller gem e-bogen og send den til pc'en.</p>
+      <p data-i18n><b>Android:</b> Brug Mona-appen (APK). Den indtaler bogen med telefonens egen danske stemme, også uden internet, og gemmer lydfilerne i <i>Overførsler › Mona</i>. Hvis der ikke er en dansk stemme, så installér <i>Talegenkendelse og -syntese fra Google</i> og hent dansk under telefonens indstillinger for tekst-til-tale.</p>
+      <p data-i18n><b>Windows-pc:</b> Dobbeltklik på <code>lav_lydbog.bat</code> i mappen <code>lydbog</code> (eller Mona-genvejen). Lad vinduet stå åbent. Så finder scanneren det selv, og lydbogen laves med Microsofts gratis danske stemmer (Christel eller Jeppe). Spørger browseren, om siden må bruge enheder på dit lokale netværk, så tryk <i>Tillad</i>.</p>
+      <p data-i18n><b>iPhone eller anden mobil:</b> Start værktøjet på pc'en med <code>python -m mona_lydbog --server --lan</code> og åbn den adresse, det viser, på mobilen (samme wifi). Eller gem e-bogen og send den til pc'en.</p>
     </details>
   </section>
 </main>

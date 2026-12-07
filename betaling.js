@@ -12,13 +12,13 @@
       const m = document.createElement('div');
       m.className = 'kModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
       m.innerHTML = `<div class="kBoks kKasse">
-        <div class="kDemo">PROTOTYPE · der trækkes ingen penge</div>
+        <div class="kDemo">${T('PROTOTYPE · der trækkes ingen penge')}</div>
         <h2>${plan.navn}</h2>
-        <p class="kPris"><strong>${aar ? plan.prisAar : plan.pris} kr.</strong> ${aar ? 'for et år, fornyes ikke' : 'om ' + plan.interval + 'en'}, inkl. moms</p>
-        <label>Kortnummer <input value="4242 4242 4242 4242" disabled></label>
-        <div class="row kTo"><label>Udløb <input value="12/30" disabled></label><label>CVC <input value="123" disabled></label></div>
-        <p class="hint">Når serveren er sat op, åbner her Stripes sikre betalingsside${aar ? ' med kort, MobilePay, Apple Pay og Google Pay' : ' med kort, Apple Pay og Google Pay'}.</p>
-        <div class="row"><button class="btn primary" data-ok>Gennemfør testkøb</button><button class="btn" data-luk>Annuller</button></div>
+        <p class="kPris">${T(aar ? '<strong>{p} kr.</strong> for et år, fornyes ikke, inkl. moms' : '<strong>{p} kr.</strong> om måneden, inkl. moms', { p: aar ? plan.prisAar : plan.pris })}</p>
+        <label>${T('Kortnummer')} <input value="4242 4242 4242 4242" disabled></label>
+        <div class="row kTo"><label>${T('Udløb')} <input value="12/30" disabled></label><label>CVC <input value="123" disabled></label></div>
+        <p class="hint">${T(aar ? 'Når serveren er sat op, åbner her Stripes sikre betalingsside med kort, MobilePay, Apple Pay og Google Pay.' : 'Når serveren er sat op, åbner her Stripes sikre betalingsside med kort, Apple Pay og Google Pay.')}</p>
+        <div class="row"><button class="btn primary" data-ok>${T('Gennemfør testkøb')}</button><button class="btn" data-luk>${T('Annuller')}</button></div>
       </div>`;
       const luk = ok => { m.remove(); res(ok ? { ok: true, dage: aar ? 365 : 30 } : { ok: false }); };
       m.querySelector('[data-ok]').onclick = () => luk(true);

@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="da">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: https://cdn.jsdelivr.net; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: blob: data:; media-src 'self' file: blob:; connect-src 'self' file: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Mona – læs og lyt</title>
@@ -32,7 +34,7 @@
           <input id="addAudio" type="file" accept="audio/*,.mp3,.m4b,.m4a,.aac,.ogg,.opus,.wav" multiple hidden>
         </label>
       </div>
-      <p class="hint">Lydbogen kobles automatisk til e-bogen med samme titel. Vælg alle MP3-filerne på én gang (et kapitel pr. fil), eller én M4B-fil med kapitler. Lav e-bogen i scanneren og tryk <em>Åbn i læseren</em>, så havner den her.</p>
+      <p class="hint" data-i18n>Lydbogen kobles automatisk til e-bogen med samme titel. Vælg alle MP3-filerne på én gang (et kapitel pr. fil), eller én M4B-fil med kapitler. Lav e-bogen i scanneren og tryk <em>Åbn i læseren</em>, så havner den her.</p>
       <p id="libStatus" class="hint" aria-live="polite"></p>
     </section>
     <ul id="books" class="books"></ul>
@@ -44,8 +46,8 @@
   <li class="book">
     <button class="cover" title="Åbn"><img alt=""><span class="ph">📖</span></button>
     <div class="binfo">
-      <strong class="btitle"></strong>
-      <span class="bauthor"></span>
+      <strong class="btitle" data-noi18n></strong>
+      <span class="bauthor" data-noi18n></span>
       <span class="bprog"></span>
       <div class="row">
         <button class="read btn">📖 Læs</button>
@@ -63,12 +65,12 @@
 <div id="readView" hidden>
   <div class="rTop">
     <button id="rBack" class="ib" title="Til biblioteket" aria-label="Til biblioteket">←</button>
-    <div class="rTitle"><strong id="rBook"></strong><span id="rChap"></span></div>
+    <div class="rTitle" data-noi18n><strong id="rBook"></strong><span id="rChap"></span></div>
     <button id="rTocBtn" class="ib" title="Indhold" aria-label="Indholdsfortegnelse">☰</button>
     <button id="rTtsBtn" class="ib" title="Læs højt" aria-label="Læs højt">🗣</button>
     <button id="rSetBtn" class="ib" title="Tekst og farver" aria-label="Tekst og farver">Aa</button>
   </div>
-  <article id="rText" class="rText" lang="da"></article>
+  <article id="rText" class="rText" lang="da" data-noi18n></article>
   <div class="rNav">
     <button id="rPrev" class="btn">‹ Forrige</button>
     <span id="rPct" class="rPct"></span>
@@ -84,7 +86,7 @@
 <!-- Indholdsfortegnelse -->
 <div id="tocPanel" class="panel" hidden>
   <div class="pHead"><strong>Indhold</strong><button class="ib pClose" aria-label="Luk">✕</button></div>
-  <ol id="tocList" class="tocList"></ol>
+  <ol id="tocList" class="tocList" data-noi18n></ol>
 </div>
 
 <!-- Tekstindstillinger -->
@@ -123,7 +125,7 @@
 <div id="player" class="player" hidden>
   <div class="plMain">
     <img id="plCover" class="plCover" alt="" hidden>
-    <div class="plInfo">
+    <div class="plInfo" data-noi18n>
       <strong id="plChap"></strong>
       <span id="plBook"></span>
     </div>
@@ -153,7 +155,7 @@
       <span id="plSleepLeft" class="hint"></span>
     </div>
     <label class="check" id="plFollowRow"><input id="plFollow" type="checkbox" checked> Vis teksten til det kapitel, jeg lytter til</label>
-    <ol id="plList" class="tocList"></ol>
+    <ol id="plList" class="tocList" data-noi18n></ol>
   </div>
   <audio id="audio" preload="metadata"></audio>
 </div>

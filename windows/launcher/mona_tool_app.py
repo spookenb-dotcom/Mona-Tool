@@ -157,7 +157,8 @@ def main(argv=None):
     try:
         httpd = make_server(a.port, web_dir=wd, out_dir=a.mappe)
     except OSError as e:
-        message_box(f"Mona kunne ikke starte, fordi port {a.port} er optaget af et andet program.\n\n{e}")
+        message_box(f"Mona could not start because port {a.port} is used by another program.\n"
+                    f"Mona kunne ikke starte, fordi port {a.port} er optaget af et andet program.\n\n{e}")
         return 1
     print(f"Server: {url}  scanner: {wd}  ffmpeg: {have_ffmpeg()}  lydbøger: {httpd.mona_state.out_dir}", flush=True)
     t = threading.Thread(target=httpd.serve_forever, daemon=True)

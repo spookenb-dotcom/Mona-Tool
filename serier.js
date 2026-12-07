@@ -231,9 +231,10 @@ ${spine.join('\n')}
     const findes = await Lib.findByTitle(titelUdenHentning);
     if (findes && findes.epub) return findes.id;
 
-    status('Henter bogen …');
+    const T = root.T || ((s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s)); // appens sprog (i18n.js)
+    status(T('Henter bogen …'));
     const r = await fetch(info.kilde, { cache: 'no-cache' });
-    if (!r.ok) throw new Error('Kunne ikke hente bogen (' + r.status + ')');
+    if (!r.ok) throw new Error(T('Kunne ikke hente bogen ({s})', { s: r.status }));
     const bog = parseBog(await r.text());
     const mappe = info.kilde.replace(/[^/]+$/, '');
     const liste = await (await fetch(mappe + 'billeder.json', { cache: 'no-cache' })).json();
@@ -243,14 +244,14 @@ ${spine.join('\n')}
     const billeder = {};
     let n = 0, fejl = 0;
     for (const id of ider) {
-      status(`Henter historiske billeder (${++n} af ${ider.length}) …`);
+      status(T('Henter historiske billeder ({n} af {k}) …', { n: ++n, k: ider.length }));
       try {
         if (!liste[id].url) throw new Error('ingen adresse');
         billeder[id] = Object.assign({}, liste[id], await hentBillede(liste[id].url));
       }
       catch (e) { fejl++; billeder[id] = Object.assign({ data: null }, liste[id]); console.warn('Billede mangler', id, e); }
     }
-    status('Laver e-bogen …');
+    status(T('Laver e-bogen …'));
     const titel = bogTitel(serie, nr, bog, smagsproeve);
     const epub = await byggEpub(bog, billeder, root.JSZip, smagsproeve
       ? { titel, kunKapitler: 1, slutnote: `Det var første kapitel af ${bog.meta.titel}. Hele serien ${serie.titel} kan læses med Premium, eller vælges som din gratis serie.` }
@@ -258,7 +259,7 @@ ${spine.join('\n')}
     const omslag = bog.meta.omslag && billeder[bog.meta.omslag] && billeder[bog.meta.omslag].data
       ? new Blob([billeder[bog.meta.omslag].data], { type: billeder[bog.meta.omslag].type }) : null;
     const b = await Lib.saveEpub({ title: titel, author: bog.meta.forfatter || 'Mona', epub, cover: omslag });
-    if (fejl) status(`${fejl} billede(r) kunne ikke hentes. Bogen er gemt uden dem.`);
+    if (fejl) status(T('{n} billede(r) kunne ikke hentes. Bogen er gemt uden dem.', { n: fejl }));
     return b.id;
   }
 

@@ -1,6 +1,6 @@
 # Sådan installeres Mona på en Android-mobil
 
-1. Send filen **Mona.apk** (nyeste version, lige nu 1.3) til mobilen (mail, Messenger, Google Drev eller USB-kabel).
+1. Send filen **Mona.apk** (nyeste version, lige nu 1.4) til mobilen (mail, Messenger, Google Drev eller USB-kabel).
 2. Tryk på filen på mobilen (fx i mailen eller i appen *Filer* under *Overførsler*).
 3. Første gang spørger mobilen, om den må installere apps fra den app, du åbnede filen med (fx Gmail eller Filer). Tryk **Indstillinger**, slå **Tillad fra denne kilde** til, og gå tilbage.
 4. Tryk **Installer**. Hvis Google Play Protect advarer om en ukendt app, så tryk **Flere detaljer › Installer alligevel**.
@@ -16,7 +16,7 @@ Til senere opdateringer skal den samme nøgle (mappen `noegle`) bruges, ellers k
 
 Har du allerede en ældre version på mobilen (den hed før *Mona Tool*), så installer bare den nye på samme måde. Den lægger sig oven på den gamle, og dine sider bliver liggende.
 
-Appen kan også lave lydbog på telefonen med telefonens egen stemme (knappen *Lav lydbog*). `Mona.apk` er altid den nyeste. De ældre filer (`MonaTool-1.1.apk`, `MonaTool-1.2.apk`) ligger her stadig, så gamle links virker. Fra 1.3 hedder appen *Mona*, og nye filer gemmes i *Overførsler › Mona*.
+Appen kan også lave lydbog på telefonen med telefonens egen stemme (knappen *Lav lydbog*). `Mona.apk` er altid den nyeste. De ældre filer (`MonaTool-1.1.apk`, `MonaTool-1.2.apk`) ligger her stadig, så gamle links virker. Fra 1.3 hedder appen *Mona*, og nye filer gemmes i *Overførsler › Mona*. Fra 1.4 er appen på engelsk som standard; dansk vælges med knappen *Dansk* øverst i appen.
 
 ## Hvis tekstgenkendelsen ikke virker
 

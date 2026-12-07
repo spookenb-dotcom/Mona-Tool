@@ -22,16 +22,16 @@
 
   function info(t) { $('#sortInfo').textContent = t; }
   function defaultInfo() {
-    if (placing) return info(`Tryk på den side, de ${sel.size} valgte skal stå foran. Eller tryk "Til sidst".`);
+    if (placing) return info(T('Tryk på den side, de {n} valgte skal stå foran. Eller tryk "Til sidst".', { n: sel.size }));
     const n = dups.filter(Boolean).length;
-    info((sel.size ? `${sel.size} valgt. ` : 'Tryk på sider for at vælge dem. Træk i ⠿ for at flytte en side. ') +
-      (n ? `⚠ ${n} mulig(e) dublet(ter).` : ''));
+    info((sel.size ? T('{n} valgt.', { n: sel.size }) + ' ' : T('Tryk på sider for at vælge dem. Træk i ⠿ for at flytte en side.') + ' ') +
+      (n ? T('⚠ {n} mulig(e) dublet(ter).', { n }) : ''));
   }
   function updateButtons() {
     $('#sortMove').disabled = !sel.size; $('#sortDel').disabled = !sel.size; $('#sortNone').hidden = !sel.size;
-    $('#sortDel').textContent = sel.size ? `✕ Slet valgte (${sel.size})` : '✕ Slet valgte';
-    $('#sortMove').textContent = placing ? 'Annuller flyt' : '↪ Flyt valgte';
-    $('#sortReverse').textContent = sel.size > 1 ? '⇅ Vend de valgte' : '⇅ Vend rækkefølge';
+    $('#sortDel').textContent = sel.size ? T('✕ Slet valgte ({n})', { n: sel.size }) : T('✕ Slet valgte');
+    $('#sortMove').textContent = T(placing ? 'Annuller flyt' : '↪ Flyt valgte');
+    $('#sortReverse').textContent = T(sel.size > 1 ? '⇅ Vend de valgte' : '⇅ Vend rækkefølge');
     $('#sortGrid').classList.toggle('placing', placing);
     defaultInfo();
   }
@@ -45,22 +45,22 @@
     computeDups();
     order.forEach((p, i) => {
       const li = document.createElement('li'); li.className = 'tile' + (sel.has(p.id) ? ' sel' : ''); li.dataset.i = i;
-      const img = document.createElement('img'); img.alt = 'Side ' + (i + 1);
+      const img = document.createElement('img'); img.alt = T('Side {n}', { n: i + 1 });
       const m = cache.get(p.id); if (m) img.src = m.url; else mini(p).then(m => { img.src = m.url; }).catch(console.warn);
       const num = document.createElement('span'); num.className = 'tnum'; num.textContent = i + 1;
-      const grip = document.createElement('button'); grip.className = 'grip'; grip.textContent = '⠿'; grip.title = 'Træk for at flytte'; grip.type = 'button';
+      const grip = document.createElement('button'); grip.className = 'grip'; grip.textContent = '⠿'; grip.title = T('Træk for at flytte'); grip.type = 'button';
       const flag = document.createElement('span'); flag.className = 'tflag';
       const pn = p.ocrDone ? MonaBatch.pageNumber(p.text) : null;
-      if (dups[i]) { flag.textContent = '⚠ ligner forrige'; flag.classList.add('warn'); }
-      else if (pn != null) flag.textContent = 's. ' + pn;
-      else if (p.chapter) flag.textContent = 'kapitelstart';
+      if (dups[i]) { flag.textContent = T('⚠ ligner forrige'); flag.classList.add('warn'); }
+      else if (pn != null) flag.textContent = T('s. {n}', { n: pn });
+      else if (p.chapter) flag.textContent = T('kapitelstart');
       li.append(img, num, grip, flag);
       li.onclick = e => { if (e.target === grip) return; tap(i); };
       grip.onpointerdown = e => startDrag(e, i, li);
       grid.appendChild(li);
     });
     if (placing) {
-      const end = document.createElement('li'); end.className = 'tile endSlot'; end.textContent = 'Til sidst';
+      const end = document.createElement('li'); end.className = 'tile endSlot'; end.textContent = T('Til sidst');
       end.onclick = () => placeBefore(order.length); grid.appendChild(end);
     }
     grid.scrollTop = top; updateButtons();
@@ -77,7 +77,7 @@
   }
   function placeBefore(i) {
     placing = false; const n = sel.size;
-    commit(MonaBatch.moveItems(order, selIdx(), i), `${n} side(r) flyttet.`); sel.clear(); render();
+    commit(MonaBatch.moveItems(order, selIdx(), i), T('{n} side(r) flyttet.', { n })); sel.clear(); render();
   }
 
   // ---------- Træk og slip ----------
@@ -107,7 +107,7 @@
       ghost.remove(); clear();
       if (ev.type === 'pointerup' && target != null) {
         const before = target, n = moving.length;
-        commit(MonaBatch.moveItems(order, moving, before), n > 1 ? `${n} sider flyttet.` : 'Side flyttet.');
+        commit(MonaBatch.moveItems(order, moving, before), n > 1 ? T('{n} sider flyttet.', { n }) : T('Side flyttet.'));
       } else render();
     };
     grip.onpointermove = move; grip.onpointerup = grip.onpointercancel = end;
@@ -128,28 +128,28 @@
   $('#sortMove').onclick = () => { placing = !placing && sel.size > 0; render(); };
   $('#sortReverse').onclick = () => {
     const idx = selIdx();
-    if (idx.length > 1) { const rev = idx.map(i => order[i]).reverse(), o = order.slice(); idx.forEach((i, k) => { o[i] = rev[k]; }); commit(o, `${idx.length} sider vendt.`); }
-    else commit(order.slice().reverse(), 'Rækkefølgen er vendt.');
+    if (idx.length > 1) { const rev = idx.map(i => order[i]).reverse(), o = order.slice(); idx.forEach((i, k) => { o[i] = rev[k]; }); commit(o, T('{n} sider vendt.', { n: idx.length })); }
+    else commit(order.slice().reverse(), T('Rækkefølgen er vendt.'));
   };
   $('#sortNum').onclick = () => {
     const done = order.filter(p => p.ocrDone).length;
-    if (!done) { info('Kør tekstgenkendelse først (trin 3). Så kan sidetallene læses.'); return; }
+    if (!done) { info(T('Kør tekstgenkendelse først (trin 3). Så kan sidetallene læses.')); return; }
     const r = MonaBatch.sortByPageNumber(order.map(p => p.ocrDone ? p.text : ''));
-    if (r.numbered < 2) { info('Fandt for få sidetal til at sortere efter.'); return; }
+    if (r.numbered < 2) { info(T('Fandt for få sidetal til at sortere efter.')); return; }
     const unchanged = r.order.every((j, i) => j === i);
     commit(r.order.map(j => order[j]),
-      (unchanged ? 'Siderne stod allerede i rigtig rækkefølge. ' : `Sorteret efter ${r.numbered} sidetal. `) +
-      (r.missing.length ? `Mangler måske side ${r.missing.slice(0, 12).join(', ')}${r.missing.length > 12 ? '…' : ''}.` : ''));
+      (unchanged ? T('Siderne stod allerede i rigtig rækkefølge.') + ' ' : T('Sorteret efter {n} sidetal.', { n: r.numbered }) + ' ') +
+      (r.missing.length ? T('Mangler måske side {s}.', { s: r.missing.slice(0, 12).join(', ') + (r.missing.length > 12 ? '…' : '') }) : ''));
   };
   $('#sortDups').onclick = () => {
     computeDups(); sel.clear(); order.forEach((p, i) => { if (dups[i]) sel.add(p.id); });
-    render(); if (!sel.size) info('Fandt ingen dubletter.');
+    render(); if (!sel.size) info(T('Fandt ingen dubletter.'));
   };
   $('#sortDel').onclick = async () => {
-    if (!sel.size || !confirm(`Slet ${sel.size} side(r)?`)) return;
+    if (!sel.size || !confirm(T('Slet {n} side(r)?', { n: sel.size }))) return;
     const ids = [...sel]; sel.clear(); placing = false;
     await MonaApp.remove(ids); order = MonaApp.pages.slice();
     ids.forEach(id => { const m = cache.get(id); if (m) URL.revokeObjectURL(m.url); cache.delete(id); });
-    render(); info(`${ids.length} side(r) slettet.`);
+    render(); info(T('{n} side(r) slettet.', { n: ids.length }));
   };
 })();

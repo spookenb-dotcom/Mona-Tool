@@ -34,6 +34,7 @@ async function load() {
     return { ...p, url: URL.createObjectURL(p.blob) };
   });
   if (book) { $('#title').value = book.title || ''; $('#author').value = book.author || ''; $('#lang').value = book.lang || 'dan'; }
+  else if (window.MONA_LANG !== 'da') $('#lang').value = 'eng'; // ny bog: engelsk som standard i den engelske udgave
   render();
 }
 
@@ -87,7 +88,7 @@ function newPage(orig) {
 }
 async function addFiles(files) {
   for (const f of files) {
-    status('Behandler billede…');
+    status(T('Behandler billede…'));
     const orig = await prepareImage(f);
     const p = newPage(orig);
     try { const img = await blobToImg(orig); const c = MonaImg.findPage(img); if (sane(c, img.width, img.height)) p.corners = c; } catch (e) { console.warn(e); }
@@ -103,18 +104,18 @@ function render() {
   pages.forEach((p, i) => {
     const li = $('#pageTpl').content.firstElementChild.cloneNode(true);
     li.querySelector('img').src = p.url;
-    li.querySelector('.pnum').textContent = 'Side ' + (i + 1);
+    li.querySelector('.pnum').textContent = T('Side {n}', { n: i + 1 });
     const st = li.querySelector('.pstate');
-    if (!p.ocrDone) st.textContent = 'ikke genkendt endnu';
-    else if (p.conf != null && p.conf < 70) { st.textContent = `⚠ usikker (${Math.round(p.conf)}%). Tag gerne billedet igen i bedre lys`; st.classList.add('warn'); }
-    else st.textContent = '✓ genkendt' + (p.conf != null ? ` (${Math.round(p.conf)}%)` : '');
+    if (!p.ocrDone) st.textContent = T('ikke genkendt endnu');
+    else if (p.conf != null && p.conf < 70) { st.textContent = T('⚠ usikker ({p}%). Tag gerne billedet igen i bedre lys', { p: Math.round(p.conf) }); st.classList.add('warn'); }
+    else st.textContent = T('✓ genkendt') + (p.conf != null ? ` (${Math.round(p.conf)}%)` : '');
     const chap = li.querySelector('.chap'), ct = li.querySelector('.chapTitle'), ta = li.querySelector('.text');
     chap.checked = !!p.chapter; ct.hidden = !p.chapter; ct.value = p.chapterTitle || ''; ta.value = p.text || '';
     li.querySelector('.auto').hidden = !(p.chapter && p.chapterAuto && !p.chapterManual);
     const rm = li.querySelector('.removed');
     if (p.removed && p.removed.length) {
       rm.hidden = false;
-      rm.textContent = 'Fjernet fra e-bogen: ' + p.removed.map(r => `»${r.text}«` + (r.kind === 'pagenum' ? ' (sidetal)' : ' (sidehoved)')).join(', ');
+      rm.textContent = T('Fjernet fra e-bogen:') + ' ' + p.removed.map(r => `»${r.text}«` + ' ' + (r.kind === 'pagenum' ? T('(sidetal)') : T('(sidehoved)'))).join(', ');
     }
     chap.onchange = () => { p.chapter = chap.checked; p.chapterManual = true; ct.hidden = !p.chapter; savePage(p); render(); };
     ct.oninput = () => { p.chapterTitle = ct.value; p.chapterManual = true; savePage(p); };
@@ -126,14 +127,14 @@ function render() {
     li.querySelector('.up').onclick = () => move(i, -1);
     li.querySelector('.down').onclick = () => move(i, 1);
     li.querySelector('.del').onclick = async () => {
-      if (!confirm('Slet side ' + (i + 1) + '?')) return;
+      if (!confirm(T('Slet side {n}?', { n: i + 1 }))) return;
       URL.revokeObjectURL(p.url); pages.splice(i, 1);
       await tx('pages', 'readwrite', s => s.delete(p.id)); await saveOrder(); render();
     };
     ol.appendChild(li);
   });
   $('#sortBtn').hidden = pages.length < 2;
-  status(pages.length ? `${pages.length} side(r), ${pages.filter(p => p.ocrDone).length} genkendt.` : 'Ingen sider endnu.');
+  status(pages.length ? T('{n} side(r), {k} genkendt.', { n: pages.length, k: pages.filter(p => p.ocrDone).length }) : T('Ingen sider endnu.'));
 }
 function move(i, d) {
   const j = i + d; if (j < 0 || j >= pages.length) return;
@@ -197,7 +198,7 @@ async function openCamera(auto) {
     stream = await navigator.mediaDevices.getUserMedia({ audio: false,
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
   } catch (e) {
-    console.warn(e); alert('Kameraet kunne ikke åbnes. Bruger telefonens almindelige kamera i stedet.');
+    console.warn(e); alert(T('Kameraet kunne ikke åbnes. Bruger telefonens almindelige kamera i stedet.'));
     $('#camera').click(); return;
   }
   const v = $('#video'); v.srcObject = stream; await v.play().catch(() => {});
@@ -238,10 +239,10 @@ function checkFrame() {
   lastSharp.push(sharp); if (lastSharp.length > 3) lastSharp.shift();
   const steady = lastSharp.length === 3 && Math.max(...lastSharp) / Math.max(1, Math.min(...lastSharp)) < 1.6;
   let msg, ok = false;
-  if (luma < 70) msg = '🌑 For mørkt. Find mere lys' + ($('#camTorch').hidden ? '' : ' eller tænd 🔦');
-  else if (luma > 245) msg = '☀️ For lyst / genskin. Vip siden lidt';
-  else if (!steady) msg = '✋ Hold telefonen stille';
-  else { msg = '✓ Godt. Tryk for at tage billedet'; ok = true; }
+  if (luma < 70) msg = T($('#camTorch').hidden ? '🌑 For mørkt. Find mere lys' : '🌑 For mørkt. Find mere lys eller tænd 🔦');
+  else if (luma > 245) msg = T('☀️ For lyst / genskin. Vip siden lidt');
+  else if (!steady) msg = T('✋ Hold telefonen stille');
+  else { msg = T('✓ Godt. Tryk for at tage billedet'); ok = true; }
   $('#camMsg').textContent = msg;
   $('#guide').classList.toggle('ok', ok); $('#guide').classList.toggle('bad', !ok);
 }
@@ -272,13 +273,13 @@ async function shoot() {
   if (!r) return;
   const p = newPage(r.orig); p.corners = r.corners; await applyCorners(p);
   pages.push(p); await savePage(p); await saveOrder(); render();
-  shots++; $('#camCount').textContent = shots + ' side(r)';
+  shots++; $('#camCount').textContent = T('{n} side(r)', { n: shots });
 }
 function closeCamera() {
   clearInterval(camTimer); window.removeEventListener('resize', layoutCam);
   if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('#camModal').hidden = true;
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-  if (queue.length || busy) status(`Behandler de sidste ${queue.length + 1} billede(r)…`);
+  if (queue.length || busy) status(T('Behandler de sidste {n} billede(r)…', { n: queue.length + 1 }));
   queueDone().then(render);
 }
 
@@ -286,7 +287,7 @@ function closeCamera() {
 let detector = MonaBatch.createDetector(), queue = [], busy = false, sessionJobs = [], drainWaiters = [];
 function setAuto(on) {
   autoMode = on;
-  $('#camAuto').classList.toggle('on', on); $('#camAuto').textContent = on ? '⚡ Auto: til' : '⚡ Auto: fra';
+  $('#camAuto').classList.toggle('on', on); $('#camAuto').textContent = T(on ? '⚡ Auto: til' : '⚡ Auto: fra');
   $('#camUndo').hidden = !on || !sessionJobs.length; $('#camHold').hidden = !on;
   if (!on) $('#camLast').hidden = true;
   if (stream) startTimer();
@@ -300,9 +301,9 @@ function checkFrameAuto() {
   const v = $('#video'); if (!v.videoWidth || !stream) return;
   const t = guideThumb(), r = detector.feed(t, performance.now());
   const msgs = {
-    dark: '🌑 For mørkt. Find mere lys' + ($('#camTorch').hidden ? '' : ' eller tænd 🔦'),
-    turn: sessionJobs.length ? '📖 Vend siden' : '📖 Læg bogen i boksen',
-    moving: '✋ Hold stille…', hold: '⏳ Holder stille…', capture: '📸'
+    dark: T($('#camTorch').hidden ? '🌑 For mørkt. Find mere lys' : '🌑 For mørkt. Find mere lys eller tænd 🔦'),
+    turn: T(sessionJobs.length ? '📖 Vend siden' : '📖 Læg bogen i boksen'),
+    moving: T('✋ Hold stille…'), hold: T('⏳ Holder stille…'), capture: '📸'
   };
   $('#camMsg').textContent = msgs[r.state];
   $('#camHold').firstElementChild.style.width = (r.state === 'hold' ? r.progress * 100 : 0) + '%';
@@ -332,7 +333,7 @@ async function quickShot(manual) {
   queue.push(job); sessionJobs.push(job); shots++; updateCount(); drain();
 }
 function updateCount() {
-  $('#camCount').textContent = shots + ' side(r)' + (queue.length > 1 ? ` · behandler ${queue.length}` : '');
+  $('#camCount').textContent = T('{n} side(r)', { n: shots }) + (queue.length > 1 ? T(' · behandler {n}', { n: queue.length }) : '');
   $('#camUndo').hidden = !autoMode || !sessionJobs.length;
 }
 async function drain() {
@@ -362,7 +363,7 @@ async function undoShot() {
   const i = pages.findIndex(p => p.id === job.id);
   if (i >= 0) { const [p] = pages.splice(i, 1); URL.revokeObjectURL(p.url); await tx('pages', 'readwrite', s => s.delete(p.id)); await saveOrder(); }
   $('#camLast').hidden = true; updateCount();
-  $('#camMsg').textContent = '↶ Sidste billede fjernet. Læg siden i boksen igen';
+  $('#camMsg').textContent = T('↶ Sidste billede fjernet. Læg siden i boksen igen');
 }
 
 // ---------- Tekstgenkendelse (Tesseract.js) ----------
@@ -370,12 +371,12 @@ let worker = null, workerLang = null;
 async function getWorker(lang, onProgress) {
   if (worker && workerLang === lang) return worker;
   if (worker) await worker.terminate();
-  status('Henter sprogdata (første gang tager det lidt tid)…');
+  status(T('Henter sprogdata (første gang tager det lidt tid)…'));
   // På nogle gamle WebViews fejler workeren uden at give besked, så vi venter højst 90 sekunder
   let timer;
   const start = Tesseract.createWorker(lang, 1, { logger: m => m.status === 'recognizing text' && onProgress(m.progress) });
   const timeout = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(
-    'Tekstgenkendelsen kunne ikke starte inden for 90 sekunder. Tjek internetforbindelsen, eller prøv en nyere browser')), 90000); });
+    T('Tekstgenkendelsen kunne ikke starte inden for 90 sekunder. Tjek internetforbindelsen, eller prøv en nyere browser'))), 90000); });
   try { worker = await Promise.race([start, timeout]); }
   catch (e) { worker = null; workerLang = null; start.then(w => w.terminate()).catch(() => {}); throw e; }
   finally { clearTimeout(timer); }
@@ -383,14 +384,14 @@ async function getWorker(lang, onProgress) {
 }
 async function runOcr(all) {
   const todo = pages.filter(p => all || !p.ocrDone);
-  if (!todo.length) { status('Alle sider er allerede genkendt.'); return true; }
+  if (!todo.length) { status(T('Alle sider er allerede genkendt.')); return true; }
   const prog = $('#progress'); prog.hidden = false; prog.value = 0;
   document.querySelectorAll('button').forEach(b => b.disabled = true);
   try {
     let n = 0;
     const w = await getWorker($('#lang').value, f => { prog.value = (n + f) / todo.length; });
     for (const p of todo) {
-      status(`Genkender side ${pages.indexOf(p) + 1} (${n + 1} af ${todo.length})…`);
+      status(T('Genkender side {p} ({n} af {k})…', { p: pages.indexOf(p) + 1, n: n + 1, k: todo.length }));
       let img = await blobToImg(p.blob);
       img = upscaleSmall(img);                       // små billeder genkendes bedre lidt forstørret
       if ($('#enhance').checked) img = MonaImg.enhance(img);
@@ -409,10 +410,10 @@ async function runOcr(all) {
     const info = await finishText(todo);
     render();
     const bad = todo.filter(p => p.conf < 70).length;
-    status(`Færdig. ${todo.length} side(r) genkendt.` + (bad ? ` ${bad} side(r) er usikre, se ⚠.` : '') + info + ' Læs teksten igennem og ret fejl.');
+    status(T('Færdig. {n} side(r) genkendt.', { n: todo.length }) + (bad ? ' ' + T('{n} side(r) er usikre, se ⚠.', { n: bad }) : '') + info + ' ' + T('Læs teksten igennem og ret fejl.'));
     return true;
   } catch (e) {
-    console.error(e); status('Fejl under genkendelse: ' + (e.message || e) + '. Kræver internet første gang.');
+    console.error(e); status(T('Fejl under genkendelse: {e}. Kræver internet første gang.', { e: e.message || e }));
     return false;
   } finally {
     prog.hidden = true; document.querySelectorAll('button').forEach(b => b.disabled = false);
@@ -444,15 +445,15 @@ async function finishText(done) {
     }
     await savePage(p);
   }
-  return (found ? ` Fandt ${found} kapitelstart(er).` : '') + (removed ? ` Fjernede ${removed} sidetal/sidehoveder.` : '') +
-    (fixes ? ` Rettede ${fixes} ord.` : '');
+  return (found ? ' ' + T('Fandt {n} kapitelstart(er).', { n: found }) : '') + (removed ? ' ' + T('Fjernede {n} sidetal/sidehoveder.', { n: removed }) : '') +
+    (fixes ? ' ' + T('Rettede {n} ord.', { n: fixes }) : '');
 }
 
 // ---------- Eksport ----------
 function bookPages() {
   return pages.map(p => ({ text: p.text, chapter: !!p.chapter, chapterTitle: p.chapter ? (p.chapterTitle || '').trim() : null }));
 }
-function fileName(ext) { return (($('#title').value || 'bog').trim().replace(/[\\/:*?"<>|]+/g, '') || 'bog') + ext; }
+function fileName(ext) { return (($('#title').value || T('bog')).trim().replace(/[\\/:*?"<>|]+/g, '') || T('bog')) + ext; }
 function download(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -460,7 +461,7 @@ function download(blob, name) {
 // Byg EPUB'en i hukommelsen. Returnerer {blob, chapters} eller null hvis der ingen tekst er.
 async function buildEpub() {
   if (!pages.some(p => p.text.trim())) return null;
-  const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked, removeHeaders: $('#rmNums').checked });
+  const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked, removeHeaders: $('#rmNums').checked, lang: bookLang() });
   const cover = $('#useCover').checked && pages[0] ? await pages[0].blob.arrayBuffer() : null;
   const blob = await MonaEpub.makeEpub({ title: $('#title').value.trim(), author: $('#author').value.trim(), lang: bookLang(), chapters,
     cover: cover && new Uint8Array(cover), coverType: pages[0] && pages[0].blob.type }, JSZip, 'blob');
@@ -469,20 +470,20 @@ async function buildEpub() {
 function bookLang() { return { dan: 'da', 'dan+eng': 'da', eng: 'en', nor: 'no', swe: 'sv', deu: 'de' }[$('#lang').value] || 'da'; }
 async function makeEpub() {
   const r = await buildEpub();
-  if (!r) { alert('Der er ingen tekst endnu. Kør tekstgenkendelse først.'); return; }
+  if (!r) { alert(T('Der er ingen tekst endnu. Kør tekstgenkendelse først.')); return; }
   download(r.blob, fileName('.epub'));
-  status(`E-bog gemt med ${r.chapters.length} kapitel/kapitler.`);
+  status(T('E-bog gemt med {n} kapitel/kapitler.', { n: r.chapters.length }));
 }
 // Læg e-bogen i biblioteket og åbn den i den indbyggede læser
 async function openInReader() {
   const r = await buildEpub();
-  if (!r) { alert('Der er ingen tekst endnu. Kør tekstgenkendelse først.'); return; }
-  const title = $('#title').value.trim() || 'Uden titel';
+  if (!r) { alert(T('Der er ingen tekst endnu. Kør tekstgenkendelse først.')); return; }
+  const title = $('#title').value.trim() || T('Uden titel');
   const book = await MonaLib.saveEpub({ title, author: $('#author').value.trim(), epub: r.blob, cover: r.cover });
   location.href = 'laeser.html#bog=' + book.id;
 }
 function makeTxt() {
-  const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked, removeHeaders: $('#rmNums').checked });
+  const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked, removeHeaders: $('#rmNums').checked, lang: bookLang() });
   const t = [$('#title').value, $('#author').value, ''].concat(chapters.map(c => '# ' + c.title + '\n\n' + c.paragraphs.join('\n\n'))).join('\n\n');
   download(new Blob([t], { type: 'text/plain;charset=utf-8' }), fileName('.txt'));
 }
@@ -494,17 +495,17 @@ $('#scan').onclick = () => openCamera(false);
 $('#scanFast').onclick = () => openCamera(true);
 $('#camAuto').onclick = () => setAuto(!autoMode);
 $('#camUndo').onclick = () => undoShot().catch(console.error);
-$('#camShot').onclick = () => shoot().catch(e => { console.error(e); alert('Kunne ikke tage billedet: ' + e.message); });
+$('#camShot').onclick = () => shoot().catch(e => { console.error(e); alert(T('Kunne ikke tage billedet:') + ' ' + e.message); });
 $('#camClose').onclick = closeCamera;
 $('#camera').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
 $('#files').onchange = e => { addFiles([...e.target.files].sort((a, b) => a.name.localeCompare(b.name, 'da', { numeric: true }))); e.target.value = ''; };
 $('#ocr').onclick = () => runOcr(false);
 $('#ocrAll').onclick = () => runOcr(true);
-$('#epub').onclick = () => makeEpub().catch(e => { console.error(e); alert('Kunne ikke lave e-bog: ' + e.message); });
-$('#toReader').onclick = () => openInReader().catch(e => { console.error(e); alert('Kunne ikke åbne i læseren: ' + e.message); });
+$('#epub').onclick = () => makeEpub().catch(e => { console.error(e); alert(T('Kunne ikke lave e-bog:') + ' ' + e.message); });
+$('#toReader').onclick = () => openInReader().catch(e => { console.error(e); alert(T('Kunne ikke åbne i læseren:') + ' ' + e.message); });
 $('#txt').onclick = makeTxt;
 $('#clear').onclick = async () => {
-  if (!confirm('Slet alle sider og tekst?')) return;
+  if (!confirm(T('Slet alle sider og tekst?'))) return;
   pages.forEach(p => URL.revokeObjectURL(p.url)); pages = [];
   await tx('pages', 'readwrite', s => s.clear()); await saveOrder(); render();
 };

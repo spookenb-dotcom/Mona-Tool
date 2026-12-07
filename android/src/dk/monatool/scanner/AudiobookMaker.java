@@ -53,7 +53,7 @@ public class AudiobookMaker implements TextToSpeech.OnInitListener {
     final Map<String, Boolean> failed = new ConcurrentHashMap<String, Boolean>();
 
     public AudiobookMaker(Activity a, WebView w) {
-        act = a; web = w;
+        act = a; web = w; appCtx = a.getApplicationContext();
         tts = new TextToSpeech(a.getApplicationContext(), this);
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override public void onStart(String id) { }
@@ -75,36 +75,40 @@ public class AudiobookMaker implements TextToSpeech.OnInitListener {
     }
 
     // ------------------------------------------------------------------ til web-appen
+    static android.content.Context appCtx; // til tr() i statiske metoder
+    static String tr(String da, String en) { return appCtx == null ? en : MainActivity.tr(appCtx, da, en); }
+
     @JavascriptInterface public String info() {
         JSONObject o = new JSONObject();
         try {
             o.put("klar", initStatus != PENDING);
             if (initStatus == PENDING) return o.toString();
             if (initStatus != TextToSpeech.SUCCESS) {
-                o.put("fejl", "Telefonen har ingen tekst-til-tale. Installer \"Talegenkendelse og -syntese fra Google\" fra Play Butik.");
+                o.put("fejl", tr("Telefonen har ingen tekst-til-tale. Installer \"Talegenkendelse og -syntese fra Google\" fra Play Butik.", "The phone has no text-to-speech. Install \"Speech Recognition & Synthesis from Google\" from the Play Store."));
                 return o.toString();
             }
-            Locale da = new Locale("da", "DK");
+            // Tjek stemmen til appens sprog (engelsk eller dansk). Selve lydbogen bruger bogens sprog.
+            Locale da = MainActivity.en(act) ? Locale.UK : new Locale("da", "DK");
             boolean dansk = tts.isLanguageAvailable(da) >= TextToSpeech.LANG_AVAILABLE;
             o.put("dansk", dansk);
             o.put("motor", engineLabel());
             o.put("stemmer", voicesFor(da).size());
-            if (!dansk) o.put("fejl", "Telefonen mangler en dansk stemme. Åbn Indstillinger › Tekst-til-tale og hent dansk.");
+            if (!dansk) o.put("fejl", tr("Telefonen mangler en dansk stemme. Åbn Indstillinger › Tekst-til-tale og hent dansk.", "The phone is missing an English voice. Open Settings › Text-to-speech and download English."));
             o.put("i_gang", busy);
         } catch (Exception e) { /* tom info */ }
         return o.toString();
     }
 
     @JavascriptInterface public String start(String json) {
-        if (initStatus != TextToSpeech.SUCCESS) return "Telefonens tekst-til-tale er ikke klar endnu.";
-        if (busy) return "Der bliver allerede lavet en lydbog.";
+        if (initStatus != TextToSpeech.SUCCESS) return tr("Telefonens tekst-til-tale er ikke klar endnu.", "The phone's text-to-speech is not ready yet.");
+        if (busy) return tr("Der bliver allerede lavet en lydbog.", "An audiobook is already being made.");
         final JSONObject job;
-        try { job = new JSONObject(json); } catch (Exception e) { return "Ugyldige data fra appen."; }
+        try { job = new JSONObject(json); } catch (Exception e) { return tr("Ugyldige data fra appen.", "Invalid data from the app."); }
         if (Build.VERSION.SDK_INT < 29 && act.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
             act.runOnUiThread(new Runnable() { public void run() {
                 act.requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 31);
             }});
-            return "Tillad appen at gemme filer, og tryk så Lav lydbog igen.";
+            return tr("Tillad appen at gemme filer, og tryk så Lav lydbog igen.", "Allow the app to save files, then tap Make audiobook again.");
         }
         busy = true; stopRequested = false;
         new Thread(new Runnable() { public void run() {
@@ -146,11 +150,11 @@ public class AudiobookMaker implements TextToSpeech.OnInitListener {
             all.add(pieces);
             total += pieces.size();
         }
-        if (total == 0) throw new Exception("Der er ingen tekst at læse op.");
+        if (total == 0) throw new Exception(tr("Der er ingen tekst at læse op.", "There is no text to read aloud."));
 
         File work = new File(act.getCacheDir(), "lydbog");
         deleteTree(work); work.mkdirs();
-        String folder = safe(title, 60) + " - lydbog";
+        String folder = safe(title, 60) + tr(" - lydbog", " - audiobook");
         List<String> saved = new ArrayList<String>();
         int done = 0;
         for (int ci = 0; ci < all.size(); ci++) {
@@ -168,7 +172,8 @@ public class AudiobookMaker implements TextToSpeech.OnInitListener {
                 boolean afterTitle = pi == 0 && pieces.size() > 1 && !chs.getJSONObject(ci).optString("title", "").trim().isEmpty();
                 enc.silence(afterTitle ? 1.2 : 0.4);
                 done++;
-                progress((double) done / total * 0.98, "Indtaler kapitel " + (ci + 1) + " af " + all.size() + " (" + done + " af " + total + " bidder)");
+                progress((double) done / total * 0.98, tr("Indtaler kapitel " + (ci + 1) + " af " + all.size() + " (" + done + " af " + total + " bidder)",
+                    "Recording chapter " + (ci + 1) + " of " + all.size() + " (" + done + " of " + total + " pieces)"));
             }
             if (enc == null) continue;
             enc.silence(1.5);
@@ -191,13 +196,13 @@ public class AudiobookMaker implements TextToSpeech.OnInitListener {
         waiting.put(id, l);
         out.delete();
         int r = tts.synthesizeToFile(text, new Bundle(), out, id);
-        if (r != TextToSpeech.SUCCESS) { waiting.remove(id); throw new Exception("Telefonens stemme kunne ikke indtale teksten."); }
+        if (r != TextToSpeech.SUCCESS) { waiting.remove(id); throw new Exception(tr("Telefonens stemme kunne ikke indtale teksten.", "The phone's voice could not record the text.")); }
         while (!l.await(500, TimeUnit.MILLISECONDS)) {
             if (stopRequested) { waiting.remove(id); throw new StoppedException(); }
         }
         if (failed.remove(id) != null || !out.exists() || out.length() <= 44) {
             if (stopRequested) throw new StoppedException();
-            throw new Exception("Telefonens stemme fejlede. Tjek at dansk stemme er hentet i Indstillinger › Tekst-til-tale.");
+            throw new Exception(tr("Telefonens stemme fejlede. Tjek at dansk stemme er hentet i Indstillinger › Tekst-til-tale.", "The phone's voice failed. Check that a voice for the book's language is downloaded in Settings › Text-to-speech."));
         }
     }
 
@@ -221,7 +226,7 @@ public class AudiobookMaker implements TextToSpeech.OnInitListener {
         byte[] d = new byte[(int) f.length()];
         RandomAccessFile raf = new RandomAccessFile(f, "r");
         try { raf.readFully(d); } finally { raf.close(); }
-        if (d.length < 12 || d[0] != 'R' || d[1] != 'I' || d[2] != 'F' || d[3] != 'F') throw new Exception("Ukendt lydformat fra telefonens stemme.");
+        if (d.length < 12 || d[0] != 'R' || d[1] != 'I' || d[2] != 'F' || d[3] != 'F') throw new Exception(tr("Ukendt lydformat fra telefonens stemme.", "Unknown sound format from the phone's voice."));
         int pos = 12, channels = 1, rate = 22050, bits = 16, dataOff = -1, dataLen = 0;
         while (pos + 8 <= d.length) {
             String id = new String(d, pos, 4, "US-ASCII");
@@ -230,8 +235,8 @@ public class AudiobookMaker implements TextToSpeech.OnInitListener {
             else if (id.equals("data")) { dataOff = pos + 8; dataLen = (len <= 0 || dataOff + len > d.length) ? d.length - dataOff : len; break; }
             pos += 8 + Math.max(0, len) + (len & 1);
         }
-        if (dataOff < 0) throw new Exception("Tom lyd fra telefonens stemme.");
-        if (bits != 16) throw new Exception("Telefonens stemme bruger et lydformat, appen ikke kender (" + bits + " bit).");
+        if (dataOff < 0) throw new Exception(tr("Tom lyd fra telefonens stemme.", "Empty sound from the phone's voice."));
+        if (bits != 16) throw new Exception(tr("Telefonens stemme bruger et lydformat, appen ikke kender (", "The phone's voice uses a sound format the app does not know (") + bits + " bit).");
         channels = Math.max(1, channels);
         int frames = dataLen / (2 * channels);
         short[] s = new short[frames];
@@ -328,7 +333,7 @@ public class AudiobookMaker implements TextToSpeech.OnInitListener {
             v.put("mime_type", "audio/mp4");
             v.put("relative_path", Environment.DIRECTORY_DOWNLOADS + "/Mona/" + folder);
             Uri u = act.getContentResolver().insert(Uri.parse("content://media/external/downloads"), v);
-            if (u == null) throw new Exception("Kunne ikke gemme i Overførsler.");
+            if (u == null) throw new Exception(tr("Kunne ikke gemme i Overførsler.", "Could not save in Downloads."));
             os = act.getContentResolver().openOutputStream(u);
         } else {
             File d = new File(new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Mona"), folder);
@@ -408,7 +413,7 @@ public class AudiobookMaker implements TextToSpeech.OnInitListener {
 
     static String safe(String s, int max) {
         String t = s.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]+", "").trim();
-        if (t.isEmpty()) t = "uden titel";
+        if (t.isEmpty()) t = tr("uden titel", "untitled");
         return t.length() > max ? t.substring(0, max).trim() : t;
     }
 

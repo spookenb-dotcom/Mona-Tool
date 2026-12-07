@@ -11,7 +11,7 @@ function fmtTime(s) {
   s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
   return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
 }
-function libStatus(t) { $('#libStatus').textContent = t || ''; }
+function libStatus(t) { $('#libStatus').textContent = t ? T(t) : ''; }
 const urls = new Set(); // objekt-URL'er til den åbne bog, frigives når bogen lukkes
 function objUrl(blob) { const u = URL.createObjectURL(blob); urls.add(u); return u; }
 function freeUrls() { urls.forEach(u => URL.revokeObjectURL(u)); urls.clear(); }
@@ -32,7 +32,7 @@ const byLocal = (doc, name) => [...doc.getElementsByTagName('*')].filter(e => e.
 async function openEpub(blob) {
   const zip = await JSZip.loadAsync(blob);
   const file = p => zip.file(p) || zip.file(Object.keys(zip.files).find(k => k.toLowerCase() === p.toLowerCase()) || '\0');
-  const text = async p => { const f = file(p); if (!f) throw new Error('Mangler ' + p + ' i e-bogen'); return f.async('string'); };
+  const text = async p => { const f = file(p); if (!f) throw new Error(T('Mangler {p} i e-bogen', { p })); return f.async('string'); };
   const container = xml(await text('META-INF/container.xml'));
   const opfPath = byLocal(container, 'rootfile')[0].getAttribute('full-path');
   const opf = xml(await text(opfPath));
@@ -156,8 +156,8 @@ async function renderLibrary() {
     li.querySelector('.bauthor').textContent = b.author || '';
     const pos = await Lib.getPos(b.id);
     const bits = [];
-    if (b.epub) bits.push('📖 e-bog');
-    if (b.audio && b.audio.length) bits.push('🎧 lydbog' + (pos.chapter != null ? ` (kap. ${pos.chapter + 1})` : ''));
+    if (b.epub) bits.push(T('📖 e-bog'));
+    if (b.audio && b.audio.length) bits.push(T('🎧 lydbog') + (pos.chapter != null ? ' ' + T('(kap. {n})', { n: pos.chapter + 1 }) : ''));
     li.querySelector('.bprog').textContent = bits.join(' · ');
     li.querySelector('.read').hidden = !b.epub;
     li.querySelector('.listen').hidden = !(b.audio && b.audio.length);
@@ -166,7 +166,7 @@ async function renderLibrary() {
     li.querySelector('.listen').onclick = () => openBook(b.id, 'listen');
     li.querySelector('.addA input').onchange = e => { addAudio([...e.target.files], b.id); e.target.value = ''; };
     li.querySelector('.del').onclick = async () => {
-      if (!confirm(`Fjern "${b.title}" fra biblioteket på denne enhed?`)) return;
+      if (!confirm(T('Fjern "{t}" fra biblioteket på denne enhed?', { t: b.title }))) return;
       await Lib.remove(b.id); renderLibrary();
     };
     ul.appendChild(li);
@@ -175,11 +175,11 @@ async function renderLibrary() {
 
 async function addEpubs(files) {
   for (const f of files) {
-    libStatus('Læser ' + f.name + ' …');
+    libStatus(T('Læser {f} …', { f: f.name }));
     try {
       const book = await openEpub(f);
       await Lib.saveEpub({ title: book.title || f.name.replace(/\.epub$/i, ''), author: book.author, epub: f, cover: book.cover });
-    } catch (e) { console.error(e); alert(`Kunne ikke åbne ${f.name}. Er det en EPUB-fil?\n\n${e.message}`); }
+    } catch (e) { console.error(e); alert(T('Kunne ikke åbne {f}. Er det en EPUB-fil?', { f: f.name }) + '\n\n' + e.message); }
   }
   libStatus(files.length ? 'E-bog tilføjet.' : '');
   renderLibrary();
@@ -200,7 +200,7 @@ async function addAudio(files, bookId) {
     const name = albumTitle || MonaAudioMeta.titleFromName(items[0].file.name);
     book = { id: Lib.newId(), added: Date.now(), title: name, author: first.artist || first.albumArtist || '', epub: null, cover: null };
   }
-  if (book.audio && book.audio.length && !confirm(`"${book.title}" har allerede en lydbog. Erstat den med de nye filer?`)) { libStatus(''); return; }
+  if (book.audio && book.audio.length && !confirm(T('"{t}" har allerede en lydbog. Erstat den med de nye filer?', { t: book.title }))) { libStatus(''); return; }
   book.audio = items.map(it => ({ name: it.file.name, title: it.meta.title || MonaAudioMeta.titleFromName(it.file.name), blob: it.file }));
   // Kapitler: fra M4B-kapitelmærker, ellers ét pr. fil
   const chapters = [];
@@ -213,7 +213,7 @@ async function addAudio(files, bookId) {
   if (!book.author) book.author = first.artist || first.albumArtist || '';
   await Lib.put(book); Lib.persist();
   await Lib.setPos(book.id, { chapter: 0, time: 0 });
-  libStatus(`Lydbog tilføjet til "${book.title}" (${chapters.length} kapitler).`);
+  libStatus(T('Lydbog tilføjet til "{t}" ({n} kapitler).', { t: book.title, n: chapters.length }));
   renderLibrary();
 }
 
@@ -229,7 +229,7 @@ function applyPrefs() {
   $$('.theme').forEach(b => b.classList.toggle('on', b.dataset.theme === prefs.theme));
   $$('.font').forEach(b => b.classList.toggle('on', b.dataset.font === prefs.font));
   $$('.lh').forEach(b => b.classList.toggle('on', +b.dataset.lh === +prefs.lh));
-  $('#ttsRate').textContent = prefs.ttsRate.toFixed(1).replace('.', ',') + '×';
+  $('#ttsRate').textContent = prefs.ttsRate.toFixed(1).replace('.', window.MONA_LANG === 'da' ? ',' : '.') + '×';
 }
 
 async function openBook(id, mode) {
@@ -253,7 +253,7 @@ async function openBook(id, mode) {
       buildToc();
       const want = mode === 'listen' && audioCur ? spineForAudioChapter(audioCur.chapter) : null;
       await goSpine(want != null ? want : (cur.pos.spine || 0), want != null ? 0 : (cur.pos.frac || 0));
-    } catch (e) { console.error(e); $('#rText').textContent = 'E-bogen kunne ikke åbnes: ' + e.message; }
+    } catch (e) { console.error(e); $('#rText').textContent = T('E-bogen kunne ikke åbnes:') + ' ' + e.message; }
   } else {
     $('#noBook').hidden = false; document.body.classList.add('audioOnly');
     if (meta.cover) { $('#bigCover').src = objUrlKeep(meta.cover); $('#bigCover').hidden = false; } else $('#bigCover').hidden = true;
@@ -269,7 +269,7 @@ function closeBook() {
 
 function buildToc() {
   const ol = $('#tocList'); ol.replaceChildren();
-  const entries = cur.epub.toc.length ? cur.epub.toc : cur.epub.spine.map((s, i) => ({ title: 'Del ' + (i + 1), spine: i, frac: '' }));
+  const entries = cur.epub.toc.length ? cur.epub.toc : cur.epub.spine.map((s, i) => ({ title: T('Del {n}', { n: i + 1 }), spine: i, frac: '' }));
   entries.forEach(t => {
     const li = document.createElement('li'); const b = document.createElement('button');
     b.textContent = t.title; b.dataset.spine = t.spine;
@@ -308,7 +308,7 @@ function updatePct() {
   if (!cur || !cur.epub) return;
   const n = cur.epub.spine.length;
   const pct = Math.round(((cur.spineIdx + scrollFrac()) / n) * 100);
-  $('#rPct').textContent = `${pct} % af bogen`;
+  $('#rPct').textContent = T('{p} % af bogen', { p: pct });
 }
 let saveT = 0;
 function saveReadPos() {
@@ -327,9 +327,9 @@ function fillVoices() {
   sel.replaceChildren(...vs.map(v => new Option(`${v.name} (${v.lang})`, v.voiceURI)));
   const best = vs.find(v => v.voiceURI === prefs.ttsVoice && v.lang.startsWith(lang)) || vs.find(v => v.lang.startsWith(lang));
   if (best) sel.value = best.voiceURI;
-  $('#ttsMsg').textContent = !('speechSynthesis' in window) ? 'Denne browser kan ikke læse højt.'
-    : !vs.length ? 'Ingen stemmer fundet endnu.'
-    : !vs.some(v => v.lang.startsWith(lang)) ? 'Der er ingen stemme til bogens sprog på enheden. På Windows: Indstillinger › Tid og sprog › Tale › Tilføj stemmer. På Android: Indstillinger › Tekst til tale.' : '';
+  $('#ttsMsg').textContent = !('speechSynthesis' in window) ? T('Denne browser kan ikke læse højt.')
+    : !vs.length ? T('Ingen stemmer fundet endnu.')
+    : !vs.some(v => v.lang.startsWith(lang)) ? T('Der er ingen stemme til bogens sprog på enheden. På Windows: Indstillinger › Tid og sprog › Tale › Tilføj stemmer. På Android: Indstillinger › Tekst til tale.') : '';
 }
 // Del teksten op i bidder: ét afsnit, men lange afsnit deles ved sætninger (nogle browsere
 // stopper midt i meget lange tekster).
@@ -454,7 +454,7 @@ async function goChapter(i, keepPlaying) {
 }
 function onChapterChange() {
   $$('#plList button').forEach((b, k) => b.classList.toggle('on', k === audioCur.chapter));
-  $('#plChap').textContent = audioCur.chapters[audioCur.chapter].title || 'Kapitel ' + (audioCur.chapter + 1);
+  $('#plChap').textContent = audioCur.chapters[audioCur.chapter].title || T('Kapitel {n}', { n: audioCur.chapter + 1 });
   if ('mediaSession' in navigator) setMediaMeta();
   // Følg med i teksten
   if ($('#plFollow').checked && cur && cur.epub && !tts.on) {
@@ -466,7 +466,7 @@ function buildAudioList() {
   const ol = $('#plList'); ol.replaceChildren();
   audioCur.chapters.forEach((c, i) => {
     const li = document.createElement('li'); const b = document.createElement('button');
-    b.textContent = c.title || 'Kapitel ' + (i + 1);
+    b.textContent = c.title || T('Kapitel {n}', { n: i + 1 });
     b.onclick = () => goChapter(i, true);
     li.appendChild(b); ol.appendChild(li);
   });
@@ -480,12 +480,12 @@ function updateAudioUi() {
   $('#plLeft').textContent = '−' + fmtTime(Math.max(0, len - t) / (audioEl.playbackRate || 1));
   if (!seeking) $('#plRange').value = len > 0 ? Math.round(t / len * 1000) : 0;
   $('#plPlay').textContent = audioEl.paused ? '▶' : '⏸';
-  $('#plPlay').setAttribute('aria-label', audioEl.paused ? 'Afspil' : 'Pause');
+  $('#plPlay').setAttribute('aria-label', T(audioEl.paused ? 'Afspil' : 'Pause'));
   $('#plPrev').disabled = audioCur.chapter === 0;
   $('#plNext').disabled = audioCur.chapter === audioCur.chapters.length - 1;
   if (audioCur.sleepAt) {
     const left = audioCur.sleepAt - Date.now();
-    $('#plSleepLeft').textContent = left > 0 ? 'Stopper om ' + fmtTime(left / 1000) : '';
+    $('#plSleepLeft').textContent = left > 0 ? T('Stopper om {t}', { t: fmtTime(left / 1000) }) : '';
   }
 }
 let posT = 0;
@@ -637,7 +637,7 @@ $('#plRange').addEventListener('change', () => {
 $('#plSleep').onchange = () => {
   const v = $('#plSleep').value;
   audioCur.sleepChap = v === 'chap'; audioCur.sleepAt = (v !== 'chap' && +v) ? Date.now() + v * 60000 : 0;
-  $('#plSleepLeft').textContent = audioCur.sleepChap ? 'Stopper ved kapitlets slutning' : '';
+  $('#plSleepLeft').textContent = audioCur.sleepChap ? T('Stopper ved kapitlets slutning') : '';
   updateAudioUi();
 };
 setInterval(() => { if (audioCur && audioCur.sleepAt && audioEl.paused) updateAudioUi(); }, 1000);

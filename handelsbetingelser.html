@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="da">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mona – handelsbetingelser</title>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -10,7 +12,7 @@
 </head>
 <body>
 <header><h1><a href="index.html" class="hjem">Mona</a></h1><p>Handelsbetingelser</p></header>
-<main><section class="card tekstside">
+<main><section class="card tekstside" data-lang="da" lang="da" data-noi18n>
 <!-- SKABELON: Udfyld felterne i [klammer] og få gerne teksten læst igennem, før der tages rigtige penge. Ikke juridisk rådgivning. -->
 <p class="hint">Gældende fra [DATO].</p>
 
@@ -44,6 +46,41 @@
 <p>Ændrer vi prisen på et løbende abonnement, får du besked på e-mail mindst 30 dage før, og du kan opsige inden ændringen træder i kraft.</p>
 
 <p class="hint"><a href="privatliv.html">Privatlivspolitik</a> · <a href="konto.html">Min konto</a></p>
+</section>
+<section class="card tekstside" data-lang="en" lang="en" data-noi18n hidden>
+<!-- English translation of the Danish terms above. TEMPLATE: fill in the [brackets]. Not legal advice. -->
+<p class="hint">Valid from [DATE].</p>
+
+<h2>Seller</h2>
+<p>The Social Blanket (sole proprietorship)<br>CVR (Danish company no.) 46900006<br>[ADDRESS]<br>E-mail: [CONTACT E-MAIL]</p>
+
+<h2>What you buy</h2>
+<p><strong>Mona Plus</strong> gives access to premium voices for narration, unlimited e-books, all of Mona's novella series and sync between devices, as long as the subscription or annual pass is active. The scanner, e-books and the phone's own voice are free.</p>
+<ul>
+  <li><strong>Monthly subscription:</strong> DKK 49 per month incl. 25% VAT. Renews automatically every month until you cancel it. Paid by card, Apple Pay or Google Pay.</li>
+  <li><strong>Annual pass:</strong> DKK 399 incl. 25% VAT for 12 months. Paid once, also with MobilePay, and does not renew automatically.</li>
+</ul>
+<p>Premium voices have a reasonable monthly usage cap of [NUMBER] characters of narration, so the service can be kept at a fixed price.</p>
+
+<h2>Payment</h2>
+<p>Payment is handled by Stripe. Mona never receives or stores your card details. The amount is charged when you complete the purchase, and for the subscription on the same date every month after that. You get a receipt by e-mail.</p>
+
+<h2>Cancellation</h2>
+<p>You can cancel the monthly subscription at any time under <em>My account → Manage subscription</em>. You keep access until the end of the period you have paid for, and no more money is charged. The annual pass stops by itself after 12 months.</p>
+
+<h2>Right of withdrawal</h2>
+<p>As a consumer you normally have a 14-day right of withdrawal when buying online. Mona Plus is a digital service delivered straight away. When you buy, we ask you to explicitly accept that delivery starts at once and that the right of withdrawal therefore lapses (Danish Consumer Contracts Act, section 18(2)(13)). If the service is faulty, you always have the right to complain, see below.</p>
+
+<h2>Complaints</h2>
+<p>If the service does not work as promised, write to [CONTACT E-MAIL] and we will find a solution or give a refund. If we cannot agree, you can complain to the Danish Board of Appeals (Nævnenes Hus), <a href="https://www.naevneneshus.dk">naevneneshus.dk</a>, or through the EU complaints portal, <a href="https://ec.europa.eu/odr">ec.europa.eu/odr</a>.</p>
+
+<h2>Use of the service</h2>
+<p>You may only scan books for your own private use (Danish Copyright Act, section 12) and may not share e-books or audiobooks made from other people's books. Mona's own series are for you personally. Series with sensual scenes require that you are 18 or older.</p>
+
+<h2>Changes to prices and terms</h2>
+<p>If we change the price of a running subscription, you get notice by e-mail at least 30 days before, and you can cancel before the change takes effect.</p>
+
+<p class="hint"><a href="privatliv.html">Privacy policy</a> · <a href="konto.html">My account</a></p>
 </section></main>
 </body>
 </html>
