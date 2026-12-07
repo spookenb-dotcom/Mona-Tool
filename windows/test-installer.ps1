@@ -2,6 +2,7 @@
 # Installerer, starter appen, laver en rigtig lydbog af en prøve-EPUB og afinstallerer.
 param([string]$Installer)
 $ErrorActionPreference = 'Stop'
+trap { Write-Host "::error::test: $($_.Exception.Message) [linje $($_.InvocationInfo.ScriptLineNumber)]"; exit 1 }
 $root = Resolve-Path "$PSScriptRoot\.."
 $tmp = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
 function Note($m) { Write-Host "::notice::$m" }

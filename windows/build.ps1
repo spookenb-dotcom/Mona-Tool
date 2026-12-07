@@ -2,6 +2,18 @@
 # Kræver: Python 3.12, Inno Setup 6 (ISCC.exe) og internet til pip og ffmpeg.
 #   pwsh windows\build.ps1
 $ErrorActionPreference = 'Stop'
+# Fejl vises som annotationer i GitHub (så de kan læses uden loggen)
+trap { Write-Host "::error::build.ps1: $($_.Exception.Message) [linje $($_.InvocationInfo.ScriptLineNumber)]"; exit 1 }
+function Run([string]$what, [scriptblock]$cmd) {
+  Write-Host "== $what"
+  $log = Join-Path $env:TEMP ("mona-" + [guid]::NewGuid() + ".log")
+  & $cmd *>&1 | Tee-Object -FilePath $log | Out-Host
+  if ($LASTEXITCODE -ne 0) {
+    $tail = (Get-Content $log -Tail 12) -join '%0A'
+    Write-Host "::error::$what fejlede (kode $LASTEXITCODE)%0A$tail"
+    exit 1
+  }
+}
 $root = Resolve-Path "$PSScriptRoot\.."
 Set-Location $root
 $version = (Get-Content windows\VERSION -Raw).Trim()
@@ -11,8 +23,7 @@ New-Item -ItemType Directory -Force $build, (Join-Path $root 'dist') | Out-Null
 Write-Host "== Mona Tool $version"
 
 # 1. Python-pakker
-python -m pip install --upgrade pip
-python -m pip install "pyinstaller>=6.10" "edge-tts>=7.0"
+Run 'pip install' { python -m pip install --upgrade pip; python -m pip install "pyinstaller>=6.10" "edge-tts>=7.0" }
 
 # 2. ffmpeg + ffprobe (LGPL-build fra BtbN)
 $ffdir = Join-Path $build 'ffmpeg'
@@ -39,7 +50,7 @@ if (-not (Test-Path "$web\index.html")) { throw "Fandt ikke web-scanneren (index
 
 # 4. Programmet (PyInstaller, én mappe)
 $sep = ';'
-python -m PyInstaller --noconfirm --clean --windowed --name MonaTool `
+Run PyInstaller { python -m PyInstaller --noconfirm --clean --windowed --name MonaTool `
   --icon windows\mona-tool.ico `
   --distpath "$build\dist" --workpath "$build\work" --specpath $build `
   --paths lydbog `
@@ -47,13 +58,12 @@ python -m PyInstaller --noconfirm --clean --windowed --name MonaTool `
   --add-data "$web${sep}web" `
   --add-binary "$ffdir\ffmpeg.exe${sep}ffmpeg" --add-binary "$ffdir\ffprobe.exe${sep}ffmpeg" `
   --add-data "$ffdir\LICENSE-ffmpeg.txt${sep}ffmpeg" `
-  windows\launcher\mona_tool_app.py
+  windows\launcher\mona_tool_app.py }
 if (-not (Test-Path "$build\dist\MonaTool\MonaTool.exe")) { throw "PyInstaller lavede ingen MonaTool.exe" }
 
 # 5. Installeren (Inno Setup)
 $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
 if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
-& $iscc "/DAppVersion=$version" "/DSourceDir=$build\dist\MonaTool" "/DOutDir=$root\dist" windows\installer\MonaTool.iss
-if ($LASTEXITCODE -ne 0) { throw "Inno Setup fejlede" }
+Run "Inno Setup" { & $iscc "/DAppVersion=$version" "/DSourceDir=$build\dist\MonaTool" "/DOutDir=$root\dist" windows\installer\MonaTool.iss }
 $exe = Get-Item "$root\dist\MonaTool-Setup-$version.exe"
-Write-Host ("Installer: {0} ({1:N1} MB)" -f $exe.FullName, ($exe.Length / 1MB))
+Write-Host ("::notice::Bygget: {0} ({1:N1} MB)" -f $exe.FullName, ($exe.Length / 1MB))
