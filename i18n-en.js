@@ -237,6 +237,7 @@
     'Indhold': 'Contents',
     'Indholdsfortegnelse': 'Table of contents',
     'Læs højt': 'Read aloud',
+    '🔊 Læser højt': '🔊 Reading aloud',
     'Tekst og farver': 'Text and colours',
     '‹ Forrige': '‹ Previous',
     '🎧 Lyt herfra': '🎧 Listen from here',
