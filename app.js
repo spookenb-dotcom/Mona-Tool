@@ -38,8 +38,13 @@ async function load() {
 }
 
 // ---------- Billed-hjælpere ----------
+// Ældre Chrome/WebView (under ca. version 87) kender ikke imageOrientation: 'from-image' og kaster TypeError
+async function bitmap(blob) {
+  try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); }
+  catch (e) { if (e && e.name === 'TypeError') return createImageBitmap(blob); throw e; }
+}
 async function blobToImg(blob) {
-  const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+  const bmp = await bitmap(blob);
   const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
   const ctx = c.getContext('2d'); ctx.drawImage(bmp, 0, 0);
   return ctx.getImageData(0, 0, c.width, c.height);
@@ -53,7 +58,7 @@ const canvasToBlob = (c, type, q) => new Promise(r => c.toBlob(r, type || 'image
 // Skalér store fotos ned (hurtigere, mindre hukommelse)
 async function prepareImage(file, max) {
   max = max || 2600;
-  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
+  const bmp = await bitmap(file).catch(() => null);
   if (!bmp) return file;
   const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas');
@@ -140,7 +145,7 @@ function status(t) { $('#status').textContent = t; }
 function editCorners(origBlob, corners) {
   return new Promise(async resolve => {
     const modal = $('#edModal'), cv = $('#edCanvas'), ctx = cv.getContext('2d');
-    let blob = origBlob, bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+    let blob = origBlob, bmp = await bitmap(blob);
     let pts = corners ? corners.map(p => p.slice()) : null, drag = -1, scale = 1;
     const inset = () => { const w = bmp.width, h = bmp.height, m = 0.04; return [[w * m, h * m], [w * (1 - m), h * m], [w * (1 - m), h * (1 - m)], [w * m, h * (1 - m)]]; };
     if (!pts) pts = inset();
@@ -269,7 +274,14 @@ async function getWorker(lang, onProgress) {
   if (worker && workerLang === lang) return worker;
   if (worker) await worker.terminate();
   status('Henter sprogdata (første gang tager det lidt tid)…');
-  worker = await Tesseract.createWorker(lang, 1, { logger: m => m.status === 'recognizing text' && onProgress(m.progress) });
+  // På nogle gamle WebViews fejler workeren uden at give besked, så vi venter højst 90 sekunder
+  let timer;
+  const start = Tesseract.createWorker(lang, 1, { logger: m => m.status === 'recognizing text' && onProgress(m.progress) });
+  const timeout = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(
+    'Tekstgenkendelsen kunne ikke starte inden for 90 sekunder. Tjek internetforbindelsen, eller prøv en nyere browser')), 90000); });
+  try { worker = await Promise.race([start, timeout]); }
+  catch (e) { worker = null; workerLang = null; start.then(w => w.terminate()).catch(() => {}); throw e; }
+  finally { clearTimeout(timer); }
   workerLang = lang; return worker;
 }
 async function runOcr(all) {
