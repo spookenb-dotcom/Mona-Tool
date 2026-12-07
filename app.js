@@ -464,7 +464,7 @@ async function buildEpub() {
   const cover = $('#useCover').checked && pages[0] ? await pages[0].blob.arrayBuffer() : null;
   const blob = await MonaEpub.makeEpub({ title: $('#title').value.trim(), author: $('#author').value.trim(), lang: bookLang(), chapters,
     cover: cover && new Uint8Array(cover), coverType: pages[0] && pages[0].blob.type }, JSZip, 'blob');
-  return { blob, chapters };
+  return { blob, chapters, cover: cover ? new Blob([cover], { type: pages[0].blob.type || 'image/jpeg' }) : null };
 }
 function bookLang() { return { dan: 'da', 'dan+eng': 'da', eng: 'en', nor: 'no', swe: 'sv', deu: 'de' }[$('#lang').value] || 'da'; }
 async function makeEpub() {
@@ -472,6 +472,14 @@ async function makeEpub() {
   if (!r) { alert('Der er ingen tekst endnu. Kør tekstgenkendelse først.'); return; }
   download(r.blob, fileName('.epub'));
   status(`E-bog gemt med ${r.chapters.length} kapitel/kapitler.`);
+}
+// Læg e-bogen i biblioteket og åbn den i den indbyggede læser
+async function openInReader() {
+  const r = await buildEpub();
+  if (!r) { alert('Der er ingen tekst endnu. Kør tekstgenkendelse først.'); return; }
+  const title = $('#title').value.trim() || 'Uden titel';
+  const book = await MonaLib.saveEpub({ title, author: $('#author').value.trim(), epub: r.blob, cover: r.cover });
+  location.href = 'laeser.html#bog=' + book.id;
 }
 function makeTxt() {
   const chapters = MonaEpub.buildChapters(bookPages(), { removePageNumbers: $('#rmNums').checked, removeHeaders: $('#rmNums').checked });
@@ -493,6 +501,7 @@ $('#files').onchange = e => { addFiles([...e.target.files].sort((a, b) => a.name
 $('#ocr').onclick = () => runOcr(false);
 $('#ocrAll').onclick = () => runOcr(true);
 $('#epub').onclick = () => makeEpub().catch(e => { console.error(e); alert('Kunne ikke lave e-bog: ' + e.message); });
+$('#toReader').onclick = () => openInReader().catch(e => { console.error(e); alert('Kunne ikke åbne i læseren: ' + e.message); });
 $('#txt').onclick = makeTxt;
 $('#clear').onclick = async () => {
   if (!confirm('Slet alle sider og tekst?')) return;

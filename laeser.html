@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: https://cdn.jsdelivr.net; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: blob: data:; media-src 'self' file: blob:; connect-src 'self' file: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Mona Tool – læs og lyt</title>
+<meta name="theme-color" content="#2f5d50">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="laeser.css">
+</head>
+<body class="lib">
+
+<!-- ===== Bibliotek ===== -->
+<div id="libView">
+  <header class="libHead">
+    <div class="headRow">
+      <h1>📚 Læs og lyt</h1>
+      <a class="navLink" href="index.html">📷 Scanner</a>
+    </div>
+    <p>Dine e-bøger og lydbøger, gemt på denne enhed.</p>
+  </header>
+  <main>
+    <section class="card">
+      <div class="row">
+        <label class="btn primary">📘 Tilføj e-bog (EPUB)
+          <input id="addEpub" type="file" accept=".epub,application/epub+zip" multiple hidden>
+        </label>
+        <label class="btn primary">🎧 Tilføj lydbog (MP3/M4B)
+          <input id="addAudio" type="file" accept="audio/*,.mp3,.m4b,.m4a,.aac,.ogg,.opus,.wav" multiple hidden>
+        </label>
+      </div>
+      <p class="hint">Lydbogen kobles automatisk til e-bogen med samme titel. Vælg alle MP3-filerne på én gang (et kapitel pr. fil), eller én M4B-fil med kapitler. Lav e-bogen i scanneren og tryk <em>Åbn i læseren</em>, så havner den her.</p>
+      <p id="libStatus" class="hint" aria-live="polite"></p>
+    </section>
+    <ul id="books" class="books"></ul>
+    <p id="empty" class="empty" hidden>Biblioteket er tomt. Tilføj en e-bog eller lydbog ovenfor.</p>
+  </main>
+</div>
+
+<template id="bookTpl">
+  <li class="book">
+    <button class="cover" title="Åbn"><img alt=""><span class="ph">📖</span></button>
+    <div class="binfo">
+      <strong class="btitle"></strong>
+      <span class="bauthor"></span>
+      <span class="bprog"></span>
+      <div class="row">
+        <button class="read btn">📖 Læs</button>
+        <button class="listen btn">🎧 Lyt</button>
+        <label class="btn addA" title="Tilføj lydfiler til denne bog">➕ Lyd
+          <input type="file" accept="audio/*,.mp3,.m4b,.m4a,.aac,.ogg,.opus,.wav" multiple hidden>
+        </label>
+        <button class="del btn danger" title="Fjern fra biblioteket">🗑</button>
+      </div>
+    </div>
+  </li>
+</template>
+
+<!-- ===== Læser ===== -->
+<div id="readView" hidden>
+  <div class="rTop">
+    <button id="rBack" class="ib" title="Til biblioteket" aria-label="Til biblioteket">←</button>
+    <div class="rTitle"><strong id="rBook"></strong><span id="rChap"></span></div>
+    <button id="rTocBtn" class="ib" title="Indhold" aria-label="Indholdsfortegnelse">☰</button>
+    <button id="rTtsBtn" class="ib" title="Læs højt" aria-label="Læs højt">🗣</button>
+    <button id="rSetBtn" class="ib" title="Tekst og farver" aria-label="Tekst og farver">Aa</button>
+  </div>
+  <article id="rText" class="rText" lang="da"></article>
+  <div class="rNav">
+    <button id="rPrev" class="btn">‹ Forrige</button>
+    <span id="rPct" class="rPct"></span>
+    <button id="rListen" class="btn" hidden>🎧 Lyt herfra</button>
+    <button id="rNext" class="btn">Næste ›</button>
+  </div>
+  <div id="noBook" hidden>
+    <img id="bigCover" alt="" hidden>
+    <p class="hint">Denne bog har kun lyd. Tilføj e-bogen med samme titel i biblioteket, så kan du også læse med.</p>
+  </div>
+</div>
+
+<!-- Indholdsfortegnelse -->
+<div id="tocPanel" class="panel" hidden>
+  <div class="pHead"><strong>Indhold</strong><button class="ib pClose" aria-label="Luk">✕</button></div>
+  <ol id="tocList" class="tocList"></ol>
+</div>
+
+<!-- Tekstindstillinger -->
+<div id="setPanel" class="panel small" hidden>
+  <div class="pHead"><strong>Tekst og farver</strong><button class="ib pClose" aria-label="Luk">✕</button></div>
+  <div class="setRow"><span>Størrelse</span>
+    <button id="fsMinus" class="btn">A−</button><span id="fsVal" class="val"></span><button id="fsPlus" class="btn">A+</button></div>
+  <div class="setRow"><span>Farver</span>
+    <button class="btn theme" data-theme="lys">Lys</button>
+    <button class="btn theme" data-theme="sepia">Sepia</button>
+    <button class="btn theme" data-theme="moerk">Mørk</button></div>
+  <div class="setRow"><span>Skrift</span>
+    <button class="btn font" data-font="serif">Med fødder</button>
+    <button class="btn font" data-font="sans">Uden fødder</button></div>
+  <div class="setRow"><span>Linjeafstand</span>
+    <button class="btn lh" data-lh="1.4">Tæt</button>
+    <button class="btn lh" data-lh="1.65">Normal</button>
+    <button class="btn lh" data-lh="1.95">Luftig</button></div>
+</div>
+
+<!-- Læs højt (talesyntese i browseren) -->
+<div id="ttsPanel" class="panel small" hidden>
+  <div class="pHead"><strong>Læs højt</strong><button class="ib pClose" aria-label="Luk">✕</button></div>
+  <p class="hint">Enheden læser teksten op med sin egen stemme. Den rigtige lydbog fra lydbogsværktøjet lyder bedre, men det her virker med det samme og uden net.</p>
+  <label>Stemme <select id="ttsVoice"></select></label>
+  <div class="setRow"><span>Tempo</span>
+    <button id="ttsSlower" class="btn">−</button><span id="ttsRate" class="val"></span><button id="ttsFaster" class="btn">+</button></div>
+  <div class="row">
+    <button id="ttsPlay" class="btn primary">▶ Læs fra hvor jeg er</button>
+    <button id="ttsStop" class="btn">■ Stop</button>
+  </div>
+  <p id="ttsMsg" class="hint"></p>
+</div>
+
+<!-- ===== Afspiller ===== -->
+<div id="player" class="player" hidden>
+  <div class="plMain">
+    <img id="plCover" class="plCover" alt="" hidden>
+    <div class="plInfo">
+      <strong id="plChap"></strong>
+      <span id="plBook"></span>
+    </div>
+    <button id="plExpand" class="ib" title="Kapitler og indstillinger" aria-label="Flere valg">⌃</button>
+  </div>
+  <div class="plSeek">
+    <span id="plCur">0:00</span>
+    <input id="plRange" type="range" min="0" max="1000" value="0" aria-label="Spol">
+    <span id="plLeft">0:00</span>
+  </div>
+  <div class="plBtns">
+    <button id="plPrev" class="ib big" title="Forrige kapitel" aria-label="Forrige kapitel">⏮</button>
+    <button id="plBack" class="ib big" title="15 sek. tilbage" aria-label="15 sekunder tilbage">↺15</button>
+    <button id="plPlay" class="playBtn" aria-label="Afspil">▶</button>
+    <button id="plFwd" class="ib big" title="30 sek. frem" aria-label="30 sekunder frem">30↻</button>
+    <button id="plNext" class="ib big" title="Næste kapitel" aria-label="Næste kapitel">⏭</button>
+  </div>
+  <div id="plMore" class="plMore" hidden>
+    <div class="setRow">
+      <span>Tempo</span><button id="plRate" class="btn">1×</button>
+      <span>Sove-timer</span>
+      <select id="plSleep">
+        <option value="0">Fra</option><option value="5">5 min</option><option value="15">15 min</option>
+        <option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option>
+        <option value="chap">Kapitlets slutning</option>
+      </select>
+      <span id="plSleepLeft" class="hint"></span>
+    </div>
+    <label class="check" id="plFollowRow"><input id="plFollow" type="checkbox" checked> Vis teksten til det kapitel, jeg lytter til</label>
+    <ol id="plList" class="tocList"></ol>
+  </div>
+  <audio id="audio" preload="metadata"></audio>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="bibliotek.js"></script>
+<script src="lydmeta.js"></script>
+<script src="laeser.js"></script>
+</body>
+</html>

@@ -22,6 +22,15 @@ Scanneren finder selv det første værktøj, der er til rådighed:
 - **Windows-pc:** dobbeltklik på `lydbog/lav_lydbog.bat`. Det starter lydbog-værktøjet og åbner scanneren på `http://localhost:8765`. Lydbogen laves med Microsofts gratis danske stemmer (Christel eller Jeppe) som én M4B med kapitler plus en MP3 pr. kapitel i *Dokumenter › Mona Tool › Lydbøger*. Bruger du scanneren på GitHub Pages i stedet, finder den også værktøjet, så længe vinduet er åbent (tryk *Tillad*, hvis browseren spørger om adgang til lokalt netværk).
 - **iPhone eller anden mobil:** start værktøjet på pc'en med `python -m mona_lydbog --server --lan` og åbn den adresse, det viser, på mobilen (samme wifi). Lydbogen laves på pc'en og hentes til mobilen.
 
+## Læs og lyt (indbygget læser og afspiller)
+Tryk **📚 Læs og lyt** øverst, eller **📖 Åbn i læseren** efter scanningen. Så skal du ikke bruge andre apps.
+- **Bibliotek:** Tilføj e-bøger (EPUB) og lydbøger (MP3-filer, ét kapitel pr. fil, eller én M4B med kapitler). Lydbogen kobles selv til e-bogen med samme titel. Du kan også trykke *➕ Lyd* ved en bog.
+- **Læser:** Indholdsfortegnelse (☰), tekststørrelse, lys/sepia/mørk og skrifttype (Aa). Appen husker, hvor du er nået til.
+- **Læs højt (🗣):** Enheden læser teksten op med sin egen stemme, også uden net. Mangler der en dansk stemme, står der hvordan du tilføjer en.
+- **Lydbogsafspiller:** Afspil/pause, 15 sek. tilbage, 30 sek. frem, kapitler, tempo 0,75–2×, sove-timer. Virker fra låseskærmen. *Lyt herfra* starter lyden ved det kapitel, du læser, og teksten følger med, når lyden skifter kapitel.
+
+Bøger og lydfiler gemmes kun på enheden (i browseren). Lydbøger fylder meget, så slet dem i biblioteket (🗑), når du er færdig.
+
 ## Start på Windows
 Hent **MonaTool-Setup.exe** under [Releases](https://github.com/spookenb-dotcom/Mona-Tool/releases) og dobbeltklik på den. Installationen er på dansk, kræver ikke administrator, og Python og ffmpeg følger med. Bagefter åbner *Mona Tool* i Start-menuen scanneren i sit eget vindue med *Lav lydbog* klar. Viser Windows "Windows beskyttede din pc", så tryk *Flere oplysninger* og *Kør alligevel*. Se `windows/` for hvordan installeren bygges.
 
@@ -41,6 +50,9 @@ Mobilen skal hente appen fra en webadresse (https). Når den er lagt online, kan
 - `epub.js` – tekstoprydning, afsnit/kapitler og EPUB-bygning
 - `ocrtext.js`, `ordliste.js` – retter danske OCR-fejl, fjerner sidetal og sidehoveder og finder kapitler
 - `test/ocrtext.test.js` – test (kør `node test/ocrtext.test.js`)
+- `laeser.html`, `laeser.css`, `laeser.js` – læser og lydbogsafspiller
+- `bibliotek.js` – bibliotek på enheden (bruges af både scanner og læser)
+- `lydmeta.js` – læser titel, forside og kapitler fra MP3/M4B
 - `sw.js`, `manifest.json`, `icons/` – gør det til en installerbar app, der virker offline
 
 Skæve fotos rettes ud, og mørke eller ujævnt belyste sider gøres sort/hvide før genkendelse. Sider med lav sikkerhed markeres med ⚠, så du ved, hvilke du skal tage om. Knappen ✂️ ved hver side retter hjørner og drejer billedet bagefter.

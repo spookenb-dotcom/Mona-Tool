@@ -11,7 +11,10 @@
 </head>
 <body>
 <header>
-  <h1>Mona Tool</h1>
+  <div class="headRow">
+    <h1>Mona Tool</h1>
+    <a class="navLink" href="laeser.html">📚 Læs og lyt</a>
+  </div>
   <p>Fotografér bogsider, få teksten genkendt og gem bogen som e-bog (EPUB).</p>
 </header>
 
@@ -68,6 +71,7 @@
     <label class="check"><input id="rmNums" type="checkbox" checked> Fjern sidetal og sidehoveder</label>
     <div class="row">
       <button id="epub" class="btn primary">📘 Lav e-bog (EPUB)</button>
+      <button id="toReader" class="btn primary">📖 Åbn i læseren</button>
       <button id="txt" class="btn">Gem som tekst</button>
       <button id="clear" class="btn danger">Ryd alt</button>
     </div>
@@ -177,6 +181,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="bibliotek.js"></script>
 <script src="imgproc.js"></script>
 <script src="batch.js"></script>
 <script src="epub.js"></script>
