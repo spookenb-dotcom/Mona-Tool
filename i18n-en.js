@@ -555,6 +555,24 @@
     'Mona – handelsbetingelser': 'Mona – terms of sale',
     'Privatlivspolitik': 'Privacy policy',
     'Handelsbetingelser': 'Terms of sale',
+    // ---------- Min konto: overblik og faner ----------
+    '📚 Mit bibliotek': '📚 My library',
+    '📷 Scan en bog': '📷 Scan a book',
+    '📖 Læs {t}': '📖 Read {t}',
+    'Emner': 'Topics',
+    'Indstillinger': 'Settings',
+    'Login': 'Login',
+    'Sprog': 'Language',
+    'Kontakt': 'Contact',
+    'Data og privatliv': 'Data and privacy',
+    'Slet min konto': 'Delete my account',
+    'Du er logget ud.': 'You are logged out.',
+    'Tryk på en bog for at læse den. Den åbner i læseren, hvor den også kan læses højt.': 'Tap a book to read it. It opens in the reader, where it can also be read aloud.',
+    'Anbefalingerne bygger på de emner, du har valgt. Tryk på et emne for at vælge det eller fravælge det. Det gemmes med det samme.': 'Your recommendations are based on the topics you choose. Tap a topic to select or deselect it. It is saved straight away.',
+    'Den stemme, der læser dine bøger højt. Tryk på Prøv for at høre den.': 'The voice that reads your books aloud. Tap Try to hear it.',
+    'Din konto, din gratis serie og dit abonnement følger med, når du logger ind på en anden enhed med samme e-mail.': 'Your account, your free series and your subscription come with you when you log in on another device with the same e-mail.',
+    'Sletter du kontoen, stopper et løbende abonnement, og dine valg og din gratis serie slettes fra serveren. Dine scannede bøger ligger kun på din enhed og bliver ikke slettet.': 'If you delete the account, any running subscription stops, and your choices and your free series are deleted from the server. Your scanned books are only on your device and are not deleted.',
+    'Sletter du kontoen, forsvinder dine valg og din gratis serie, men ikke dine scannede bøger, som altid kun ligger på din enhed.': 'If you delete the account, your choices and your free series disappear, but not your scanned books, which are always only on your device.',
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = EN; else root.MONA_EN = EN;
 })(typeof window !== 'undefined' ? window : globalThis);

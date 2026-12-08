@@ -70,7 +70,7 @@
   async function laesBog(knap) {
     const s = KAT.SERIER.find(x => x.id === knap.dataset.laes);
     const st = document.querySelector(`[data-status="${s.id}"]`);
-    const vis = t => { if (st) st.textContent = t; };
+    const vis = t => { if (st) st.textContent = t; else besked(t); };
     knap.disabled = true;
     try {
       const id = await window.MonaSerier.aabn(s, Number(knap.dataset.nr), { smagsproeve: !!knap.dataset.smag, status: vis });
@@ -154,7 +154,7 @@
       if (server && !loggetInd) return visLogin({ tilstand: 'opret', email: $('#oEmail').value.trim(), navn: $('#oNavn').value.trim() });
       fuldfoerOprettelse();
     };
-    $('#oFaerdig').onclick = visKonto;
+    $('#oFaerdig').onclick = () => { visKonto(); visFane('serier'); scrollTo(0, 0); };
     visTrin(1);
   }
 
@@ -242,6 +242,13 @@
     const premium = K.erPremium(k), plan = K.plan(k);
     $('#kNavn').textContent = k.navn || T('læser');
     $('#kEmail').textContent = k.email || '';
+    $('#kAvatar').textContent = ((k.navn || '').trim()[0] || '★').toUpperCase();
+    $('#kAvatar').classList.toggle('premium', premium);
+    visGratisKnap(k);
+    $('#kSlet').textContent = T(server && loggetInd ? 'Slet min konto' : 'Slet konto på denne enhed');
+    $('#kSletTekst').textContent = T(server && loggetInd
+      ? 'Sletter du kontoen, stopper et løbende abonnement, og dine valg og din gratis serie slettes fra serveren. Dine scannede bøger ligger kun på din enhed og bliver ikke slettet.'
+      : 'Sletter du kontoen, forsvinder dine valg og din gratis serie, men ikke dine scannede bøger, som altid kun ligger på din enhed.');
     visLoginStatus(k);
     $('#kPlan').textContent = k.operator ? '★ Operator' : premium ? '★ ' + K.PLANER.premium.navn : T('Gratis');
     $('#kPlan').classList.toggle('premium', premium);
@@ -274,6 +281,43 @@
       : T(server && loggetInd ? 'Din konto, serie og dit abonnement følger dig allerede, når du logger ind. Synkronisering af selve bøgerne kommer senere.'
         : 'Prototype: der er endnu ingen server at synkronisere med. Valget huskes til den er klar.');
     $('#kSync').onchange = () => { const kk = K.hent(); kk.sync = $('#kSync').checked; K.gem(kk); };
+  }
+
+  // Genvej øverst: læs første bog i den gratis serie.
+  function visGratisKnap(k) {
+    const knap = $('#kLaesGratis'), s = KAT.SERIER.find(x => x.id === k.gratisSerie), b = s && (s.boeger || [])[0];
+    knap.hidden = !b; if (!b) return;
+    knap.textContent = T('📖 Læs {t}', { t: s.titel });
+    knap.dataset.laes = s.id; knap.dataset.nr = b.nr;
+  }
+
+  // ---------- Faner ----------
+  const FANER = ['serier', 'emner', 'stemme', 'premium', 'indstillinger'];
+  const GAMLE = { stemmer: 'stemme', boeger: 'serier' }; // gamle links (konto.html#stemmer) virker stadig
+  function faneFraHash() { const h = location.hash.slice(1); return FANER.includes(h) ? h : GAMLE[h] || null; }
+  function visFane(navn, { rul } = {}) {
+    if (!FANER.includes(navn)) navn = 'serier';
+    document.querySelectorAll('.faner [data-fane]').forEach(a => {
+      const valgt = a.dataset.fane === navn;
+      a.classList.toggle('valgt', valgt); a.setAttribute('aria-selected', valgt); a.tabIndex = valgt ? 0 : -1;
+    });
+    document.querySelectorAll('.fane[data-fane]').forEach(f => { f.hidden = f.dataset.fane !== navn; });
+    if (!$('#konto').hidden && location.hash.slice(1) !== navn) history.replaceState(null, '', location.pathname + location.search + '#' + navn);
+    if (rul) { const n = $('.faner'); if (n && n.getBoundingClientRect().top < 0) n.scrollIntoView({ block: 'start' }); }
+  }
+  function startFaner() {
+    const nav = $('.faner');
+    nav.onclick = e => { const a = e.target.closest('[data-fane]'); if (!a) return; e.preventDefault(); visFane(a.dataset.fane, { rul: true }); };
+    nav.onkeydown = e => { // piletaster mellem fanerne
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const i = FANER.indexOf(faneFraHash() || 'serier'), n = FANER[(i + (e.key === 'ArrowRight' ? 1 : FANER.length - 1)) % FANER.length];
+      visFane(n); nav.querySelector(`[data-fane="${n}"]`).focus();
+    };
+    window.addEventListener('hashchange', () => { const f = faneFraHash(); if (f && !$('#konto').hidden) visFane(f, { rul: true }); });
+    document.querySelectorAll('#kSprog [data-sprog]').forEach(b => {
+      const valgt = b.dataset.sprog === UI; b.classList.toggle('primary', valgt); b.setAttribute('aria-pressed', valgt);
+      b.onclick = () => { if (!valgt && window.MonaI18n) MonaI18n.setLang(b.dataset.sprog); };
+    });
   }
 
   function visSerier(k) {
@@ -329,18 +373,24 @@
   }
 
   function visLoginStatus(k) {
-    const boks = $('#kLogin');
-    if (!server) { boks.innerHTML = ''; return; }
+    const boks = $('#kLogin'), advar = $('#kLoginAdvar');
+    advar.innerHTML = '';
+    if (!server) { boks.innerHTML = `<p class="hint">${T('Kontoen gemmes kun på denne enhed, indtil Mona får en server.')}</p>`; return; }
     if (loggetInd) {
-      boks.innerHTML = `<p class="hint">${T('Logget ind som')} <strong>${esc(k.email || '')}</strong> · <a href="#" id="kLogUd">${T('Log ud')}</a></p>`;
-      $('#kLogUd').onclick = async e => {
-        e.preventDefault(); await S.logUd().catch(() => {}); loggetInd = false;
+      boks.innerHTML = `<p>${T('Logget ind som')} <strong data-noi18n>${esc(k.email || '')}</strong></p>
+        <p class="hint">${T('Din konto, din gratis serie og dit abonnement følger med, når du logger ind på en anden enhed med samme e-mail.')}</p>
+        <button class="btn" id="kLogUd">${T('Log ud')}</button>`;
+      $('#kLogUd').onclick = async () => {
+        await S.logUd().catch(() => {}); loggetInd = false;
         const kk = K.hent(); if (kk) { kk.server = false; kk.operator = false; kk.plan = 'gratis'; kk.premiumTil = null; kk.kilde = null; K.gem(kk); }
-        visKonto();
+        visKonto(); visFane('serier'); besked(T('Du er logget ud.'));
       };
     } else {
-      boks.innerHTML = `<p class="kAdvar">${T('Kontoen er kun gemt på denne enhed.')} <button class="btn" id="kGem">${T('Log ind eller gem kontoen')}</button></p>`;
-      $('#kGem').onclick = () => visLogin({ tilstand: 'gem', email: k.email, navn: k.navn });
+      const knap = id => `<button class="btn primary" id="${id}">${T('Log ind eller gem kontoen')}</button>`;
+      boks.innerHTML = `<p class="hint">${T('Kontoen er kun gemt på denne enhed.')}</p>` + knap('kGem');
+      advar.innerHTML = `<p class="kAdvar"><span>${T('Kontoen er kun gemt på denne enhed.')}</span> ${knap('kGem2')}</p>`;
+      const gem = () => visLogin({ tilstand: 'gem', email: k.email, navn: k.navn });
+      $('#kGem').onclick = gem; $('#kGem2').onclick = gem;
     }
   }
 
@@ -438,6 +488,8 @@
   }
 
   async function start() {
+    const operatorLink = location.hash === '#operator';
+    startFaner();
     $('#lSend').onclick = sendKode;
     $('#lLogInd').onclick = bekraeftKode;
     $('#lKode').onkeydown = e => { if (e.key === 'Enter') bekraeftKode(); };
@@ -457,10 +509,10 @@
       } catch (e) { besked(T('Kunne ikke kontakte serveren. Viser kontoen, som den sidst var gemt på enheden.'), true); }
     }
     visKonto();
+    visFane(faneFraHash() || (new URLSearchParams(location.search).get('betaling') ? 'premium' : 'serier'));
     const status = new URLSearchParams(location.search).get('betaling');
     if (status && server) efterBetaling(status);
-    if (location.hash === '#operator') visOperatorKort();
-    if (location.hash === '#premium' && !$('#konto').hidden) setTimeout(() => $('#premium').scrollIntoView(), 50);
+    if (operatorLink) visOperatorKort();
   }
   start();
 })();
