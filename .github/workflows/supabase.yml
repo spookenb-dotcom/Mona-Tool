@@ -19,7 +19,8 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-      PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      # Projektets id er ikke hemmeligt (det står også i config.js).
+      PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF || 'aasxuryxuzojzieqfsld' }}
       INDHOLD_REPO: ${{ secrets.INDHOLD_REPO }}
     steps:
       - uses: actions/checkout@v4
@@ -35,10 +36,14 @@ jobs:
           APP_URL: ${{ secrets.APP_URL }}
         run: |
           mangler=""
-          for n in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD PROJECT_REF STRIPE_SECRET_KEY STRIPE_PRIS_MAANED STRIPE_PRIS_AAR APP_URL; do
+          for n in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD PROJECT_REF; do
             [ -z "${!n}" ] && mangler="$mangler $n"
           done
           if [ -n "$mangler" ]; then echo "::error::Disse hemmeligheder mangler i GitHub:$mangler"; exit 1; fi
+          # Stripe kan komme bagefter: login og bøger virker uden. Betaling virker først, når de er sat.
+          for n in STRIPE_SECRET_KEY STRIPE_PRIS_MAANED STRIPE_PRIS_AAR APP_URL; do
+            [ -z "${!n}" ] && echo "::warning::$n mangler. Betaling virker først, når Stripe er sat op (OPSAETNING.md trin 3)."
+          done
           [ -z "$STRIPE_WEBHOOK_SECRET" ] && echo "::warning::STRIPE_WEBHOOK_SECRET mangler. Kør igen, når webhooken er oprettet i Stripe (trin 5)."
           true
       - name: Forbind til projektet
@@ -56,14 +61,15 @@ jobs:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: |
-          args="STRIPE_SECRET_KEY=$STRIPE_SECRET_KEY STRIPE_PRIS_MAANED=$STRIPE_PRIS_MAANED STRIPE_PRIS_AAR=$STRIPE_PRIS_AAR APP_URL=$APP_URL"
+          args=""
+          for n in STRIPE_SECRET_KEY STRIPE_PRIS_MAANED STRIPE_PRIS_AAR APP_URL; do [ -n "${!n}" ] && args="$args $n=${!n}"; done
           [ -n "$STRIPE_WEBHOOK_SECRET" ] && args="$args STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET"
           if [ -n "$AZURE_SPEECH_KEY" ] && [ -n "$AZURE_SPEECH_REGION" ]; then
             args="$args AZURE_SPEECH_KEY=$AZURE_SPEECH_KEY AZURE_SPEECH_REGION=$AZURE_SPEECH_REGION"
           else
             echo "::warning::AZURE_SPEECH_KEY/AZURE_SPEECH_REGION mangler. Premium-stemmerne virker først, når de er sat (OPSAETNING.md, trin 6)."
           fi
-          supabase secrets set --project-ref "$PROJECT_REF" $args
+          if [ -n "$args" ]; then supabase secrets set --project-ref "$PROJECT_REF" $args; else echo "Ingen nøgler at gemme endnu."; fi
       - name: Læg serverfunktionerne op
         run: supabase functions deploy --project-ref "$PROJECT_REF" --yes
       # Bøgerne: fra et privat indholdsrepo, hvis INDHOLD_REPO er sat (anbefalet ved lancering), ellers fra serier/ her.
@@ -78,7 +84,10 @@ jobs:
         if: ${{ inputs.boeger }}
         run: |
           kilde=serier; [ -d indhold/serier ] && kilde=indhold/serier
-          SUPABASE_SERVICE_ROLE_KEY=$(supabase projects api-keys --project-ref "$PROJECT_REF" -o json | jq -r '.[] | select(.name=="service_role") | .api_key')
+          noegler=$(supabase projects api-keys --project-ref "$PROJECT_REF" -o json --reveal 2>/dev/null || supabase projects api-keys --project-ref "$PROJECT_REF" -o json)
+          echo "Nøgletyper: $(echo "$noegler" | jq -c '[.[] | {name, type}]')"
+          # Nye projekter har en "secret"-nøgle (sb_secret_…); ældre har "service_role".
+          SUPABASE_SERVICE_ROLE_KEY=$(echo "$noegler" | jq -r '[.[] | select(.type=="secret" or .name=="service_role") | .api_key | select(. != null and (startswith("sb_secret_") or startswith("ey")))][0] // empty')
           [ -z "$SUPABASE_SERVICE_ROLE_KEY" ] && { echo "::error::Kunne ikke hente service-nøglen"; exit 1; }
           echo "::add-mask::$SUPABASE_SERVICE_ROLE_KEY"
           SUPABASE_URL="https://$PROJECT_REF.supabase.co" SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" \

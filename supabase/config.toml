@@ -14,3 +14,14 @@ otp_expiry = 3600
 # Stripe kalder webhooken uden Supabase-login. Signaturen tjekkes i koden i stedet.
 [functions.stripe-webhook]
 verify_jwt = false
+
+# Funktionerne tjekker selv login (auth.getUser), så den gamle JWT-kontrol slås fra.
+# Den kan afvise de nye nøgler (sb_publishable_…) og nye login-tokens.
+[functions.betaling-checkout]
+verify_jwt = false
+[functions.betaling-portal]
+verify_jwt = false
+[functions.slet-konto]
+verify_jwt = false
+[functions.stemme]
+verify_jwt = false
