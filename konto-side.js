@@ -212,10 +212,11 @@
       await S.gemProfil(K.tilServerProfil(k)).catch(e => besked(e.message, true));
       await synk(); return visKonto();
     }
-    // Ny bruger, som endnu ikke har valgt serie: fortsæt oprettelsen fra trin 2.
+    // Ny bruger, som endnu ikke har valgt serie: fortsæt oprettelsen fra trin 1 (navn er udfyldt),
+    // så 18+-fluebenet ikke springes over. Ellers kan hede-skyderen ikke komme over 2.
     $('#oNavn').value = (data && data.profil && data.profil.navn) || $('#oNavn').value;
     $('#oEmail').value = data ? data.email : '';
-    startOprettelse(); visTrin(2);
+    startOprettelse();
   }
   // Hent profil og adgang fra serveren og læg dem i den lokale konto (som også virker uden net).
   async function synk(data) {
