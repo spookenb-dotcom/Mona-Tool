@@ -8,13 +8,21 @@ export function miljoe(navn: string): string {
   return v;
 }
 
-export const stripe = new Stripe(miljoe('STRIPE_SECRET_KEY'), {
+// Stripe-nøglen kan mangle, indtil betaling er sat op; så fejler kun betalingsfunktionerne.
+export const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || 'sk_mangler', {
   httpClient: Stripe.createFetchHttpClient(),
 });
 export const kryptering = Stripe.createSubtleCryptoProvider();
 
 /** Klient med service-nøglen. Den omgår RLS, så den bruges kun på serveren. */
-export const admin: SupabaseClient = createClient(miljoe('SUPABASE_URL'), miljoe('SUPABASE_SERVICE_ROLE_KEY'), {
+// Nye projekter har nøglen i SUPABASE_SECRET_KEYS (JSON); den gamle SUPABASE_SERVICE_ROLE_KEY bruges, hvis den findes.
+function serviceNoegle(): string {
+  const gammel = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (gammel) return gammel;
+  try { const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}'); if (k.default) return k.default; } catch (_) { /* ingen */ }
+  throw new Error('Serverens hemmelige nøgle mangler (SUPABASE_SECRET_KEYS).');
+}
+export const admin: SupabaseClient = createClient(miljoe('SUPABASE_URL'), serviceNoegle(), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
