@@ -35,6 +35,11 @@ Bliver den afbrudt, kan du bare køre samme kommando igen: færdige bidder genbr
 |---|---|---|---|---|
 | `edge` (standard) | Christel (kvinde), Jeppe (mand) | Ava, Andrew (multilingual) | Gratis | Ja |
 | `piper` | talesyntese (mand, kun én) | Amy, Ryan | Gratis | Kun første gang |
+| `azure` | Christel, Jeppe | Ava, Andrew | ca. 15 $ pr. mio. tegn (500.000 gratis/md) | Ja |
+
+`edge` bruger en uofficiel adgang og må kun bruges privat. Til alt, der sælges, brug `azure` (Microsofts officielle API):
+opret en *Speech*-ressource i Azure-portalen, og sæt `AZURE_SPEECH_KEY` og `AZURE_SPEECH_REGION` (fx `westeurope`) som miljøvariabler.
+`python -m mona_lydbog "bog.epub" --motor azure`
 
 ## Tekstfiler fra scanning
 Kapitler findes ud fra linjer som `Kapitel 3`, `Chapter IV`, `Del 2`, `Forord`, `Prolog` eller `# Titel`.
