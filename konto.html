@@ -13,9 +13,15 @@
 <link rel="stylesheet" href="konto.css">
 </head>
 <body>
-<header>
-  <h1><a href="index.html" class="hjem">Mona</a></h1>
-  <p>Din konto, dine serier og dine stemmer.</p>
+<header class="kHead">
+  <div class="headRow">
+    <h1><a href="index.html" class="hjem">Mona</a></h1>
+    <nav class="kNav" aria-label="Mona">
+      <a class="navLink" href="index.html">📷 Scanner</a>
+      <a class="navLink" href="laeser.html">📚 Læs og lyt</a>
+    </nav>
+  </div>
+  <div class="kUnder"><p>Min konto</p><span data-langbtn></span></div>
 </header>
 
 <main>
@@ -38,7 +44,7 @@
     <h2 id="lTitel">Log ind</h2>
     <p id="lTekst"></p>
     <label>E-mail <input id="lEmail" type="email" autocomplete="email" placeholder="navn@eksempel.dk"></label>
-    <div class="row"><button class="btn" id="lSend">Send kode</button></div>
+    <div class="row"><button class="btn" id="lSend">Send e-mail</button></div>
     <div id="lKodeBoks" hidden>
       <label>Kode fra e-mailen <input id="lKode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"></label>
       <div class="row"><button class="btn primary" id="lLogInd">Log ind</button></div>
@@ -90,62 +96,101 @@
     </div>
   </section>
 
-  <!-- Kontoen -->
+  <!-- Kontoen: øverst et overblik, derunder faner, så man ikke skal rulle gennem det hele -->
   <div id="konto" hidden>
-    <section class="card">
-      <div class="kTop">
-        <div><h2>Hej, <span id="kNavn"></span></h2><p class="hint" id="kEmail"></p></div>
+    <section class="kHero">
+      <div class="kHeroTop">
+        <div class="kAvatar" id="kAvatar" aria-hidden="true"></div>
+        <div class="kHeroNavn">
+          <h2>Hej, <span id="kNavn" data-noi18n></span></h2>
+          <p class="kHeroEmail" id="kEmail" data-noi18n></p>
+        </div>
         <span id="kPlan" class="planMaerke"></span>
       </div>
-      <p id="kStatus"></p>
-      <div id="kLogin"></div>
-    </section>
-
-    <section class="card">
-      <h2>Mine serier</h2>
-      <div id="kSerier" class="serier"></div>
-    </section>
-
-    <section class="card">
-      <h2>Anbefalet til dig</h2>
-      <div id="kAnbefalet"></div>
-    </section>
-
-    <section class="card">
-      <h2>Mine emner og hede</h2>
-      <p class="hint">Anbefalingerne bygger på de emner, du har valgt.</p>
-      <div id="kOrd"></div>
-      <label class="check"><input type="checkbox" id="kVoksen"> Jeg er fyldt 18 år</label>
-      <div id="kHede" class="hedeVaelger"></div>
-      <div id="kGemPraefBoks" class="samtykke" hidden>
-        <label class="check"><input type="checkbox" id="kGemPraef"> Gem mine emner og hede-valg på min konto</label>
-        <p class="hint">Følsomme oplysninger. Uden flueben ligger de kun på denne enhed, og fjerner du fluebenet, slettes de fra serveren med det samme.</p>
+      <p id="kStatus" class="kHeroStatus"></p>
+      <div id="kLoginAdvar"></div>
+      <div class="kGenveje">
+        <button type="button" class="btn primary" id="kLaesGratis" hidden></button>
+        <a class="btn" href="laeser.html">📚 Mit bibliotek</a>
+        <a class="btn" href="index.html">📷 Scan en bog</a>
       </div>
     </section>
 
-    <section class="card" id="stemmer">
-      <h2>Stemme til lydbøger</h2>
-      <div id="kStemmer" class="stemmer"></div>
-      <p class="hint" id="kStemmeHint"></p>
-    </section>
+    <nav class="faner" role="tablist" aria-label="Min konto">
+      <a role="tab" href="#serier" data-fane="serier"><span class="fIkon" aria-hidden="true">📖</span><span>Serier</span></a>
+      <a role="tab" href="#emner" data-fane="emner"><span class="fIkon" aria-hidden="true">💡</span><span>Emner</span></a>
+      <a role="tab" href="#stemme" data-fane="stemme"><span class="fIkon" aria-hidden="true">🔊</span><span>Stemme</span></a>
+      <a role="tab" href="#premium" data-fane="premium"><span class="fIkon" aria-hidden="true">★</span><span>Abonnement</span></a>
+      <a role="tab" href="#indstillinger" data-fane="indstillinger"><span class="fIkon" aria-hidden="true">⚙️</span><span>Indstillinger</span></a>
+    </nav>
 
-    <section class="card" id="premium">
-      <h2>Abonnement</h2>
-      <div class="planer" id="kPlaner"></div>
-      <p class="hint" id="kDemoHint"></p>
-    </section>
+    <div class="fane" role="tabpanel" data-fane="serier">
+      <section class="card">
+        <h2>Mine serier</h2>
+        <p class="hint">Tryk på en bog for at læse den. Den åbner i læseren, hvor den også kan læses højt.</p>
+        <div id="kSerier" class="serier"></div>
+      </section>
+      <section class="card">
+        <h2>Anbefalet til dig</h2>
+        <div id="kAnbefalet"></div>
+      </section>
+    </div>
 
-    <section class="card">
-      <h2>Synkronisering</h2>
-      <label class="check"><input type="checkbox" id="kSync"> Synkronisér bøger og lydbøger mellem mobil og pc</label>
-      <p class="hint" id="kSyncHint"></p>
-    </section>
+    <div class="fane" role="tabpanel" data-fane="emner" hidden>
+      <section class="card">
+        <h2>Mine emner og hede</h2>
+        <p class="hint">Anbefalingerne bygger på de emner, du har valgt. Tryk på et emne for at vælge det eller fravælge det. Det gemmes med det samme.</p>
+        <div id="kOrd"></div>
+        <label class="check"><input type="checkbox" id="kVoksen"> Jeg er fyldt 18 år</label>
+        <div id="kHede" class="hedeVaelger"></div>
+        <div id="kGemPraefBoks" class="samtykke" hidden>
+          <label class="check"><input type="checkbox" id="kGemPraef"> Gem mine emner og hede-valg på min konto</label>
+          <p class="hint">Følsomme oplysninger. Uden flueben ligger de kun på denne enhed, og fjerner du fluebenet, slettes de fra serveren med det samme.</p>
+        </div>
+      </section>
+    </div>
 
-    <section class="card">
-      <h2>Data</h2>
-      <p class="hint" data-i18n>Sletter du kontoen, forsvinder dine valg og din gratis serie, men ikke dine scannede bøger, som altid kun ligger på din enhed. <a href="privatliv.html">Privatlivspolitik</a> · <a href="handelsbetingelser.html">Handelsbetingelser</a></p>
-      <button class="btn danger" id="kSlet">Slet konto på denne enhed</button>
-    </section>
+    <div class="fane" role="tabpanel" data-fane="stemme" hidden>
+      <section class="card" id="stemmer">
+        <h2>Stemme til lydbøger</h2>
+        <p class="hint">Den stemme, der læser dine bøger højt. Tryk på Prøv for at høre den.</p>
+        <div id="kStemmer" class="stemmer"></div>
+        <p class="hint" id="kStemmeHint" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <div class="fane" role="tabpanel" data-fane="premium" hidden>
+      <section class="card" id="premiumKort">
+        <h2>Abonnement</h2>
+        <div class="planer" id="kPlaner"></div>
+        <p class="hint" id="kDemoHint"></p>
+      </section>
+    </div>
+
+    <div class="fane" role="tabpanel" data-fane="indstillinger" hidden>
+      <section class="card">
+        <h2>Login</h2>
+        <div id="kLogin"></div>
+      </section>
+      <section class="card">
+        <h2>Sprog</h2>
+        <div class="row" id="kSprog" data-noi18n>
+          <button type="button" class="btn" data-sprog="en" lang="en">English</button>
+          <button type="button" class="btn" data-sprog="da" lang="da">Dansk</button>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Synkronisering</h2>
+        <label class="check"><input type="checkbox" id="kSync"> Synkronisér bøger og lydbøger mellem mobil og pc</label>
+        <p class="hint" id="kSyncHint"></p>
+      </section>
+      <section class="card">
+        <h2>Data og privatliv</h2>
+        <p class="hint" id="kSletTekst">Sletter du kontoen, forsvinder dine valg og din gratis serie, men ikke dine scannede bøger, som altid kun ligger på din enhed.</p>
+        <p class="kLinks"><a href="privatliv.html">Privatlivspolitik</a> · <a href="handelsbetingelser.html">Handelsbetingelser</a> · <a href="mailto:kontakt@thesocialblanket.dk">Kontakt</a></p>
+        <button class="btn danger" id="kSlet">Slet konto på denne enhed</button>
+      </section>
+    </div>
   </div>
 </main>
 
