@@ -8,6 +8,10 @@ on:
         description: "Opdatér også databasen (tabeller og regler)"
         type: boolean
         default: true
+      funktioner:
+        description: "Opdatér serverfunktioner og nøgler (slå fra for kun at lægge bøger op)"
+        type: boolean
+        default: true
       boeger:
         description: "Læg seriernes bøger op (hele bøger bag login, smagsprøver offentligt)"
         type: boolean
@@ -52,6 +56,7 @@ jobs:
         if: ${{ inputs.database }}
         run: supabase db push --include-all
       - name: Gem nøgler på serveren
+        if: ${{ inputs.funktioner }}
         env:
           POLAR_ACCESS_TOKEN: ${{ secrets.POLAR_ACCESS_TOKEN }}
           POLAR_WEBHOOK_SECRET: ${{ secrets.POLAR_WEBHOOK_SECRET }}
@@ -73,9 +78,11 @@ jobs:
           supabase secrets set --project-ref "$PROJECT_REF" $args
           echo "Polar-miljø: $POLAR_ENV" >> "$GITHUB_STEP_SUMMARY"
       - name: Læg serverfunktionerne op
+        if: ${{ inputs.funktioner }}
         run: supabase functions deploy --project-ref "$PROJECT_REF" --yes
       # Stripe er skiftet ud med Polar: fjern den gamle webhook-funktion og de gamle nøgler, hvis de findes.
       - name: Ryd op efter Stripe
+        if: ${{ inputs.funktioner }}
         run: |
           supabase functions delete stripe-webhook --project-ref "$PROJECT_REF" --yes 2>/dev/null || true
           supabase secrets unset --project-ref "$PROJECT_REF" --yes STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET STRIPE_PRIS_MAANED STRIPE_PRIS_AAR 2>/dev/null || true
