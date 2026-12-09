@@ -208,3 +208,4 @@ header.medKonto > .langBtn{grid-column:3;grid-row:1;float:none;margin:0;align-se
 .kontaktKnapper{display:flex;flex-wrap:wrap;gap:.5rem}
 .kontaktKnapper .btn{border-radius:999px}
 .infoLinks{text-align:center;margin:.2rem 0 .8rem;font-size:.92rem}
+#kontoVisning .kHero + .kInfo{margin-top:1rem}
