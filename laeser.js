@@ -171,7 +171,33 @@ async function renderLibrary() {
     };
     ul.appendChild(li);
   }
+  // Bøger fra kontoen, som endnu ikke er hentet til denne enhed (læst på en anden enhed).
+  const fjerne = window.MonaSync ? MonaSync.fjerne() : [];
+  for (const r of fjerne) {
+    const s = MonaKatalog.SERIER.find(x => x.id === r.serie), info = (s.boeger || []).find(b => b.nr === r.nr);
+    if (!info) continue;
+    const li = $('#bookTpl').content.firstElementChild.cloneNode(true);
+    li.classList.add('fjern');
+    const cov = li.querySelector('.cover');
+    cov.innerHTML = `<span class="omslag" style="--s:${s.farve}"><canvas data-omslag="${s.id}"></canvas><span></span></span>`;
+    cov.querySelector('.omslag > span').textContent = s.titel;
+    li.querySelector('.btitle').textContent = MonaSerier.bogTitel(s, r.nr, { meta: { titel: info.titel } }, r.smagsproeve);
+    li.querySelector('.bauthor').textContent = '';
+    const pct = r.pos && r.pos.pct != null ? ' · ' + T('{p} % af bogen', { p: r.pos.pct }) : '';
+    li.querySelector('.bprog').textContent = T('☁️ Fra din konto') + pct;
+    ['.listen', '.addA', '.del'].forEach(sel => li.querySelector(sel).remove());
+    const aabn = async () => {
+      li.querySelector('.bprog').textContent = T('Henter bogen …');
+      try { const id = await MonaSync.aabn(r, t => { li.querySelector('.bprog').textContent = t; }); openBook(id, 'read'); }
+      catch (e) { li.querySelector('.bprog').textContent = T('Bogen kunne ikke åbnes: {e}. Kræver internet første gang.', { e: e.message }); }
+    };
+    cov.onclick = aabn; li.querySelector('.read').onclick = aabn;
+    ul.appendChild(li);
+  }
+  $('#empty').hidden = books.length + fjerne.length > 0;
 }
+// Når kontoen er hentet (eller ændret på en anden enhed), opdateres listen.
+addEventListener('mona-sync', () => { if (!$('#libView').hidden) renderLibrary(); });
 
 async function addEpubs(files) {
   for (const f of files) {
@@ -220,7 +246,9 @@ async function addAudio(files, bookId) {
 // ================= Læser =================
 let cur = null;       // {meta (bog fra biblioteket), epub (åbnet), spineIdx, pos}
 const prefs = Object.assign({ size: 112, theme: 'lys', font: 'serif', lh: 1.65, ttsRate: 1, ttsVoice: '' }, JSON.parse(localStorage.getItem('mona-laeser') || '{}'));
-function savePrefs() { localStorage.setItem('mona-laeser', JSON.stringify(prefs)); applyPrefs(); }
+function savePrefs() { localStorage.setItem('mona-laeser', JSON.stringify(prefs)); applyPrefs(); dispatchEvent(new CustomEvent('mona-laeser-prefs')); }
+// Indstillinger hentet fra kontoen (en anden enhed)
+addEventListener('mona-indstillinger', () => { try { Object.assign(prefs, JSON.parse(localStorage.getItem('mona-laeser') || '{}')); } catch (e) { /* */ } applyPrefs(); });
 function applyPrefs() {
   const r = document.documentElement.style;
   r.setProperty('--r-size', prefs.size + '%'); r.setProperty('--r-lh', prefs.lh);
@@ -677,6 +705,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && cur
 
 applyPrefs();
 (async () => {
+  // Vent kort på kontoen, så en bog åbner, hvor du kom til på den anden enhed.
+  if (window.MonaSync) await Promise.race([MonaSync.klar, new Promise(r => setTimeout(r, 2500))]);
   const m = location.hash.match(/bog=([\w-]+)/);
   if (m && await Lib.get(m[1])) openBook(m[1], /lyt=1/.test(location.hash) ? 'listen' : 'read'); else showLibrary();
 })();

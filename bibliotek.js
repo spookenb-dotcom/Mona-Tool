@@ -31,9 +31,13 @@
     put: b => tx('books', 'readwrite', s => s.put(b)),
     async remove(id) { await tx('books', 'readwrite', s => s.delete(id)); await tx('pos', 'readwrite', s => s.delete(id)); },
     getPos: id => tx('pos', 'readonly', s => s.get(id)).then(p => p || {}),
-    async setPos(id, patch) {
-      const p = Object.assign(await api.getPos(id), patch, { sidst: Date.now() }); // sidst: til "Fortsæt med at læse"
-      await tx('pos', 'readwrite', s => s.put(p, id)); return p;
+    // sidst: hvornår positionen sidst blev ændret ("Fortsæt med at læse" og synkronisering).
+    // stille: ændringen kommer fra serveren og skal ikke sendes tilbage.
+    async setPos(id, patch, { stille } = {}) {
+      const p = Object.assign(await api.getPos(id), { sidst: Date.now() }, patch);
+      await tx('pos', 'readwrite', s => s.put(p, id));
+      if (!stille) root.dispatchEvent(new CustomEvent('mona-pos', { detail: { id } }));
+      return p;
     },
     // Find bog med samme titel (bruges når scanner eller lydbog tilføjes til en eksisterende bog)
     async findByTitle(title) {

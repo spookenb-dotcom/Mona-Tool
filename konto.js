@@ -8,9 +8,9 @@
 
   const PLANER = {
     gratis: { id: 'gratis', navn: 'Gratis', pris: 0, bogGraense: 3,
-      fordele: ['Telefonens eller computerens egen stemme', '3 e-bøger om måneden', 'Én novelleserie gratis', 'Alt gemmes på enheden'] },
+      fordele: ['Telefonens eller computerens egen stemme', '3 e-bøger om måneden', 'Én novelleserie gratis', 'Fortsæt hvor du slap på mobil og pc'] },
     premium: { id: 'premium', navn: 'Mona Plus', pris: 49, interval: 'måned', prisAar: 399, bogGraense: Infinity,
-      fordele: ['Premium AI-stemmer (naturlig dansk oplæsning)', 'Ubegrænset antal e-bøger og lydbøger', 'Synkronisering mellem mobil og pc', 'Alle novelleserier'] },
+      fordele: ['Premium AI-stemmer (naturlig dansk oplæsning)', 'Ubegrænset antal e-bøger og lydbøger', 'Alle novelleserier'] },
   };
   // Priserne er besluttet (9. dec. 2026). De rigtige priser står i Polar; ret begge steder, hvis de ændres.
 

@@ -51,6 +51,7 @@
   const MonaServer = {
     aktiv,
     bruger,
+    klient, // til synkronisering (sync.js)
     // Sender en e-mail med en 6-cifret kode (og et link). Opretter brugeren, hvis e-mailen er ny.
     async sendKode(email, navn) {
       const sb = await klient();

@@ -110,3 +110,4 @@ body.reading{background:var(--r-bg);color:var(--r-fg)}
 .tilfoej summary{cursor:pointer;font-weight:600;color:var(--g)}
 .tilfoej[open] summary{margin-bottom:.6rem}
 .lib .book .addA{display:none}
+.lib .book .cover .omslag{width:100%;height:100%;border-radius:0;box-shadow:none}

@@ -308,11 +308,12 @@
     visStemmer(k);
     visPlaner(k);
 
-    $('#kSync').checked = premium && !!k.sync; $('#kSync').disabled = !premium;
-    $('#kSyncHint').textContent = !premium ? T('Kræver {p}.', { p: K.PLANER.premium.navn })
-      : T(server && loggetInd ? 'Din konto, serie og dit abonnement følger dig allerede, når du logger ind. Synkronisering af selve bøgerne kommer senere.'
-        : 'Prototype: der er endnu ingen server at synkronisere med. Valget huskes til den er klar.');
-    $('#kSync').onchange = () => { const kk = K.hent(); kk.sync = $('#kSync').checked; K.gem(kk); };
+    // Synkronisering sker automatisk, når man er logget ind (sync.js).
+    const kanSynk = server && loggetInd && (!(window.MonaSync && MonaSync.KUN_PLUS) || premium);
+    $('#kSyncHint').textContent = kanSynk
+      ? T('✓ Til. Hvor langt du er i hver bog, de serier du har begyndt på, og læserens tekst, farver og sprog følger med på alle enheder, hvor du er logget ind med samme e-mail. Dine egne scannede e-bøger og lydfiler bliver på den enhed, hvor du lagde dem ind.')
+      : !server || !loggetInd ? T('Log ind på begge enheder med samme e-mail, så følger din læsning med.')
+        : T('Kræver {p}.', { p: K.PLANER.premium.navn });
     $('#kPlusKort').hidden = premium;
     anvend(aktuelFane());
   }
@@ -374,6 +375,27 @@
       med.sort((x, y) => (y.p.sidst || 0) - (x.p.sidst || 0) || (y.b.added || 0) - (x.b.added || 0));
       if (med.length) ({ b: bog, p: pos } = med[0]);
     } catch (e) { /* intet bibliotek på enheden */ }
+    // En bog læst på en anden enhed (kun på kontoen), som er nyere end den seneste her.
+    const fjern = window.MonaSync ? MonaSync.fjerne().slice().sort((a, b) => Date.parse(b.opdateret) - Date.parse(a.opdateret))[0] : null;
+    if (fjern && (!bog || Date.parse(fjern.opdateret) > (pos.sidst || 0))) {
+      const s = KAT.SERIER.find(x => x.id === fjern.serie), info = s && (s.boeger || []).find(b => b.nr === fjern.nr);
+      if (info) {
+        const pct = fjern.pos && fjern.pos.pct != null ? Math.max(0, Math.min(100, fjern.pos.pct)) : null;
+        boks.hidden = false;
+        boks.innerHTML = `<div class="fOmslag omslag" style="--s:${s.farve}"><canvas data-omslag="${s.id}" role="img" aria-label="${esc(s.titel)}"></canvas><span>${esc(s.titel)}</span></div>
+          <div class="fInfo"><p class="fOver">${T('Fortsæt med at læse')}</p>
+          <strong data-noi18n>${esc(window.MonaSerier.bogTitel(s, fjern.nr, { meta: { titel: info.titel } }, fjern.smagsproeve))}</strong>
+          <span class="hint">${T('☁️ Fra din anden enhed')}</span>
+          ${pct != null ? `<div class="fBar"><i style="width:${pct}%"></i></div><span class="hint">${T('{p} % af bogen', { p: pct })}</span>` : ''}
+          <div class="row"><button class="btn primary" id="fFjernLaes">${T('📖 Læs')}</button></div><p class="hint" id="fFjernStatus"></p></div>`;
+        $('#fFjernLaes').onclick = async e => {
+          e.target.disabled = true;
+          try { const id = await MonaSync.aabn(fjern, t => { $('#fFjernStatus').textContent = t; }); location.href = 'laeser.html#bog=' + id; }
+          catch (err) { $('#fFjernStatus').textContent = T('Bogen kunne ikke åbnes: {e}. Kræver internet første gang.', { e: err.message }); e.target.disabled = false; }
+        };
+        return;
+      }
+    }
     const gratis = k && KAT.SERIER.find(x => x.id === k.gratisSerie), gb = gratis && (gratis.boeger || [])[0];
     if (!bog && !gb) { boks.hidden = true; return; }
     boks.hidden = false;
@@ -396,6 +418,8 @@
         <p class="hint laesStatus" data-status="${gratis.id}"></p></div>`;
     }
   }
+
+  addEventListener('mona-sync', () => { if (!$('#bibVisning').hidden) visFortsaet(K.hent()); });
 
   // Arket med en series detaljer (åbnes ved tryk på et omslag).
   let arkKort = {};
