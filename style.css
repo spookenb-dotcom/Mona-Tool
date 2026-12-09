@@ -2,6 +2,9 @@
 :root{--g:#82304e;--bg:#fbf5f4;--card:#fff;--line:#ecd9db}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
+a{color:var(--g)}
+input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:var(--g)}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:#222}
 header{background:var(--g);color:#fff;padding:1rem 1.2rem}
 header h1{margin:0;font-size:1.5rem}

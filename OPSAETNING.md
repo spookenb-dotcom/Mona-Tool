@@ -196,9 +196,19 @@ Brugere kan ikke selv sætte operator (databasen tillader kun serveren at ændre
 - [ ] **Moms**: en enkeltmandsvirksomhed skal momsregistreres, når salget forventes at overstige 50.000 kr. på 12 måneder
       (virk.dk). Priserne i appen er inkl. 25 % moms. Polar er merchant of record og afregner selv moms af salget til forbrugere (også i andre EU-lande); din indtægt er udbetalingen fra Polar. Spørg revisor, hvordan den bogføres.
 - [ ] **Databehandleraftaler**: Supabase ([supabase.com/legal/dpa](https://supabase.com/legal/dpa)), Polar ([polar.sh/legal/privacy](https://polar.sh/legal/privacy)) og Microsoft Azure ([Microsoft Products and Services DPA](https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA), gælder automatisk).
-- [ ] **Polar live** (kræver godkendelse fra ejeren): på [polar.sh](https://polar.sh/dashboard/the-social-blanket) oprettes de samme
-      to produkter, kundeportal-indstillinger, et nyt token og en ny webhook. Skift GitHub-hemmelighederne
-      `POLAR_ACCESS_TOKEN`, `POLAR_PRODUKT_MAANED`, `POLAR_PRODUKT_AAR`, `POLAR_WEBHOOK_SECRET`, sæt `POLAR_ENV` til `production`, og kør workflowet.
+- [ ] **Polar live** (kræver godkendelse fra ejeren). Sandbox-testen bestod 9. dec. 2026 (årskort med 100 %-kode, webhook og Premium virkede).
+      1. På [polar.sh](https://polar.sh/dashboard/the-social-blanket): opret *Mona Plus – måned* (49 kr./md, abonnement) og
+         *Mona Plus – år* (399 kr., engangskøb), begge i DKK inkl. moms. Notér de to produkt-id'er.
+      2. *Settings → Developers*: nyt token uden udløb med disse rettigheder: checkouts:write, customer_sessions:write,
+         subscriptions:write, customers:write, products:read (eller alle).
+      3. *Settings → Webhooks*: endpoint `https://aasxuryxuzojzieqfsld.supabase.co/functions/v1/polar-webhook`, format *Raw*,
+         hændelserne order.paid og subscription.created/updated/active/canceled/uncanceled/revoked/past_due. Kopiér hemmeligheden.
+      4. I [Supabase → Edge Functions → Secrets](https://supabase.com/dashboard/project/aasxuryxuzojzieqfsld/functions/secrets):
+         ret `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRODUKT_MAANED`, `POLAR_PRODUKT_AAR` og sæt `POLAR_ENV` = `production`.
+         (Workflowet kopierer GitHub-hemmeligheder over disse, medmindre det køres med *funktioner* slået fra.
+         Ret derfor også GitHub-hemmelighederne, eller slet dem.)
+      5. Køb selv månedsabonnementet med et rigtigt kort, tjek at Mona Plus tændes, opsig i kundeportalen, og refundér i Polar.
+      6. Fjern 100 %-koden MONATEST i sandbox, hvis testere ikke skal bruge den mere (den virker aldrig i live).
 - [ ] **Hele bøger væk fra det offentlige repo** (se *Bøger bag login*).
 - [ ] **Azure-stemmer** sat op (se *Premium-stemmer*). ElevenLabs-stemmen i appen er ikke koblet på endnu; skjul den eller
       opret en betalt ElevenLabs-plan, før den sælges.
@@ -218,6 +228,7 @@ Brugere kan ikke selv sætte operator (databasen tillader kun serveren at ændre
   tilbage, sletter databasen dem med det samme.
 - **Supabase Storage**: seriebøgerne (ingen persondata). **Stemmeforbrug**: antal tegn pr. bruger pr. måned.
 - **Microsoft Azure (EU)**: tekst, der læses op med en premium-stemme. Behandles kun, gemmes ikke.
+- **GitHub Pages** (hjemmesiden og appens filer): IP-adresser i GitHubs serverlogs. Ingen sporings-cookies.
 - **Polar** (merchant of record, bruger Stripe til kortbetalingen): betaling, kort og kvitteringer. Mona ser aldrig kortdata.
   Ordrer og kvitteringer bliver hos Polar i 5 år (bogføringsloven), også når en konto slettes.
 
