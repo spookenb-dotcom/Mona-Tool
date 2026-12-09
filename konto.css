@@ -201,3 +201,10 @@ header.medKonto > .langBtn{grid-column:3;grid-row:1;float:none;margin:0;align-se
 .kTestkode summary{cursor:pointer;color:var(--g);font-weight:600}
 .kTestkode input{text-transform:uppercase;letter-spacing:.08em}
 .kTestkode .btn{width:100%;margin-top:.4rem}
+/* Kontakt, Om os, Ansvarsfraskrivelse */
+.fane .tekstside h2{font:700 1.3rem Georgia,serif;margin:.2rem 0 .7rem}
+.fane .tekstside h3{font-size:1rem;margin:1.2rem 0 .3rem;color:var(--g)}
+.fane .tekstside p{line-height:1.6}
+.kontaktKnapper{display:flex;flex-wrap:wrap;gap:.5rem}
+.kontaktKnapper .btn{border-radius:999px}
+.infoLinks{text-align:center;margin:.2rem 0 .8rem;font-size:.92rem}

@@ -268,7 +268,7 @@
 
   function visKonto() {
     const k = K.hent();
-    if (!k) return aktuelFane() === 'bibliotek' ? anvend('bibliotek') : startOprettelse();
+    if (!k) return aktuelFane() === 'bibliotek' || INFO.includes(aktuelFane()) ? anvend(aktuelFane()) : startOprettelse();
     $('#opret').hidden = true;
     const premium = K.erPremium(k), plan = K.plan(k);
     $('#kNavn').textContent = k.navn || T('læser');
@@ -330,7 +330,8 @@
   // ---------- Visninger ----------
   // Bibliotek (forsiden, kan ses uden konto) og Konto med underpunkter. Hash-adresserne er de samme som før,
   // så fx Polars konto.html?betaling=ok#premium og gamle links (#serier, #stemmer) stadig virker.
-  const FANER = ['bibliotek', 'konto', 'emner', 'stemme', 'premium', 'indstillinger'];
+  const FANER = ['bibliotek', 'konto', 'kontakt', 'om', 'ansvar', 'emner', 'stemme', 'premium', 'indstillinger'];
+  const INFO = ['kontakt', 'om', 'ansvar']; // kan ses uden konto
   const GAMLE = { stemmer: 'stemme', boeger: 'bibliotek', serier: 'bibliotek', '': 'bibliotek', operator: 'konto' };
   function faneFraHash() { const h = location.hash.slice(1); return FANER.includes(h) ? h : (h in GAMLE ? GAMLE[h] : null); }
   function aktuelFane() { return faneFraHash() || 'bibliotek'; }
@@ -338,11 +339,17 @@
     const k = K.hent(), bib = navn === 'bibliotek';
     $('#bibVisning').hidden = !bib;
     if (bib) {
-      $('#kontoVisning').hidden = true; $('#opret').hidden = true; $('#login').hidden = true;
+      $('#kontoVisning').hidden = true; $('#opret').hidden = true; $('#login').hidden = true; $('#infoLinks').hidden = true;
       visSerier(k || GAEST); visFortsaet(k);
       return;
     }
-    if (!k) { $('#kontoVisning').hidden = true; if ($('#opret').hidden && $('#login').hidden) startOprettelse(); return; }
+    $('#infoLinks').hidden = true;
+    if (INFO.includes(navn)) { // Kontakt, Om os og Ansvarsfraskrivelse: også uden konto
+      $('#opret').hidden = true; $('#login').hidden = true; $('#kontoVisning').hidden = false; $('#kMenuSide').hidden = true;
+      document.querySelectorAll('.fane[data-fane]').forEach(f => { f.hidden = f.dataset.fane !== navn; });
+      return;
+    }
+    if (!k) { $('#kontoVisning').hidden = true; $('#infoLinks').hidden = false; if ($('#opret').hidden && $('#login').hidden) startOprettelse(); return; }
     if (!$('#login').hidden) return; // midt i et login: bliv der
     $('#opret').hidden = true; $('#kontoVisning').hidden = false;
     $('#kMenuSide').hidden = navn !== 'konto';
