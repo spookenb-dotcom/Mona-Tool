@@ -10,7 +10,7 @@ før du selv skifter til live (trin 8).
 |---|---|---|
 | Login og database | [Supabase](https://supabase.com), servere i EU (Frankfurt) | Gratis til test. Ca. 25 $/md (Pro) når der er rigtige kunder, fordi gratisprojekter sættes på pause efter en uge uden brug |
 | Betaling | [Polar](https://polar.sh) som *merchant of record*: Polar sælger på vores vegne, opkræver og afregner EU-moms og sender kvitteringer | Intet fast. Gebyr pr. betaling, se [polar.sh/pricing](https://polar.sh/pricing) |
-| E-mail med login-koder | one.com SMTP (`send.one.com`, port 465) fra kontakt@thesocialblanket.dk | Med i webhotellet |
+| E-mail med login-koder | one.com SMTP (`send.one.com`, port 465) fra support@thesocialblanket.dk | Med i webhotellet |
 | Domæne | Fx .dk via en dansk udbyder | Ca. 50–100 kr./år |
 
 Sådan hænger det sammen:
@@ -60,8 +60,8 @@ Appen kan ikke selv give sig Premium. Det sker kun, når Polar har bekræftet be
    dit Supabase-team, og kun få i timen. Test med din egen e-mail.
 5. **Før rigtige brugere** skal mails sendes fra eget domæne. Mona bruger one.com's mailserver
    ([dashboard → Authentication → SMTP](https://supabase.com/dashboard/project/aasxuryxuzojzieqfsld/auth/smtp)):
-   - *Enable custom SMTP*: til. Afsender `kontakt@thesocialblanket.dk`, navn `Mona`.
-   - Host `send.one.com`, port `465`, brugernavn `kontakt@thesocialblanket.dk`, adgangskode = postkassens adgangskode
+   - *Enable custom SMTP*: til. Afsender `support@thesocialblanket.dk`, navn `Mona`. (kontakt@ er et alias uden adgangskode og kan ikke logge ind på SMTP.)
+   - Host `send.one.com`, port `465`, brugernavn `support@thesocialblanket.dk`, adgangskode = postkassens adgangskode
      (tastes kun i dashboardet, aldrig i chat eller i repoet).
    - Gem, og hæv derefter *Rate limits → Emails sent per hour* (standard er lav), fx til 30.
    - Test: log ind med en e-mail, der ikke er med i Supabase-teamet. Kommer mailen ikke, se
@@ -189,7 +189,7 @@ Brugere kan ikke selv sætte operator (databasen tillader kun serveren at ændre
 - [ ] **Domæne**: køb det i firmaets navn (CVR 46900006). Sæt det op under GitHub → Settings → Pages → *Custom domain*
       (udbyderen skal have en CNAME-linje til `spookenb-dotcom.github.io`). Opdatér *Site URL*, *Redirect URLs* (trin 2)
       og `APP_URL` (trin 4), og kør workflowet igen.
-- [ ] **Egen e-mailafsender** (trin 2.5): one.com SMTP med kontakt@thesocialblanket.dk.
+- [ ] **Egen e-mailafsender** (trin 2.5): one.com SMTP med support@thesocialblanket.dk (virker, testet 9. dec. 2026).
 - [ ] **Handelsbetingelser og privatlivspolitik**: udfyld felterne i `[klammer]` i `handelsbetingelser.html` og `privatliv.html`
       (adresse, kontakt-e-mail, dato, e-mailudbyder, loft for premium-stemmer). Få dem gerne læst igennem. Skabelonerne er ikke juridisk rådgivning.
 - [x] **Priser**: 49 kr./md og 399 kr./år er besluttet (9. dec. 2026). Ændrer du dem senere, så ret dem i Polar og i `konto.js` (`PLANER`) og handelsbetingelserne.
