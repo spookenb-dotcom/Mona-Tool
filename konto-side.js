@@ -208,8 +208,8 @@
     $('#lTitel').textContent = T(tilstand === 'opret' ? 'Bekræft din e-mail' : tilstand === 'gem' ? 'Gem din konto' : 'Log ind');
     $('#lTekst').textContent = T(tilstand === 'opret'
       ? 'Vi har sendt en e-mail til dig. Tryk på linket i den for at oprette kontoen.'
-      : tilstand === 'gem' ? 'Få et login-link på e-mail. Så gemmes din konto, din gratis serie og dit abonnement, og du kan logge ind på andre enheder.'
-        : 'Skriv din e-mail, så sender vi et login-link. Du skal ikke huske nogen adgangskode.');
+      : tilstand === 'gem' ? 'Få en login-kode på e-mail. Så gemmes din konto, din gratis serie og dit abonnement, og du kan logge ind på andre enheder.'
+        : 'Skriv din e-mail, så sender vi en 6-cifret kode. Du skal ikke huske nogen adgangskode.');
     $('#lEmail').value = email || $('#lEmail').value || '';
     $('#lKodeBoks').hidden = true; $('#lKode').value = ''; $('#lFejl').textContent = '';
     $('#lEmail').dataset.navn = navn || '';
@@ -221,7 +221,7 @@
     $('#lSend').disabled = true; $('#lFejl').textContent = T('Sender kode …');
     try {
       await S.sendKode(email, $('#lEmail').dataset.navn || undefined);
-      $('#lKodeBoks').hidden = false; $('#lFejl').textContent = T('Vi har sendt en e-mail til {e}. Tryk på linket i den for at logge ind. Står der en kode, kan du også skrive den her. Tjek også spam.', { e: email });
+      $('#lKodeBoks').hidden = false; $('#lFejl').textContent = T('Vi har sendt en 6-cifret kode til {e}. Skriv den her for at logge ind. Kommer den ikke, så tjek spam.', { e: email });
       $('#lKode').focus();
     } catch (e) { $('#lFejl').textContent = e.message; }
     finally { $('#lSend').disabled = false; }
