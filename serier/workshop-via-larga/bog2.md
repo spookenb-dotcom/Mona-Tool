@@ -41,7 +41,7 @@ On the last day of August they finished the chapel. A Madonna and Child on the a
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Plague returned to Florence in the summer of 1497. That May, Pope Alexander VI excommunicated Savonarola, but the friar continued to preach. Fresco painting, with pigments applied to fresh, wet lime plaster one day's section at a time, was the main technique for wall paintings in Renaissance Italy. Fra Filippo Lippi, who painted the Madonna on the cover, was one of the great Florentine painters of the generation before Botticelli. Tommaso and Niccolò are invented.
 
@@ -69,7 +69,7 @@ The Dominicans went back to San Marco through streets full of jeering people. So
 
 ![savonarola]
 
-> **What it was like**
+> **Historical Notes**
 >
 > On 7 April 1498 a "trial by fire" was arranged in the Piazza della Signoria between a Franciscan and Savonarola's follower Fra Domenico da Pescia. After hours of arguments, about clothing, a crucifix and whether Domenico could carry the consecrated Host into the fire, a rainstorm broke and the ordeal was called off. The crowd, which had waited all day for a miracle, turned against Savonarola. The portrait of Savonarola was painted by Fra Bartolomeo, a painter who became a friar under his influence.
 
@@ -111,7 +111,7 @@ Late that night, the friar gave himself up. They led him out of San Marco throug
 
 ![dom]
 
-> **What it was like**
+> **Historical Notes**
 >
 > On Palm Sunday, 8 April 1498, a mob attacked the convent of San Marco. Its defenders fought back for hours, and there were deaths on both sides. San Marco's bell, nicknamed La Piagnona, rang the alarm. That night Savonarola surrendered with Fra Domenico and Fra Silvestro, and was taken to the Palazzo della Signoria. The convent's walls are covered with frescoes painted decades earlier by the friar-painter Fra Angelico.
 
@@ -157,7 +157,7 @@ In the street outside, in the April sunshine, Piero stood in front of his brothe
 
 Tommaso pulled him into his arms in the middle of the Via Larga, and held on, and over Piero's head he saw Niccolò look away, quickly, and wipe his eyes with a paint-stained hand.
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Officers of the Night prosecuted sodomy in Florence from 1432 to 1502, mostly through anonymous denunciations. Most convictions ended in fines, especially for those who confessed, but punishments could be harsher. Savonarola had demanded much tougher penalties, and after his fall the city's politics and quarrels shifted again. Powerful families could intervene with the magistrates. Messer Agnolo Verzoni and his son are invented.
 
@@ -197,7 +197,7 @@ Niccolò turned from the window and looked at him in the last of the light, and 
 
 ![baal]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Savonarola, Fra Domenico and Fra Silvestro were hanged and burned in the Piazza della Signoria on 23 May 1498, and their ashes were thrown into the Arno from the Ponte Vecchio. A round plaque in the pavement of the square still marks the spot. In the years that followed, Florence became home to Leonardo da Vinci and the young Michelangelo, who carved his David from 1501 to 1504. That, and what becomes of the workshop on Via Larga, is the subject of book 3.
 

@@ -56,7 +56,7 @@ De drak likør og spillede kort til midnat, og Seneca sov på Frederikkes udgave
 
 ![valloe]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Vallø Stift blev oprettet i 1737 af dronning Sophie Magdalene, gift med Christian 6., og indviet i 1738. Det var et såkaldt adeligt jomfrukloster: en stiftelse, der gav ugifte kvinder af adel bolig og en indtægt. Slottet blev bygget om og udvidet i 1736–38 til formålet. Frederikke von Holst og Margrethe Løvenhjelm er opdigtede.
 
@@ -112,7 +112,7 @@ Margrethe så på hende med stor tilfredshed.
 
 »Så opfinder vi det.«
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Vallø Stift blev ledet af en abbedisse af fyrsteligt blod. Den første var dronningens søster, Sophie Caroline af Brandenburg-Kulmbach. I det daglige blev stiftet styret af en dekanesse. Stiftsdamerne levede efter faste regler for påklædning, kirkegang og opførsel, men de havde langt mere frihed end gifte kvinder, som var underlagt deres mand. Fru Gyldensparre og alterkorset er opdigtede.
 
@@ -164,7 +164,7 @@ Frederikke så på hende. Der var noget varmt i brystet, som hun ikke havde et o
 
 ![dronningen-medalje]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > En adelig kvinde i 1700-tallet havde stort set to muligheder: ægteskab eller et liv som ugift, ofte afhængig af sin familie. Jomfruklostre som Vallø gav en tredje mulighed. Ord som "aseksuel" og "aromantisk" fandtes ikke, men kilderne viser, at der også dengang var kvinder, der afviste ægteskab af andre grunde end mangel på friere. Medaljen med dronning Sophie Magdalene er lavet af Johann Carl Hedlinger i 1737, samme år som stiftet blev oprettet.
 
@@ -221,7 +221,7 @@ Frederikke tænkte. »Vi giver ham til dekanessen. Men vi fortæller hende om g�
 »Fordi han græd,« sagde Frederikke. »Og fordi alle her ved, hvordan det er at være fanget.«
 
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > På de store godser i 1700-tallet stod en forvalter for driften og regnskaberne på ejerens vegne. Tyveri fra kirker blev straffet hårdt, men ofte afgjorde godsejere og stiftelser sager i det stille for at undgå skandale. Kortspil om penge var udbredt i alle samfundslag, og spillegæld kunne ødelægge en mand. Hr. Brock og hans historie er opdigtet.
 
@@ -277,7 +277,7 @@ De skrev under begge to. Seneca satte poten i blækket og trådte på papiret, s
 
 »Så er det gyldigt,« sagde Margrethe.
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Vi ved ikke meget om, hvad stiftsdamerne på Vallø følte for hinanden; de efterlod få personlige kilder. Men tætte venskaber mellem ugifte kvinder, der delte hjem og liv, kendes fra mange steder i 1700- og 1800-tallet. I dag ville nogle af dem måske beskrive sig som aseksuelle, aromantiske eller i et "queerplatonisk" forhold. Dronning Sophie Magdalene døde i 1770. Vallø Stift findes stadig i dag.
 

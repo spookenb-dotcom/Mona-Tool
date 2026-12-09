@@ -39,7 +39,7 @@ Instead Amennakht handed the chisel back.
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Deir el-Medina was a walled village on the west bank of the Nile, opposite Thebes (modern Luxor). For more than four hundred years, from about 1550 to 1080 BC, it housed the craftsmen who cut and decorated the royal tombs in the Valley of the Kings, which they called "the Great Place". The workmen were organised in two gangs, "left" and "right", and worked in shifts of ten days. Copper tools were issued by the state and weighed, and the records were kept by the "scribe of the tomb". Amennakht, son of Ipuy, was a real scribe of the tomb under Ramesses III. Hori is invented.
 
@@ -83,7 +83,7 @@ She studied him for a moment. Then she picked up her stone again and went back t
 
 ![ostrakon]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Thousands of ostraca, flakes of limestone and broken pottery used as cheap writing and drawing material, have been found at Deir el-Medina. They include letters, laundry lists, school exercises, love poems and quick sketches, some of them very funny: cats serving mice, animals playing instruments, and caricatures of people. Many draughtsmen's skills were passed down from father to child, and it is likely that some women in the village could read and draw, although we rarely know their names. Tamit and her father are invented.
 
@@ -129,7 +129,7 @@ He watched her walk away with the empty jar, and found that he had stopped writi
 
 ![papyrus]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In year 29 of Ramesses III, usually dated around 1157 BC (dates vary by a few years), the rations of the Deir el-Medina workmen were repeatedly delayed. The workmen stopped work, marched past the guard posts and sat down behind the mortuary temple of Thutmose III, saying "We are hungry". It is the first recorded strike in history. The events were written down by the scribe Amennakht in what is now called the Turin Strike Papyrus. The workmen's words in this chapter are a free retelling of what the papyrus records.
 
@@ -169,7 +169,7 @@ And then he thought, quite clearly, as if someone had said it aloud: *Paneb lend
 
 ![meissel]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Ancient Egypt had no coins until very late in its history. Prices were counted in weights of metal, especially copper, measured in deben (about 91 grams) and kite (a tenth of a deben), but goods were usually exchanged directly: grain for cloth, oil for a mirror, a goat for a bed. Records from Deir el-Medina show the workmen buying, selling and lending among themselves, and quarrelling about it, often in great detail. Some court cases from the village concern stolen tools.
 
@@ -235,7 +235,7 @@ Far off in the dark, on the path that led up into the Valley, a single lamp was 
 
 Hori saw it, and Tamit saw him see it, and neither of them said a word.
 
-> **What it was like**
+> **Historical Notes**
 >
 > The real Paneb was a foreman at Deir el-Medina a little before the strike, and a famous troublemaker: a long complaint against him, now in the British Museum, accuses him of theft, violence and taking stone from the royal tombs. Our Paneb borrows only his name and his reputation. Tomb robbery became a serious problem in the Valley of the Kings in the century after Ramesses III. That is the subject of book 2.
 

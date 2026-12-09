@@ -72,7 +72,7 @@ Elna stod på fortovet i sin grønne silkekjole og mærkede nattevinden på sin 
 
 ![wivel]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Restaurant Wivel lå på Vesterbrogade ved indgangen til Tivoli og var et af 1920'ernes populære steder i København. Jazzen kom til Danmark i begyndelsen af 1920'erne og blev mødt med begejstring af de unge og forargelse hos mange ældre. Danske kvinder fik stemmeret ved grundlovsændringen den 5. juni 1915. Kort hår, korte kjoler og dansen charleston blev symboler på "den moderne kvinde". Elna, Freddy og Viggo er opdigtede.
 
@@ -124,7 +124,7 @@ Viggo grinede. »Så siger du, at du ikke har bestemt dig endnu.«
 
 ![jazzorkester]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Mange danske købmænd tjente store formuer under 1. verdenskrig, hvor Danmark var neutralt og kunne handle med begge sider. De blev kaldt "gullaschbaroner". I 1920'erne mødtes unge fra vidt forskellige samfundslag i byens jazzklubber og dansesteder. Forhold med flere partnere fandtes, også dengang, men de blev holdt skjult. Billedet viser et amerikansk jazzorkester fra 1921, den slags musik, der kom til København.
 
@@ -180,7 +180,7 @@ Elna satte sig på gulvet og begyndte at grine, så tårerne løb.
 
 ![oesterbrogade]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > I 1920'erne kom mange unge kvinder ud på arbejdsmarkedet som kontordamer, ekspeditricer og telefonistinder. De tjente egne penge og fik en ny frihed, men løn og muligheder var langt dårligere end mændenes, og gifte kvinder blev ofte afskediget. Billedet af Østerbrogade er malet af Paul Fischer i 1918 og viser byen, som den så ud lige før jazzårene.
 
@@ -216,7 +216,7 @@ Men ikke i dag. I dag var det søndag morgen, og den var fælles.
 
 ![vesterbrogade]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Seksualitet blev diskuteret mere åbent i 1920'erne end før. Psykologer og forfattere skrev om fri kærlighed, og i storbyer som Berlin, Paris og København levede nogle mennesker i forhold, der brød med ægteskabets normer. Det skete næsten altid i det skjulte. Sex mellem mænd var stadig strafbart i Danmark indtil 1933, og for Viggo og Freddy var det farligt at blive opdaget.
 
@@ -280,7 +280,7 @@ Ingen svarede. Men de gik hjem gennem den sovende by, arm i arm i arm, og sneen 
 
 Fire år senere skulle verden falde sammen. Men det vidste de ikke endnu.
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Arrangerede ægteskaber i borgerskabet var stadig almindelige i 1920'erne, især når der var formuer på spil. Danmarks økonomi var ustabil i årtiet: i 1922 krakkede Landmandsbanken, landets største bank. Børskrakket i New York i oktober 1929 blev begyndelsen på den store depression, som også ramte Danmark hårdt. Det handler bog 3 om.
 

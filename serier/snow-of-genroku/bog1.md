@@ -29,7 +29,7 @@ He always came at the same time. He always stood at the same end of the stall, t
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In the Genroku era (1688–1704), Edo, now Tokyo, was one of the largest cities in the world, with perhaps a million people. Its streets were full of food sellers, and buckwheat noodles, soba, sold from portable night stalls, were one of the city's favourite late-night meals. Fires were a constant danger in a city built of wood and paper. Honjo was a district on the east bank of the Sumida river where many samurai families had their mansions. Oyuki is invented.
 
@@ -67,7 +67,7 @@ He did not answer. He put down sixteen mon on the board of the stall, exactly, a
 
 ![edo]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In the spring of 1701, Asano Naganori, lord of Akō, attacked the court official Kira Yoshinaka in the corridors of Edo Castle and wounded him. Drawing a sword in the castle was a grave crime. Asano was ordered to commit seppuku, ritual suicide, the same day, and his domain was confiscated. Kira went unpunished. Asano's samurai became ronin. Their leader, Ōishi Kuranosuke, was said to have lived a dissolute life in Kyoto to put Kira's spies off their guard.
 
@@ -107,7 +107,7 @@ He laughed, very softly, for the first time, and something about the sound of it
 
 ![sne]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In the months before the raid, several of the Akō ronin settled in Edo under false names, some of them as merchants and shopkeepers near Kira's mansion, to watch who came and went and to find out the layout of the house. One of them is said to have obtained a plan of the mansion by courting the daughter of a builder who had worked on it. In Edo, a bowl of night soba cost about sixteen mon. Kanzaki Kanbei is invented, though the real ronin included a man named Kanzaki Yogorō.
 
@@ -139,7 +139,7 @@ Then he let go, and bowed, very low, the way a samurai bows, and walked away dow
 
 ![teehus]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The ronin needed to be sure that Kira would be at home on the night of the attack. They learned that he would hold a tea ceremony on the fourteenth day of the twelfth month of Genroku 15, a date that corresponds to 30 January 1703 in our calendar. According to tradition, the information came from a tea master, though accounts differ. The ronin gathered secretly in Edo in the days beforehand. Popular stories say they met at a soba shop before the raid.
 
@@ -189,7 +189,7 @@ Kanbei was the last. He ate standing at the end of the stall, slowly, as he alwa
 
 He paid his sixteen mon, and bowed, and went on with the others towards the temple, and this time he turned round at the end of the street, and raised his hand.
 
-> **What it was like**
+> **Historical Notes**
 >
 > Before dawn on the fifteenth day of the twelfth month of Genroku 15, forty-seven ronin led by Ōishi Kuranosuke attacked Kira's mansion, killed him and carried his head through Edo to the grave of their lord at Sengaku-ji temple. They gave themselves up to the authorities. The shogun's government debated their fate for weeks. Their story, known as Chūshingura, became the most famous tale of loyalty in Japan. What happens to the forty-seven, and to Oyuki and Kanbei, in the weeks after the raid is the subject of book 2.
 

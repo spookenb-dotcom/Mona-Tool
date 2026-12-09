@@ -47,7 +47,7 @@ She laughed, and took his arm, which she had never done in the street before, an
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The summer of 1666 was long, hot and dry. The City of London was a crowded tangle of timber-framed houses with overhanging upper floors, and the warehouses along Thames Street by the river were full of goods that burned easily, such as tallow, oil, pitch, hemp, coal and spirits. Women could run trades in their own right, often as widows or daughters carrying on a family business. Ned, Kit and their shops are invented.
 
@@ -89,7 +89,7 @@ When he turned round, Kit was standing behind him at the top of the hill, with T
 
 She did not cry. He had seen her not cry for forty days, and he knew that face. He put his arm round her, there at the top of the hill in the roaring heat, with Tom pressed between them, and they watched Thames Street burn.
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Great Fire of London began in the early hours of Sunday, 2 September 1666, in the bakery of Thomas Farriner in Pudding Lane. The Lord Mayor, Sir Thomas Bludworth, was called out in the night and famously dismissed the fire, saying a woman could put it out. By the morning, driven by a strong east wind, it had reached the warehouses on Thames Street, and the flammable goods stored there made it impossible to stop. Church bells rung backwards were an old warning of fire.
 
@@ -125,7 +125,7 @@ He looked at her. Her face was black with smoke and her eyes were red and there 
 
 She stared at him. Then, for the first time since Sunday, she smiled.
 
-> **What it was like**
+> **Historical Notes**
 >
 > Thousands of Londoners fled by river, and watermen and carters charged enormous prices. The diarist Samuel Pepys watched from a boat and wrote about the pigeons that would not leave their homes, and about people throwing goods into the river. The north end of London Bridge burned, but a gap left by an earlier fire in 1633 stopped the flames from crossing to Southwark. Refugees camped in the open fields north of the City, at Moorfields and beyond.
 
@@ -157,7 +157,7 @@ The wind had dropped.
 
 ![doed]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Old St Paul's Cathedral burned on the night of Tuesday, 4 September 1666. Wooden scaffolding from repairs caught first, then the roof; the lead melted and ran into the streets, and the books that booksellers had stored in the crypt of St Faith's beneath it burned for days. King Charles II and his brother James, Duke of York, helped direct the firefighting, and sailors blew up houses with gunpowder to make firebreaks. Early on Wednesday the east wind dropped.
 
@@ -209,7 +209,7 @@ She looked at him for a long moment in the lantern light. Then she stood on her 
 
 "Yes," she said. "Now carry Tom home. He's heavier than he looks."
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Great Fire destroyed more than 13,000 houses, 87 parish churches and St Paul's Cathedral, and left perhaps 70,000 to 80,000 people homeless. Only a handful of deaths were recorded, though the true number is unknown. Refugees camped at Moorfields and other fields for weeks. Rebuilding began almost at once, with new laws requiring brick and stone instead of timber, and Christopher Wren designed a new St Paul's and fifty-one new City churches. The rebuilding of London, and Ned and Kit's wedding, are the subject of book 3.
 

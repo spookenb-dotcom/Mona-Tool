@@ -51,7 +51,7 @@ Pieter turned. A very tall young man in a seaman's jersey was looking down at hi
 
 ![belgica]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Belgian Antarctic Expedition sailed from Antwerp on 16 August 1897, led by Lieutenant Adrien de Gerlache. Its ship, the *Belgica*, had been built in Norway as the sealer *Patria*. The crew of nineteen men came from Belgium, Norway, Poland, Romania and the United States. The first mate was the young Norwegian Roald Amundsen, who would later be the first to reach the South Pole. The expedition was partly paid for by public subscription in Belgium. Pieter Claes is invented.
 
@@ -95,7 +95,7 @@ Pieter broke two.
 
 ![gerlache]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The *Belgica* expedition was one of the first truly international scientific expeditions. Its scientific staff included the Polish geologist and oceanographer Henryk Arctowski, the Romanian biologist Emil Racoviță, the Belgian geophysicist Émile Danco and, from Rio de Janeiro, the American doctor Frederick Cook. The language problems on board were real: officers, scientists and crew spoke many different languages, and French and Norwegian were used side by side.
 
@@ -127,7 +127,7 @@ Nansen listened, as cats do, without interrupting. And when Pieter woke up in th
 
 ![nansen]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Frederick Cook, an American doctor and photographer who had been on Robert Peary's Arctic expedition of 1891–92, joined the *Belgica* at Rio de Janeiro. His photographs are among the most important records of the expedition. The ship's cat, named Nansen after the Norwegian explorer Fridtjof Nansen, was a favourite of the crew; how he came aboard is imagined here. Many ships of the time carried cats to keep down rats and for company.
 
@@ -155,7 +155,7 @@ That night at supper there was a disagreement in four languages about whether pe
 
 Pieter laughed until his ribs hurt. And sitting at that crowded table, under the swaying lamp, with the wind howling over the bay and nineteen men from five countries shouting at each other about penguins, he realised that he had not thought about the quay at Antwerp for a week.
 
-> **What it was like**
+> **Historical Notes**
 >
 > The *Belgica* reached Punta Arenas in Chile in December 1897 and spent several weeks surveying the channels and islands of Tierra del Fuego before heading south. Tierra del Fuego, at the southern tip of South America, is a region of mountains, glaciers and stormy seas. Beyond it lies the Drake Passage, one of the roughest stretches of water in the world, between South America and the Antarctic Peninsula.
 
@@ -197,7 +197,7 @@ The cat purred. Below them, the *Belgica* creaked and sighed and went on south, 
 
 ![isen]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In January 1898 the *Belgica* crossed the Drake Passage and reached the Antarctic Peninsula, where the expedition mapped and named many features, including the de Gerlache Strait. Then de Gerlache took the ship south-west into the pack ice. At the beginning of March 1898 the *Belgica* became trapped in the ice of the Bellingshausen Sea. She would drift there for more than a year, and her crew would become the first people to survive a winter in the Antarctic. That is the subject of book 2.
 

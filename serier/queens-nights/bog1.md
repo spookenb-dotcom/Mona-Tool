@@ -51,7 +51,7 @@ Out in the city the printers worked all night.
 
 ![christiansborg]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In September 1770 Johann Friedrich Struensee abolished censorship in Denmark–Norway, and Copenhagen was flooded with pamphlets, many of them bawdy or satirical. Struensee, a German doctor, had come to court as the King's physician, and in the spring of 1770 he became the lover of Queen Caroline Matilda. She was born in 1751, a British princess and sister of George III, so she was only nineteen. King Christian VII suffered from severe mental illness. The Christiansborg of this chapter is the first palace of that name, which burned down in 1794. Sophie Leth and Hans Kjær are invented.
 
@@ -101,7 +101,7 @@ Sophie stood silent. Outside, snow was falling on the city.
 
 ![struensee]
 
-> **What it was like**
+> **Historical Notes**
 >
 > From December 1770 Struensee effectively governed Denmark–Norway through cabinet orders issued in the King's name. He introduced hundreds of reforms. Many were modern and sensible, but they were written in German and pushed through over the heads of the old officials, and that bred hatred. Freedom of the press also meant that attacks on him could be printed. Laurent Duval is invented. The portrait of Struensee was painted by Jens Juel (1745–1802).
 
@@ -145,7 +145,7 @@ Who kissed whom first, none of them could ever agree afterwards. But the night w
 
 ![dronningen]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Princess Louise Augusta was born on 7 July 1771, and it was common knowledge at court that Struensee was her father. The court spent the summer of 1771 at Hirschholm Palace north of Copenhagen, and its free and easy life there was later used against Struensee and the Queen. The palace was demolished in the early nineteenth century. The portrait of Caroline Matilda was painted by Peder Als (1725–1776). Sophie, Hans and Laurent are invented.
 
@@ -187,7 +187,7 @@ On 6 January 1772 the Foot Guards were finally disbanded. Wearing their uniform 
 
 ![kong-christian]
 
-> **What it was like**
+> **Historical Notes**
 >
 > On Christmas Eve, 24 December 1771, the Danish Foot Guards mutinied because Struensee had decided to disband them. The guardsmen shouted "The Guard or discharge" and drove a grenadier regiment out of the Christiansborg courtyard with bayonets. The unrest spread to Kongens Nytorv. Struensee gave in, and the guardsmen were allowed to go home. On 6 January 1772 the Guards were disbanded altogether and their uniform was banned. The episode showed that Struensee's power could be broken.
 
@@ -247,7 +247,7 @@ Laurent looked at her. Then he began to laugh, low and tired.
 
 Behind them the people of the city stormed the houses they called Struensee's, and the glass from the broken windows lay like ice in the streets.
 
-> **What it was like**
+> **Historical Notes**
 >
 > On the night of 16–17 January 1772, after a masked ball at Christiansborg, Struensee was arrested in a coup led by the Queen Dowager Juliane Marie and her son, the Hereditary Prince Frederik. Queen Caroline Matilda was also arrested and taken to Kronborg Castle at Elsinore. In the morning the city cheered, and angry crowds wrecked more than fifty brothels, which they linked with Struensee's rule. Struensee was sentenced to death on 25 April and executed on 28 April 1772. That is the subject of book 2.
 

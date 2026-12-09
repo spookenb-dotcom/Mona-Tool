@@ -59,7 +59,7 @@ Clara thought of the notebook. She thought of the street door locked at half pas
 
 ![rotonde]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In the 1920s Montparnasse, on the Left Bank of Paris, was the meeting place of artists and writers from all over the world. Its cafés, Le Dôme, La Rotonde and Le Select, stayed open late, and the cabaret Le Jockey on the boulevard du Montparnasse was famous for its jazz and dancing. Victor Margueritte's novel *La Garçonne* (1922), about a young woman who lives as freely as a man, sold in huge numbers and caused such a scandal that he was struck off the roll of the Legion of Honour. The bob became the haircut of the modern woman. Clara, Theo and Lucien are invented.
 
@@ -121,7 +121,7 @@ Afterwards they lay on the rug in the light from the street.
 
 ![jazzorkester]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Many African American soldiers and musicians came to France during the First World War, and the regimental bands brought jazz with them. After the war a number stayed in Paris, where they met far less open racism than in the segregated United States. By the mid-1920s jazz was played in clubs across Montmartre and Montparnasse, and American musicians were in great demand. Theo Ashby is an invented character.
 
@@ -173,7 +173,7 @@ Then Theo grinned.
 
 ![expo]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The International Exhibition of Modern Decorative and Industrial Arts was held in Paris from April to October 1925. Its pavilions, built by nations, designers and department stores such as Printemps and Galeries Lafayette, gave the style we now call Art Deco its name.
 
@@ -207,7 +207,7 @@ Towards dawn she lay between them, Theo's arm heavy across her waist and Lucien'
 
 "Good. Write it down. Type it at eighty words a minute. One forgets."
 
-> **What it was like**
+> **Historical Notes**
 >
 > *La Revue Nègre* opened at the Théâtre des Champs-Élysées on 2 October 1925, with a cast and band of African American performers. Its young star, Josephine Baker from St Louis, became one of the most famous entertainers in France almost overnight. The show was both celebrated and criticised, and it made jazz and Black American dance the height of Parisian fashion. Real people such as Josephine Baker appear in this series only as public figures seen from a distance.
 
@@ -249,7 +249,7 @@ Clara put her hands on the keys beside his and played it with him, wrong, and th
 
 Outside, the cafés of Montparnasse were filling up for the night. Somewhere a band was starting. And far away to the south-west, in a long low house among the vines, a young man was standing at a window in his evening clothes, being introduced to a girl with a good name, and thinking about a room on the rue Delambre.
 
-> **What it was like**
+> **Historical Notes**
 >
 > In the 1920s it was common for wealthy French families to arrange or strongly steer their children's marriages, especially when land or a family business was at stake. The Cognac region in the Charente was dominated by family-owned houses, and an heir was expected to marry well and take over. Homosexuality had not been a crime in France since 1791, but social and family pressure could be just as hard to escape.
 

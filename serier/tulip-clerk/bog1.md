@@ -35,7 +35,7 @@ The gentleman was young, very well dressed, with a lace collar and a hat with a 
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In the 1630s the Dutch Republic was the richest country in Europe, with a booming trade, a large middle class and a passion for flowers. Tulips, brought from the Ottoman Empire in the late 1500s, were the most fashionable flowers of all, especially the striped "broken" varieties, which were caused, as we now know, by a virus. In the winter of 1636–37, the price of tulip bulbs rose to extraordinary heights before collapsing in February 1637. The episode is known as tulip mania. Margriet is invented.
 
@@ -83,7 +83,7 @@ Hendrick opened his mouth and shut it again.
 
 ![tulipan]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Most tulip trading in the winter of 1636–37 was in futures: contracts to buy bulbs that were still in the ground and would be delivered when they were lifted in summer. The Dutch called it windhandel, the wind trade, because nothing changed hands but paper. The famous list of goods traded for a single Viceroy bulb comes from a pamphlet written after the crash, and historians think it was exaggerated or invented to make the buyers look foolish.
 
@@ -121,7 +121,7 @@ They watched it together for an hour. Then Abraham Snoeck walked her home, with 
 
 ![haarlem]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Tulip trading took place mostly in taverns, in groups called colleges, with their own rules. Buyers paid small "wine money" fees to the sellers. Haarlem was one of the centres of the trade. Famous varieties included the Viceroy, the Admiral van der Eijck, the General Bol and the Semper Augustus, the most prized of all, of which only a handful of bulbs were said to exist. Painters such as Jacob Marrel and the Haarlem artist Judith Leyster painted tulips in "tulip books" for growers to show buyers.
 
@@ -159,7 +159,7 @@ He stared at her.
 
 ![blomst]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The crash began in Haarlem in the first days of February 1637, when buyers stopped appearing at auctions. Within days the trade had collapsed across the country. On 5 February, just as the panic began, an auction in Alkmaar of bulbs belonging to the orphaned children of a tavern keeper named Wouter Winkel raised about 90,000 guilders, one of the highest sums recorded. Most of the contracts signed that winter were never paid in full.
 
@@ -197,7 +197,7 @@ She looked at the tulip, and then at him, and found to her great surprise that h
 
 "Margriet," she said. "I think, after all this, you had better call me Margriet."
 
-> **What it was like**
+> **Historical Notes**
 >
 > After the crash, the courts and town governments struggled with thousands of unpaid contracts. In 1638 the city of Haarlem ruled that buyers could cancel their contracts by paying a small part of the agreed price. Historians now think that tulip mania did much less damage to the Dutch economy than the pamphlets of the time claimed. The tulip trade continued, at sensible prices, and the Netherlands is still the world's greatest grower of tulips. What Margriet does next, with a notary's office that is not officially hers, is the subject of book 2.
 

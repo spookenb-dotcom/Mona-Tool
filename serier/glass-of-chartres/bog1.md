@@ -35,7 +35,7 @@ He asked a boy for the house of Master Rainaud the glazier. The boy pointed down
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > On the night of 10 June 1194, a fire destroyed most of the cathedral of Chartres and much of the town around it. Only the crypt, the two west towers and the west front with its great portal survived. The cathedral was famous across Europe for its relic, the Sancta Camisa, believed to be the tunic worn by the Virgin Mary at the birth of Christ. Étienne is invented.
 
@@ -69,7 +69,7 @@ He looked round. Aude was standing beside him in the crowd. Her face was wet, an
 
 ![portal]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Sancta Camisa was saved by clergy who took refuge in the crypt during the fire. Its survival was announced as a miracle, and the papal legate, Cardinal Melior of Pisa, used it to persuade the town and the clergy to rebuild. The new cathedral rose remarkably fast. Most of it was built in about thirty years, and the great choir was ready for use by 1221. The west front with its "Royal Portal" and its three windows from around 1150 still survive from the older church.
 
@@ -105,7 +105,7 @@ She jumped, and the brush slipped, and she swore at him in a word that a master 
 
 ![verriere]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Medieval stained glass was made by melting sand with wood ash. Colours came from metal oxides added to the melt: cobalt for blue, copper for red, manganese for purple. The details of faces, hands and folds were painted onto the glass in a brown-black paint called grisaille and fired in a kiln, so that the paint fused to the glass. The pieces were then fitted together with strips of lead and set in iron frames. The deep blue glass of Chartres is still famous. Medieval guilds usually allowed only masters, their sons and their apprentices to practise a trade, but widows and daughters sometimes kept workshops running.
 
@@ -141,7 +141,7 @@ He stopped laughing when he looked up and saw her face. She was watching him lau
 
 ![baker]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The windows of Chartres Cathedral include many that show the trades of the town at the bottom: bakers, butchers, shoemakers, wine merchants, carpenters, furriers, money-changers and others. Historians argue about whether the guilds actually paid for all of them, or whether the clergy put the trades in the windows for other reasons. Today about 150 of the cathedral's medieval windows survive, one of the largest collections of medieval stained glass in the world.
 
@@ -183,7 +183,7 @@ The workshop was dark and smelled of lead and lamp oil and cold glass. Aude lit 
 
 "You'd better," said Aude, and took the candle, and led him up the narrow stairs, and the door closed behind them on the light.
 
-> **What it was like**
+> **Historical Notes**
 >
 > The window known as Notre-Dame de la Belle Verrière, "Our Lady of the Beautiful Window", in the south side of the choir at Chartres, has a central panel of the Virgin and Child made around 1180 that survived the fire of 1194. It was set into a new window, surrounded by angels, in the early 1200s. The blue of its glass is one of the most admired colours in medieval art. Our story moves the setting of the panel a little earlier than it happened. The building of the new cathedral, and what happens when the guild discovers who painted the bakers, is the subject of book 2.
 

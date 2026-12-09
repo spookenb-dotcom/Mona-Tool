@@ -39,7 +39,7 @@ Idris knelt at a desk and wrote, with great care, the opening of the second chap
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Baghdad was founded in 762 as the capital of the Abbasid caliphate. Its centre was a perfectly round walled city with four gates, though the city soon spread far beyond the walls. By the early 800s it was one of the largest cities in the world. Paper, a Chinese invention, had been made in Baghdad since the 790s, and it made books much cheaper than parchment or papyrus. The booksellers' market was a famous centre of learning. Idris is invented.
 
@@ -71,7 +71,7 @@ In the autumn, Abu Yaqub sent for him.
 
 ![bagdad]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Bayt al-Hikma, or House of Wisdom, was a library and centre of translation in Baghdad, supported by the Abbasid caliphs and especially by al-Mamun, who ruled from 813 to 833. Scholars there translated Greek, Persian and Indian works on philosophy, medicine, mathematics and astronomy into Arabic, often by way of Syriac. Muhammad ibn Musa al-Khwarizmi, who worked in Baghdad at this time, wrote the book on calculation from which we get the word "algebra", and his name gave us the word "algorithm".
 
@@ -105,7 +105,7 @@ The chamberlain looked at him for a long time. Then he leaned back.
 
 ![galen]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Hunayn ibn Ishaq (809–873) was a Christian scholar from al-Hira who became the most famous translator of the Abbasid age. He translated many works of Galen, the Greek physician of the 100s AD, into Syriac and Arabic, and he wrote of searching for years for good Greek manuscripts. Al-Mamun is said to have asked the Byzantine emperor for Greek books. Our missing manuscript is invented.
 
@@ -145,7 +145,7 @@ Layla looked at him.
 
 ![papir]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Papermaking spread from China to Samarkand and then to Baghdad in the 700s. Good paper was made from linen rags, beaten to a pulp, formed into sheets on a mould, pressed, dried and polished. Paper sellers in Baghdad were often booksellers and copyists too. Several families of Christian physicians served the Abbasid caliphs for generations, and medicine in Baghdad was a field of great prestige and fierce competition.
 
@@ -185,7 +185,7 @@ Layla picked up a reed pen, and dipped it in the ink, and held it ready over a c
 
 "Show me," she said.
 
-> **What it was like**
+> **Historical Notes**
 >
 > The story of al-Mamun's dream of Aristotle is told by the bookseller Ibn al-Nadim in his great catalogue of books, the Fihrist, written in Baghdad in 987. Gondishapur in Persia was an old centre of medicine. Hunayn ibn Ishaq went on to become the caliph's personal physician and wrote textbooks of his own, especially on the eye. What the House of Wisdom does next, and what Idris and Layla find in the old books, is the subject of book 2.
 

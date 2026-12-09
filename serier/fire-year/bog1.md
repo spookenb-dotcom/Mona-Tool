@@ -37,7 +37,7 @@ But one evening at the end of June, Ned saw him slip a little paper triangle int
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Great Plague of London in 1665 was the last major outbreak of bubonic plague in England. It killed around 100,000 people, perhaps a quarter of the city's population. Every week the parish clerks published the Bills of Mortality, listing the number of burials and their causes. The first cases were recorded in the poor parish of St Giles in the Fields. Apothecaries sold medicines, herbs and "plague waters"; none of them worked. Ned is invented.
 
@@ -83,7 +83,7 @@ She went off down the lane, swinging her basket, and Ned watched her until she t
 
 ![bill]
 
-> **What it was like**
+> **Historical Notes**
 >
 > King Charles II and his court left London in the summer of 1665 and moved to Oxford. Many wealthy citizens, doctors and clergy also fled. The Lord Mayor and some aldermen, and the diarist Samuel Pepys, stayed in the city. Apothecaries were members of the Worshipful Society of Apothecaries, which regulated their trade. Some, like William Boghurst, stayed through the plague and treated the sick, and Boghurst later wrote about what he had seen.
 
@@ -131,7 +131,7 @@ The watchman on his stool spat into the gutter and said nothing at all, and rubb
 
 ![pest]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Under the plague orders of 1665, any house where plague was found was shut up for forty days with all its inhabitants inside, marked with a red cross and the words "Lord have mercy upon us", and guarded by a watchman. Women called searchers were paid to examine the dead and report the cause of death. Many people thought shutting up houses spread the disease among the healthy inside. Nobody yet knew that plague was carried by fleas living on rats.
 
@@ -163,7 +163,7 @@ He sat up very late that night in the back of the shop, by the light of one of K
 
 ![doed]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The plague reached its peak in September 1665, when the Bills of Mortality recorded more than 7,000 deaths in a single week, and the true number was probably higher. The dead were collected at night in carts and buried in mass graves called plague pits. Daniel Defoe's famous book A Journal of the Plague Year, published in 1722, describes the empty streets, the shut-up houses and the dead carts, although Defoe was only about five years old in 1665 and wrote from research and memory.
 
@@ -209,7 +209,7 @@ They walked home through the narrow streets in the dusk, past the shops being sh
 
 The lane was called Pudding Lane.
 
-> **What it was like**
+> **Historical Notes**
 >
 > Deaths from plague fell sharply in the winter of 1665–66, though the disease lingered into the next year. In the early hours of 2 September 1666, a fire broke out in the bakery of Thomas Farriner in Pudding Lane. Driven by a strong east wind, it burned for four days and destroyed most of the medieval City of London, including St Paul's Cathedral and more than 13,000 houses. That is the subject of book 2.
 

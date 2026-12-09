@@ -37,7 +37,7 @@ Sarah Bagley nodded, as if it were the most ordinary story in the world. Perhaps
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Lowell, Massachusetts, was founded in the 1820s as a planned industrial town on the Merrimack River, one of the first in America. Its cotton mills were run on water power and employed mainly young, unmarried women from the farms of New England, called mill girls. They lived in company boarding houses under strict rules and earned wages that, for many, were the first money of their own. By the mid-1830s Lowell had around 15,000 inhabitants. Abby is invented.
 
@@ -71,7 +71,7 @@ And at the end of the first month, Mr. Ward gave her nine dollars and twenty cen
 
 ![vaev]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The working day in the Lowell mills was about twelve or thirteen hours, six days a week, regulated by bells. In the weaving rooms the noise was deafening and the air was kept hot and humid so that the cotton threads would not snap. Women earned roughly two to four dollars a week, from which the company deducted around $1.25 for board and lodging. The boarding houses had curfews at ten o'clock, and the girls were expected to go to church on Sundays.
 
@@ -113,7 +113,7 @@ Eight hundred girls cheered. Abby cheered until her throat hurt.
 
 ![lowell]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In February 1834 the Lowell mills announced a wage cut of about 15 per cent. Around 800 women walked out in protest, in what they called a "turnout". They marched through the town, signed petitions and made speeches, and one young woman spoke from a town pump. They declared that they were "daughters of freemen". The strike was the first of its kind in the Lowell mills, and one of the first strikes by women in American history.
 
@@ -147,7 +147,7 @@ Sarah was quiet for a long time. Outside, in the dusk, the mill bells were ringi
 
 ![bomuld]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The 1834 turnout failed. Within a few days most of the women returned to work at the lower wage, and some of the leaders were dismissed. But in 1836, when the companies raised the price of board, about 1,500 women turned out again, and in some mills the increase was partly withdrawn. One of the girls who walked out in 1836 was eleven-year-old Harriet Hanson, who later wrote a famous memoir of mill life called Loom and Spindle.
 
@@ -185,7 +185,7 @@ Sarah, beside her, put a hand on her arm under the table and squeezed it, hard, 
 
 Walking home along the canal in the spring dusk, with the ice breaking up on the river and the frogs beginning in the ditches, Abby found that she was not thinking about her brother, or the money, or the bell. She was thinking about what she would write next.
 
-> **What it was like**
+> **Historical Notes**
 >
 > Lowell's mill girls formed reading groups and "improvement circles" and from 1840 published their own magazine, the Lowell Offering, written entirely by women working in the mills. It was read across America and in Europe; Charles Dickens praised it after visiting Lowell in 1842. Sarah Bagley, a real weaver who worked in Lowell from about 1837, wrote for the Offering and later founded the Lowell Female Labor Reform Association. Our Sarah borrows her name. What Abby does when the turnout of 1836 comes is the subject of book 2.
 

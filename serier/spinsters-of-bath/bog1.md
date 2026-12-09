@@ -39,7 +39,7 @@ Miss Penrose put down her moss.
 
 ![pumperum]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Bath was the most fashionable spa town in England in the eighteenth century. Visitors came to drink and bathe in its hot mineral springs and to meet in the Pump Room, the Assembly Rooms and the pleasure gardens. In August 1799 Jane Leigh-Perrot, a wealthy woman and the aunt of the novelist Jane Austen, was accused of stealing a card of lace from a milliner's shop in Bath Street. She spent months in Ilchester gaol before her trial at Taunton in March 1800, where she was acquitted. Hester Lacy and Judith Penrose are invented.
 
@@ -79,7 +79,7 @@ Every head in the Pump Room turned. Fanny Hart went as white as her cap.
 
 ![koncert]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Portrait miniatures, small paintings on ivory or vellum, were often carried as keepsakes of a husband, wife or lost child, sometimes with a lock of the person's hair set into the back. Richard Cosway (1742–1821) was the most fashionable miniature painter in London. In the 1790s theft of goods worth more than a few shillings could in theory be punished by death, although many sentences were reduced to transportation to Australia.
 
@@ -113,7 +113,7 @@ Miss Lacy and Miss Penrose exchanged a look. It was a look that had eleven years
 
 "Because we were once twenty, and poor, and nobody's business," said Miss Lacy. "And because nobody ever asks the spinsters. They ought to."
 
-> **What it was like**
+> **Historical Notes**
 >
 > A lady's companion was a respectable but poorly paid position for an unmarried woman of good family and little money. She lived with her employer, read to her, ran errands and kept her company, and could be dismissed at any time. A good character reference was essential to finding another post, so an accusation of theft could ruin her for life. The Orange Grove, near Bath Abbey, was a public square named in honour of William IV, Prince of Orange, who came to Bath to take the waters in 1734.
 
@@ -151,7 +151,7 @@ Miss Lacy, who did not have a cousin who was a magistrate, looked at the ceiling
 
 The pawnbroker opened his ledger.
 
-> **What it was like**
+> **Historical Notes**
 >
 > Pawnbrokers lent money against goods, which the owner could buy back within a set time. In Georgian England they were used by the poor to get through the week, but also by fashionable gentlemen with gambling debts, who often sent a servant or went to a shop in a back street so as not to be seen. A pawnbroker was supposed to keep a record of every item and its owner.
 
@@ -195,7 +195,7 @@ Miss Lacy laughed, a short, startled laugh, and tucked her friend's arm more fir
 
 ![ballet]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Upper Assembly Rooms, designed by John Wood the Younger and opened in 1771, were the centre of Bath's social life, with a ballroom, a tea room and card rooms. Balls began with formal minuets and moved on to livelier country dances. A Master of Ceremonies ran the Rooms, introduced strangers and kept order. Gay Street runs between Queen Square and the Circus, both designed by John Wood the Elder and his son.
 

@@ -37,7 +37,7 @@ Niccolò hesitated. Then he put down his bundle, and took out a sheet of paper, 
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In Renaissance Florence, painters were craftsmen who worked in workshops, called botteghe, with apprentices who joined as boys and learned by grinding pigments, preparing panels and copying the master. Paint was made by grinding coloured minerals and binding them with egg yolk (tempera) or, increasingly, with oil. Ultramarine blue, made from lapis lazuli mined in what is now Afghanistan, was the most expensive colour of all. The Via Larga, today Via Cavour, was the street of the Medici palace. Tommaso, Niccolò and Master Bernardo are invented.
 
@@ -69,7 +69,7 @@ Neither of them said anything about it afterwards. But that night, lying on his 
 
 ![savonarola]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In November 1494 King Charles VIII of France invaded Italy. Piero de' Medici gave in to his demands without consulting the city, and on 9 November the Florentines drove the Medici out and looted their palace. Charles entered Florence on 17 November. In the vacuum, the Dominican friar Girolamo Savonarola, prior of the convent of San Marco, whose sermons against luxury and corruption drew huge crowds, became the most powerful voice in the city.
 
@@ -111,7 +111,7 @@ Tommaso reached out and closed the shutter behind him, quietly, so that the stre
 
 ![dom]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Officers of the Night, the Ufficiali di Notte, were a Florentine magistracy set up in 1432 to prosecute sodomy. Over seventy years, many thousands of men and boys were accused, often through anonymous denunciations dropped into boxes called tamburi in the city's churches, and most were fined. Love between men was common in Florence, so common that in German the word "Florenzer" came to mean a man who loved men. Under Savonarola the punishments were made harsher.
 
@@ -151,7 +151,7 @@ Then the look was gone.
 
 ![baal]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Savonarola organised bands of boys, the fanciulli, who went from house to house collecting "vanities": mirrors, cosmetics, fine clothes, musical instruments, playing cards, books of secular poetry and paintings considered immoral. On 7 February 1497, the last day of Carnival, they were burned on a huge pyramid in the Piazza della Signoria, the famous Bonfire of the Vanities. The painter Giorgio Vasari wrote, decades later, that Botticelli became a follower of Savonarola and burned some of his own paintings.
 
@@ -205,7 +205,7 @@ Niccolò put down his cloth and looked at it, and then at Tommaso, in the candle
 
 "In the morning," said Tommaso. He took Niccolò's hand, blue-stained against paint-stained, and led him up the narrow stairs to the little room under the roof that Bernardo had given him that winter, when he became a journeyman, and closed the door behind them.
 
-> **What it was like**
+> **Historical Notes**
 >
 > Savonarola's power did not last. He was excommunicated by the Pope in 1497, and in the spring of 1498 the Florentines turned against him. He was arrested, tortured and, on 23 May 1498, hanged and burned in the Piazza della Signoria, on the same spot where the vanities had burned. What happens to Tommaso, Niccolò, little Piero and the hidden Venus in the year of the friar's fall is the subject of book 2.
 

@@ -46,7 +46,7 @@ Det var en mand, han havde danset med.
 
 ![vinter-kbh]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Den store sædelighedssag i 1906 begyndte med, at politiet anholdt to unge mandlige prostituerede, som fortalte, at deres kunder var borgerlige herrer. Sex mellem mænd var dengang strafbart i Danmark. Sagen blev den største retssag om sex mellem mænd i Danmarks historie og afslørede en hel homoseksuel subkultur i København. Dagmarteatret lå i Jernbanegade ved Rådhuspladsen. Aksel og Emil er opdigtede.
 
@@ -94,7 +94,7 @@ Emil vendte sig og kyssede hans skulder.
 
 ![kongens-nytorv]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > I begyndelsen af 1900-tallet fandtes der i København steder, hvor mænd, der elskede mænd, kunne mødes: bestemte værtshuse, parker, offentlige toiletter og private selskaber. Alt foregik i hemmelighed, fordi sex mellem mænd var strafbart, og fordi en afsløring kunne koste job, familie og omdømme. Kælderen Natlampen er opdigtet, men den slags steder fandtes. Ordet "homoseksuel" var stadig nyt på dansk.
 
@@ -142,7 +142,7 @@ Emil var stille længe. Så borede han ansigtet ind i Aksels nakke.
 
 ![kbh-1900]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > I efteråret 1906 skrev aviserne dagligt om sagen, og flere af de anklagede blev hængt ud med navn. Arbejderpressen og sladderbladene skrev mest og brugte sagen til at angribe overklassen. De borgerlige blade var mere afdæmpede. 14 mænd kom for retten, 9 af dem fra eliten. For mange af de anklagede betød sagen tab af arbejde, ægteskab og venner, også før der faldt dom. Holger er opdigtet.
 
@@ -194,7 +194,7 @@ Emil var stille.
 
 ![vestre-faengsel]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Vestre Fængsel i København blev taget i brug i 1895. Mange af de anklagede i sædelighedssagen sad varetægtsfængslet, mens sagen kørte. For de fleste var det sociale fald værre end straffen: de mistede deres stilling og blev ofte forstødt af familie og venner. Nogle rejste til udlandet bagefter.
 
@@ -276,7 +276,7 @@ Emil lænede hovedet mod hans skulder.
 
 ![raadhuspladsen]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Sædelighedssagen fik følger i årtier. Debatten om den var med til at bane vejen for, at sex mellem mænd blev afkriminaliseret med straffeloven af 1930, som trådte i kraft i 1933. Serien følger Aksel og Emil frem til da.
 

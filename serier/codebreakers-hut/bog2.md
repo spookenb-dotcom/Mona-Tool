@@ -31,7 +31,7 @@ Peggy read the letter on the bus into Bletchley at six in the morning, and folde
 
 ![bletchley]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Hut 6 at Bletchley Park broke the Enigma keys of the German Army and Air Force. The codebreakers gave each key a name, often a colour; "Red", the main Luftwaffe key, was broken almost daily from 1940. Decrypts went to Hut 3, where intelligence staff turned them into reports for commanders. RAF Bomber Command aircrew flew a "tour" of thirty operations, and in some periods of the war fewer than half of them survived one. Roy is invented.
 
@@ -69,7 +69,7 @@ When he went back on the Monday, she walked with him to the station. He kissed h
 
 She stood on the platform until the train was gone.
 
-> **What it was like**
+> **Historical Notes**
 >
 > Bomber Command aircrew usually got about a week's leave every six weeks. Most were very young; the average age was around twenty-two. Losses on a single raid could be heavy, and crews learned not to speak much about friends who did not come back. Families at home were told almost nothing about operations, and letters from aircrew were read by censors.
 
@@ -107,7 +107,7 @@ She put her arms around him in the frost, and held on, and did not let go for a 
 
 ![dans]
 
-> **What it was like**
+> **Historical Notes**
 >
 > From November 1943 to March 1944 Bomber Command flew a long series of raids on Berlin, known as the Battle of Berlin, often in very bad winter weather, and lost more than a thousand aircraft. RAF crews called Berlin "the Big City". Christmas at Bletchley Park brought dances, pantomimes and carol singing, though the work of breaking the daily keys went on around the clock.
 
@@ -143,7 +143,7 @@ She knew, before the BBC said it, before anybody said it, that it had been the w
 
 ![enigma]
 
-> **What it was like**
+> **Historical Notes**
 >
 > On the night of 30–31 March 1944, Bomber Command sent nearly 800 aircraft to bomb Nuremberg. The weather was clearer than forecast, the moon was up, and the bombers' route passed close to radio beacons where German night fighters had been ordered to gather. About 95 bombers were lost, the heaviest loss Bomber Command suffered on a single night in the whole war. Historians still argue about what British intelligence knew beforehand. Peggy's part in it is invented.
 
@@ -193,7 +193,7 @@ When she wrote to her mother that week, the letter said that she was engaged to 
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In the spring of 1944 Bletchley Park was preparing for the Allied invasion of France. The codebreakers' work helped the deception plan, code-named Fortitude, that persuaded the Germans the main landing would come at Calais rather than Normandy. Bomber Command crews who finished a tour were usually rested as instructors. Peggy and Harry's wedding, and the long night before D-Day, are the subject of book 3.
 
