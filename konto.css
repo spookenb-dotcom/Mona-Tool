@@ -65,7 +65,7 @@ input.fejl{border-color:#c33;background:#fff5f5}
 .hedeVaelger{margin:1rem 0 .4rem;padding:.7rem;border:1px solid var(--line);border-radius:10px;background:#faf8f3}
 .hedeVaelger input[type=range]{padding:0;border:0;accent-color:var(--g)}
 .hedeVaelger .hint{margin:.2rem 0 0}
-.kBesked{background:#fbeef2;border:1px solid #e8c3cf;color:#7a2e48;border-radius:10px;padding:.6rem .8rem;margin:0 0 1rem}
+.kBesked{background:#fbeef2;border:1px solid #e8c3cf;color:#64223a;border-radius:10px;padding:.6rem .8rem;margin:0 0 1rem}
 .kBesked.fejl{background:#fff5f5;border-color:#e6b3b3;color:#7a1f1f}
 .kAdvar{background:#fff8e6;border-radius:8px;padding:.5rem .7rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 .samtykke{margin:.8rem 0;padding:.6rem .7rem;border:1px dashed var(--line);border-radius:10px}

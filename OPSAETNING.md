@@ -77,7 +77,7 @@ Der trækkes ingen rigtige penge. Serverfunktionerne bruger sandboxen, indtil he
    - `Mona Plus – måned`: *Recurring*, **monthly**, 49 kr.
    - `Mona Plus – år`: *One-time*, 399 kr. Beskrivelse: *12 måneder Mona Plus, fornyes ikke*.
    Åbn hvert produkt og kopiér dets **id** (en UUID, står i adressen og under *⋯ → Copy ID*).
-3. **Settings → Customer portal**: lad kunder opsige abonnement og skifte kort. **Settings → General**: logo og farve `#9c3f5f`,
+3. **Settings → Customer portal**: lad kunder opsige abonnement og skifte kort. **Settings → General**: logo og farve `#82304e`,
    og links til handelsbetingelser og privatlivspolitik
    (`https://spookenb-dotcom.github.io/Mona-Tool/handelsbetingelser.html` og `…/privatliv.html`).
 4. **Settings → Developers → New token**: navn `mona-supabase`, rettigheder `checkouts:write`, `customer_sessions:write`,

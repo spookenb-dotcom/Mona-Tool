@@ -62,7 +62,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Window w = getWindow();
-        w.setStatusBarColor(Color.parseColor("#9c3f5f"));
+        w.setStatusBarColor(Color.parseColor("#82304e"));
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#fbf5f4"));
         setContentView(web);
@@ -134,8 +134,8 @@ public class MainActivity extends Activity {
         return "<!DOCTYPE html><html lang='" + (en ? "en" : "da") + "'><head><meta charset='utf-8'>"
         + "<meta name='viewport' content='width=device-width,initial-scale=1'><style>"
         + "body{font-family:sans-serif;background:#fbf5f4;color:#222;margin:0;padding:48px 24px;text-align:center}"
-        + "h1{color:#9c3f5f;font-size:1.5em}p{font-size:1.1em;line-height:1.5}"
-        + "button{background:#9c3f5f;color:#fff;border:0;border-radius:10px;font-size:1.2em;padding:14px 28px;margin-top:16px}"
+        + "h1{color:#82304e;font-size:1.5em}p{font-size:1.1em;line-height:1.5}"
+        + "button{background:#82304e;color:#fff;border:0;border-radius:10px;font-size:1.2em;padding:14px 28px;margin-top:16px}"
         + "</style></head><body><h1>" + (en ? "No connection" : "Ingen forbindelse") + "</h1>"
         + "<p>" + (en ? "Mona needs internet the first time it starts. Check that wifi or mobile data is turned on." : "Mona skal bruge internet første gang, den starter. Tjek at wifi eller mobildata er slået til.") + "</p>"
         + "<button onclick=\"location.href='" + START_URL + "'\">" + (en ? "Try again" : "Prøv igen") + "</button>"
