@@ -254,7 +254,8 @@ ${spine.join('\n')}
     const Lib = root.MonaLib;
     const titelUdenHentning = bogTitel(serie, nr, { meta: { titel: info.titel } }, smagsproeve);
     const findes = await Lib.findByTitle(titelUdenHentning);
-    if (findes && findes.epub) return findes.id;
+    const marker = async b => { if (b.serie !== serie.id) { Object.assign(b, { serie: serie.id, nr, smag: !!smagsproeve }); await Lib.put(b); } return b.id; };
+    if (findes && findes.epub) return marker(findes);
 
     const T = root.T || ((s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s)); // appens sprog (i18n.js)
     status(T('Henter bogen …'));
@@ -300,7 +301,7 @@ ${spine.join('\n')}
       ? new Blob([billeder[bog.meta.omslag].data], { type: billeder[bog.meta.omslag].type }) : null;
     const b = await Lib.saveEpub({ title: titel, author: bog.meta.forfatter || 'Mona', epub, cover: omslag });
     if (fejl) status(T('{n} billede(r) kunne ikke hentes. Bogen er gemt uden dem.', { n: fejl }));
-    return b.id;
+    return marker(b);
   }
 
   const api = { TEKST, parseBog, billedIder, byggEpub, hentBillede, findAdresser, aabn, bogTitel, inline, ren };

@@ -594,6 +594,13 @@
     'Din konto, din gratis serie og dit abonnement følger med, når du logger ind på en anden enhed med samme e-mail.': 'Your account, your free series and your subscription come with you when you log in on another device with the same e-mail.',
     'Sletter du kontoen, stopper et løbende abonnement, og dine valg og din gratis serie slettes fra serveren. Dine scannede bøger ligger kun på din enhed og bliver ikke slettet.': 'If you delete the account, any running subscription stops, and your choices and your free series are deleted from the server. Your scanned books are only on your device and are not deleted.',
     'Sletter du kontoen, forsvinder dine valg og din gratis serie, men ikke dine scannede bøger, som altid kun ligger på din enhed.': 'If you delete the account, your choices and your free series disappear, but not your scanned books, which are always only on your device.',
+    // ---------- Synkronisering (dec. 2026) ----------
+    'Fortsæt hvor du slap på mobil og pc': 'Continue where you left off on phone and PC',
+    'Alle serier, naturlige AI-stemmer og ubegrænsede e-bøger.': 'All series, natural AI voices and unlimited e-books.',
+    '☁️ Fra din konto': '☁️ From your account',
+    '☁️ Fra din anden enhed': '☁️ From your other device',
+    '✓ Til. Hvor langt du er i hver bog, de serier du har begyndt på, og læserens tekst, farver og sprog følger med på alle enheder, hvor du er logget ind med samme e-mail. Dine egne scannede e-bøger og lydfiler bliver på den enhed, hvor du lagde dem ind.': '✓ On. How far you are in each book, the series you have started, and the reader\'s text, colours and language follow you to every device where you are logged in with the same e-mail. Your own scanned e-books and audio files stay on the device where you added them.',
+    'Log ind på begge enheder med samme e-mail, så følger din læsning med.': 'Log in on both devices with the same e-mail, and your reading follows you.',
     // ---------- Ny navigation (dec. 2026) ----------
     'Bibliotek': 'Library',
     'Mine bøger': 'My books',
