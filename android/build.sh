@@ -2,7 +2,7 @@
 # Bygger Mona-APK uden Gradle: aapt + javac + dx + zipalign + apksigner (Ubuntu-pakker).
 set -eo pipefail
 cd "$(dirname "$0")"
-SDK=/usr/lib/android-sdk/platforms/android-23/android.jar
+SDK=$(ls -d /usr/lib/android-sdk/platforms/android-* 2>/dev/null | sort -V | tail -1)/android.jar
 [ -f "$SDK" ] || SDK=$(ls /usr/lib/android-sdk/platforms/*/android.jar | head -1)
 rm -rf build && mkdir -p build/gen build/classes
 aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I "$SDK" -F build/unsigned.apk

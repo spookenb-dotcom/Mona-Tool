@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Google Play-udgaven: siden viser kun hede 0–3 og intet køb (katalog.js / konto-side.js). -->
+    <string name="ua_suffix" translatable="false">MonaPlay/1</string>
+</resources>

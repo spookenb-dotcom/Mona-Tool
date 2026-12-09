@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mona</string>
+    <!-- Tom = fuld udgave (testere, hjemmeside). Play-udgaven overskriver den i play/res. -->
+    <string name="ua_suffix" translatable="false"></string>
 </resources>
