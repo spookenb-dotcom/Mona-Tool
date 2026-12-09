@@ -9,7 +9,8 @@ const Serier = createRequire(import.meta.url)('../serier.js');
 
 // Alle premium-stemmer i appen findes på serveren (undtagen ElevenLabs, som ikke er sat op endnu)
 for (const s of K.STEMMER.filter(s => s.premium && s.udbyder === 'Azure Neural')) assert(S.AZURE_STEMMER[s.id], s.id);
-for (const id of Object.keys(S.AZURE_STEMMER)) assert(K.STEMMER.find(s => s.id === id), 'mangler i konto.js: ' + id);
+// Azure-stemmerne er taget ud af appen (9. dec. 2026, brugerens valg); serveren kender dem stadig.
+assert(K.STEMMER.filter(s => s.premium).every(s => /^https:\/\/.+\.mp3$/.test(s.proeve)), 'premium-stemmer har en lydprøve');
 
 // SSML er sikker XML
 const x = S.ssml('Rør & <b>ikke</b> "det"\u0001', S.AZURE_STEMMER['azure-christel']);

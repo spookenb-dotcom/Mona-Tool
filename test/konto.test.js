@@ -12,7 +12,7 @@ assert.strictEqual(K.bogeTilbage(k, nu), 3);
 assert(K.harSerie(k, 'froeknerne-paa-valloe', nu));
 assert(!K.harSerie(k, 'isens-folk', nu));
 assert(K.kanBrugeStemme(k, 'enhed', nu));
-assert(!K.kanBrugeStemme(k, 'azure-christel', nu));
+assert(!K.kanBrugeStemme(k, 'eleven-lily', nu));
 
 // Gratis-grænse og ny måned
 for (let i = 0; i < 3; i++) K.registrerBog(k, nu);
@@ -24,7 +24,7 @@ K.aktiverPremium(k, 30, nu);
 assert(K.erPremium(k, nu + 29 * dag));
 assert.strictEqual(K.bogeTilbage(k, nu), Infinity);
 assert(K.harSerie(k, 'isens-folk', nu));
-k.stemme = 'azure-christel';
+k.stemme = 'eleven-lily';
 K.aktiverPremium(k, 30, nu + dag); // forlænger fra slutdatoen
 assert.strictEqual(k.premiumTil, nu + 60 * dag);
 K.opsig(k); assert(k.opsagt && K.erPremium(k, nu));

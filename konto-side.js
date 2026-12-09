@@ -525,13 +525,19 @@
   }
 
   const PROEVETEKST = UI === 'en' ? 'It was a cold winter in York, and the ice lay thick on the river.' : 'Det var en kold vinter i Ribe, og isen lå tyk på åen.';
+  let proeveLyd = null;
   function proev(id) {
     const s = K.STEMMER.find(s => s.id === id);
-    if (s.premium) {
-      // Rigtig version: afspil en færdig lydprøve (fx stemmer/azure-christel.mp3) lavet én gang på serveren.
-      $('#kStemmeHint').textContent = T('Lydprøve af {n} ({u}) kommer, når premium-stemmerne er koblet på. Prototype.', { n: s.navn, u: s.udbyder });
+    if (s.proeve) {
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      const a = proeveLyd || (proeveLyd = new Audio());
+      if (!a.paused && a.dataset.id === id) { a.pause(); $('#kStemmeHint').textContent = ''; return; }
+      a.pause(); a.src = s.proeve; a.dataset.id = id;
+      $('#kStemmeHint').textContent = T('Afspiller lydprøve af {n}. Tryk Prøv igen for at stoppe.', { n: s.navn });
+      a.play().catch(() => { $('#kStemmeHint').textContent = T('Lydprøven kunne ikke afspilles. Tjek din internetforbindelse.'); });
       return;
     }
+    if (proeveLyd) proeveLyd.pause();
     if (!('speechSynthesis' in window)) { $('#kStemmeHint').textContent = T('Denne browser kan ikke læse op.'); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(PROEVETEKST); u.lang = UI === 'en' ? 'en-GB' : 'da-DK';
