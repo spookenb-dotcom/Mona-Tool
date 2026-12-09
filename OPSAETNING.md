@@ -47,15 +47,16 @@ Appen kan ikke selv give sig Premium. Det sker kun, når Polar har bekræftet be
    - *Redirect URLs*: tilføj `https://spookenb-dotcom.github.io/Mona-Tool/konto.html` (og senere `https://DIT-DOMÆNE/konto.html`).
 3. **Authentication → Emails → Templates → Magic Link**. Appen beder om en 6-cifret kode, så skabelonen skal vise koden.
    Erstat emne og tekst med:
-   - Emne: `Din kode til Mona: {{ .Token }}`
+   - Emne: `Your Mona code: {{ .Token }} (Din Mona-kode)`
    - Tekst:
      ```html
-     <h2>Log ind på Mona</h2>
-     <p>Din kode er: <strong style="font-size:24px;letter-spacing:4px">{{ .Token }}</strong></p>
-     <p>Eller tryk her: <a href="{{ .ConfirmationURL }}">Log ind</a></p>
-     <p>Koden virker i en time. Har du ikke bedt om den, kan du se bort fra denne mail.</p>
+     <h2>Your Mona login code</h2>
+     <p style="font-size:28px;letter-spacing:4px"><b>{{ .Token }}</b></p>
+     <p>Type this 6-digit code in Mona to log in. It works for one hour. If you did not ask for it, you can ignore this e-mail.</p>
+     <hr>
+     <p lang="da">Skriv den 6-cifrede kode i Mona for at logge ind. Koden virker i en time. Har du ikke bedt om den, kan du se bort fra denne mail.</p>
      ```
-   Gør det samme med skabelonen **Confirm signup** (den bruges første gang en ny e-mail logger ind).
+   Ingen link i mailen: appen bruger kun koden. Gør det samme med skabelonen **Confirm signup** (den bruges første gang en ny e-mail logger ind).
 4. **Til test** behøver du ikke mere: Supabase sender selv mails, men kun til e-mails, der er medlemmer af
    dit Supabase-team, og kun få i timen. Test med din egen e-mail.
 5. **Før rigtige brugere** skal mails sendes fra eget domæne. Mona bruger one.com's mailserver
