@@ -19,6 +19,7 @@ import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JsResult;
+import android.webkit.MimeTypeMap;
 import android.webkit.WebResourceError;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
@@ -206,8 +207,33 @@ public class MainActivity extends Activity {
             camera.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
         } else photoFile = null;
 
+        // Hvilke filtyper beder siden om? (accept="audio/*,.mp3" osv.) Kun billeder: kamera + billedvælger som før.
+        // Andet (lyd, EPUB): en almindelig filvælger med de rigtige typer, ellers åbner "➕ Lyd" galleriet.
+        ArrayList<String> typer = new ArrayList<String>();
+        String[] acc = p.getAcceptTypes();
+        if (acc != null) for (String a : acc) if (a != null) for (String t : a.split(",")) {
+            t = t.trim().toLowerCase();
+            if (t.isEmpty()) continue;
+            if (t.startsWith(".")) {
+                String m = MimeTypeMap.getSingleton().getMimeTypeFromExtension(t.substring(1));
+                if (m == null && (t.equals(".m4b") || t.equals(".opus"))) m = "audio/*";
+                if (m == null && t.equals(".epub")) m = "application/epub+zip";
+                if (m != null && !typer.contains(m)) typer.add(m);
+            } else if (!typer.contains(t)) typer.add(t);
+        }
+        boolean kunBilleder = true;
+        for (String t : typer) if (!t.startsWith("image/")) kunBilleder = false;
+
         Intent target;
-        if (p.isCaptureEnabled() && camera != null) {
+        if (!kunBilleder) {
+            photoFile = null;
+            Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
+            pick.addCategory(Intent.CATEGORY_OPENABLE);
+            pick.setType(typer.size() == 1 ? typer.get(0) : "*/*");
+            if (typer.size() > 1) pick.putExtra(Intent.EXTRA_MIME_TYPES, typer.toArray(new String[0]));
+            if (p.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            target = Intent.createChooser(pick, tr("Vælg filer", "Choose files"));
+        } else if (p.isCaptureEnabled() && camera != null) {
             target = camera;
         } else {
             Intent pick = new Intent(Intent.ACTION_GET_CONTENT);
@@ -219,7 +245,7 @@ public class MainActivity extends Activity {
         }
         try { startActivityForResult(target, REQ_FILES); }
         catch (ActivityNotFoundException e) {
-            Toast.makeText(this, tr("Ingen app kan åbne billeder", "No app can open pictures"), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, tr("Ingen app kan åbne filerne", "No app can open these files"), Toast.LENGTH_LONG).show();
             fileCallback.onReceiveValue(null); fileCallback = null;
         }
     }
