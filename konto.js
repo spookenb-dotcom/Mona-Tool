@@ -10,18 +10,21 @@
     gratis: { id: 'gratis', navn: 'Gratis', pris: 0, bogGraense: 3,
       fordele: ['Telefonens eller computerens egen stemme', '3 e-bøger om måneden', 'Én novelleserie gratis', 'Fortsæt hvor du slap på mobil og pc'] },
     premium: { id: 'premium', navn: 'Mona Plus', pris: 49, interval: 'måned', prisAar: 399, bogGraense: Infinity,
-      fordele: ['Premium AI-stemmer (naturlig dansk oplæsning)', 'Ubegrænset antal e-bøger og lydbøger', 'Alle novelleserier'] },
+      fordele: ['Premium AI-stemmer (naturlig oplæsning)', 'Ubegrænset antal e-bøger og lydbøger', 'Alle novelleserier'] },
   };
   // Priserne er besluttet (9. dec. 2026). De rigtige priser står i Polar; ret begge steder, hvis de ændres.
 
+  // Premium-stemmerne er ElevenLabs-stemmer. Lydprøverne er færdige MP3'er (lavet én gang) i den offentlige bucket "lydproever".
+  const PROEVE_URL = 'https://aasxuryxuzojzieqfsld.supabase.co/storage/v1/object/public/lydproever/stemmer/';
   const STEMMER = [
     { id: 'enhed', navn: 'Enhedens egen stemme', udbyder: 'Telefon/pc', premium: false,
       note: 'Gratis. Kvaliteten afhænger af telefonen eller computeren.' },
-    { id: 'azure-christel', navn: 'Christel', udbyder: 'Azure Neural', premium: true, note: 'Dansk kvindestemme, rolig fortæller.' },
-    { id: 'azure-jeppe', navn: 'Jeppe', udbyder: 'Azure Neural', premium: true, note: 'Dansk mandestemme.' },
-    { id: 'azure-ava', navn: 'Ava', udbyder: 'Azure Neural', premium: true, note: 'Engelsk kvindestemme, varm og klar.' },
-    { id: 'azure-andrew', navn: 'Andrew', udbyder: 'Azure Neural', premium: true, note: 'Engelsk mandestemme.' },
-    { id: 'eleven-fortaeller', navn: 'Fortælleren', udbyder: 'ElevenLabs', premium: true, note: 'Meget naturlig, til romaner og noveller.' },
+    { id: 'eleven-lily', navn: 'Lily', udbyder: 'ElevenLabs', premium: true, proeve: PROEVE_URL + 'lily.mp3',
+      note: 'Britisk kvindestemme, varm og klar. Lydprøve fra Bletchley Park.' },
+    { id: 'eleven-sarah', navn: 'Sarah', udbyder: 'ElevenLabs', premium: true, proeve: PROEVE_URL + 'sarah.mp3',
+      note: 'Blød kvindestemme, rolig fortæller. Lydprøve fra Pompeji.' },
+    { id: 'eleven-daniel', navn: 'Daniel', udbyder: 'ElevenLabs', premium: true, proeve: PROEVE_URL + 'daniel.mp3',
+      note: 'Dyb britisk mandestemme. Lydprøve fra London 1666.' },
   ];
 
   const lager = {

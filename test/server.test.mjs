@@ -79,7 +79,7 @@ assert.strictEqual(k.maksHede, 2, 'uden 18+ højst hede 2');
 // Operator
 assert(R.erPremium({ operator: true }, nu)); assert(R.kanKoebe('maaned', { operator: true }, nu), 'operator skal ikke betale');
 k = K.fraServer(lokal, profil, { operator: true }, 'm@x.dk');
-assert(K.erPremium(k)); assert.strictEqual(k.kilde, 'operator'); assert(K.harSerie(k, 'dronningens-naetter')); assert(K.kanBrugeStemme(k, 'eleven-fortaeller'));
+assert(K.erPremium(k)); assert.strictEqual(k.kilde, 'operator'); assert(K.harSerie(k, 'dronningens-naetter')); assert(K.kanBrugeStemme(k, 'eleven-daniel'));
 assert.strictEqual(K.bogeTilbage(k), Infinity);
 k = K.fraServer({ ...lokal, operator: true }, profil, { operator: false }, 'm@x.dk');
 assert(!K.erPremium(k), 'serveren bestemmer operator, ikke den lokale kopi');
