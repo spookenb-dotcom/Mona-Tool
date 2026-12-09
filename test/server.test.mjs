@@ -6,20 +6,17 @@ const K = createRequire(import.meta.url)('../konto.js');
 
 const nu = Date.UTC(2026, 11, 7, 12), s = ms => Math.floor(ms / 1000), dag = 864e5;
 
-// Periodens slut: ny API (på linjerne) og gammel (på abonnementet)
-assert.strictEqual(R.periodeSlut({ items: { data: [{ current_period_end: 100 }, { current_period_end: 200 }] } }), 200);
-assert.strictEqual(R.periodeSlut({ current_period_end: 300, items: { data: [] } }), 300);
-assert.strictEqual(R.periodeSlut({}), null);
-
-// Abonnement -> adgang
-const sub = { id: 'sub_1', customer: 'cus_1', status: 'active', cancel_at_period_end: false, cancel_at: null,
-  items: { data: [{ current_period_end: s(nu + 30 * dag) }] } };
+// Polar-abonnement -> adgang
+const iso = ms => new Date(ms).toISOString();
+const sub = { id: 'sub_1', customer_id: 'cus_1', product_id: 'prod_m', status: 'active', cancel_at_period_end: false,
+  current_period_end: iso(nu + 30 * dag), ends_at: null, customer: { id: 'cus_1', external_id: 'u1' }, metadata: { bruger_id: 'u1' } };
 let a = R.adgangFraAbonnement(sub);
-assert.strictEqual(a.abonnement_til, new Date(s(nu + 30 * dag) * 1000).toISOString());
-assert.strictEqual(a.opsagt, false); assert.strictEqual(a.stripe_customer_id, 'cus_1');
-assert.strictEqual(R.adgangFraAbonnement({ ...sub, cancel_at: s(nu + 30 * dag) }).opsagt, true, 'portalen bruger cancel_at');
+assert.strictEqual(a.abonnement_til, iso(nu + 30 * dag));
+assert.strictEqual(a.opsagt, false); assert.strictEqual(a.kunde_id, 'cus_1'); assert.strictEqual(a.abonnement_id, 'sub_1');
+const opsagtSub = R.adgangFraAbonnement({ ...sub, cancel_at_period_end: true, ends_at: iso(nu + 20 * dag) });
+assert.strictEqual(opsagtSub.opsagt, true, 'opsagt i portalen'); assert.strictEqual(opsagtSub.abonnement_til, iso(nu + 20 * dag), 'ends_at gælder');
 assert.strictEqual(R.adgangFraAbonnement({ ...sub, status: 'past_due' }).abonnement_til !== null, true, 'past_due beholder adgang');
-for (const st of ['canceled', 'unpaid', 'incomplete', 'incomplete_expired']) {
+for (const st of ['canceled', 'unpaid', 'incomplete', 'incomplete_expired', 'paused']) {
   const x = R.adgangFraAbonnement({ ...sub, status: st });
   assert.strictEqual(x.abonnement_til, null, st); assert.strictEqual(x.opsagt, false);
 }
@@ -40,16 +37,26 @@ assert.strictEqual(R.returAdresse('https://monatool.dk/', '/konto.html'), 'https
 assert.strictEqual(R.returAdresse('https://x.github.io/Mona-Tool', '/konto.html'), 'https://x.github.io/Mona-Tool/konto.html');
 assert.throws(() => R.returAdresse('', '/x')); assert.throws(() => R.returAdresse('javascript:alert(1)', '/x'));
 
-// Webhook-beslutninger
-const ev = (type, object) => ({ type, data: { object } });
-assert.deepStrictEqual(R.webhookHandling(ev('checkout.session.completed', { mode: 'subscription', subscription: 'sub_1', customer: 'cus_1', metadata: { bruger_id: 'u1' } })),
-  { type: 'abonnement', bruger: 'u1', kunde: 'cus_1', abonnement: 'sub_1' });
-assert.deepStrictEqual(R.webhookHandling(ev('checkout.session.completed', { id: 'cs_1', mode: 'payment', payment_status: 'paid', amount_total: 39900, currency: 'dkk', customer: 'cus_1', client_reference_id: 'u1', metadata: { produkt: 'aar' } })),
-  { type: 'aarskort', bruger: 'u1', kunde: 'cus_1', session: 'cs_1', beloeb: 39900, valuta: 'dkk' });
-assert.strictEqual(R.webhookHandling(ev('checkout.session.completed', { mode: 'payment', payment_status: 'unpaid', metadata: { produkt: 'aar', bruger_id: 'u1' } })).type, 'ignorer');
-assert.strictEqual(R.webhookHandling(ev('checkout.session.completed', { mode: 'payment', payment_status: 'paid', metadata: {} })).type, 'ignorer');
-assert.strictEqual(R.webhookHandling(ev('customer.subscription.deleted', { ...sub, metadata: { bruger_id: 'u1' } })).bruger, 'u1');
-assert.strictEqual(R.webhookHandling(ev('invoice.paid', {})).type, 'ignorer');
+// Webhook-beslutninger (Polar)
+const ider = { maaned: 'prod_m', aar: 'prod_a' };
+const ev = (type, data) => ({ type, timestamp: iso(nu), data });
+const ordre = { id: 'ord_1', product_id: 'prod_a', billing_reason: 'purchase', paid: true, status: 'paid', total_amount: 39900, currency: 'dkk',
+  customer_id: 'cus_1', customer: { id: 'cus_1', external_id: 'u1' }, metadata: { bruger_id: 'u1', produkt: 'aar' } };
+assert.deepStrictEqual(R.webhookHandling(ev('order.paid', ordre), ider),
+  { type: 'aarskort', bruger: 'u1', kunde: 'cus_1', ordre: 'ord_1', beloeb: 39900, valuta: 'dkk' });
+assert.strictEqual(R.webhookHandling(ev('order.paid', { ...ordre, customer: { id: 'cus_1', external_id: null } }), ider).bruger, 'u1', 'metadata som reserve');
+assert.strictEqual(R.webhookHandling(ev('order.paid', { ...ordre, paid: false, status: 'pending' }), ider).type, 'ignorer', 'ikke betalt');
+assert.strictEqual(R.webhookHandling(ev('order.paid', { ...ordre, product_id: 'prod_andet' }), ider).type, 'ignorer', 'andet produkt');
+assert.strictEqual(R.webhookHandling(ev('order.paid', { ...ordre, product_id: 'prod_m', billing_reason: 'subscription_cycle' }), ider).type, 'ignorer', 'abonnement via subscription.*');
+assert.strictEqual(R.webhookHandling(ev('order.paid', { ...ordre, customer: {}, metadata: {} }), ider).type, 'ignorer', 'mangler bruger');
+assert.strictEqual(R.webhookHandling(ev('order.paid', ordre), {}).type, 'ignorer', 'uden produkt-id i miljøet tændes intet');
+for (const t of ['subscription.created', 'subscription.active', 'subscription.updated', 'subscription.canceled', 'subscription.uncanceled', 'subscription.revoked', 'subscription.past_due']) {
+  const h = R.webhookHandling(ev(t, sub), ider);
+  assert.strictEqual(h.type, 'abonnement', t); assert.strictEqual(h.bruger, 'u1'); assert.strictEqual(h.abonnement, sub);
+}
+assert.strictEqual(R.webhookHandling(ev('subscription.active', { ...sub, product_id: 'prod_andet' }), ider).type, 'ignorer');
+assert.strictEqual(R.webhookHandling(ev('checkout.updated', {}), ider).type, 'ignorer');
+assert.strictEqual(R.webhookHandling({ type: 'order.paid' }, ider).type, 'ignorer');
 
 // Konto fra serveren
 const lokal = K.nyKonto({ navn: 'Mona', praeferencer: ['krimi', 'kvinde-kvinde'], gratisSerie: 'skagenlys', voksen: true, maksHede: 4 }, nu);
@@ -58,8 +65,10 @@ let k = K.fraServer(lokal, profil, { abonnement_til: null, aarskort_til: null },
 assert.strictEqual(k.plan, 'gratis'); assert.strictEqual(k.server, true); assert.strictEqual(k.email, 'mona@eksempel.dk');
 assert.deepStrictEqual(k.praeferencer, ['krimi', 'kvinde-kvinde'], 'uden samtykke beholdes de lokale emner');
 const om30 = new Date(Date.now() + 30 * dag).toISOString(), om300 = new Date(Date.now() + 300 * dag).toISOString();
-k = K.fraServer(lokal, profil, { abonnement_til: om30, opsagt: true, stripe_subscription_id: 'sub_1', stripe_customer_id: 'cus_1' }, 'm@x.dk');
-assert(K.erPremium(k)); assert.strictEqual(k.kilde, 'abonnement'); assert.strictEqual(k.opsagt, true); assert(k.loebendeAbonnement);
+k = K.fraServer(lokal, profil, { abonnement_til: om30, opsagt: true, abonnement_id: 'sub_1', kunde_id: 'cus_1' }, 'm@x.dk');
+assert(K.erPremium(k)); assert.strictEqual(k.kilde, 'abonnement'); assert.strictEqual(k.opsagt, true); assert(k.loebendeAbonnement); assert(k.harBetaling);
+k = K.fraServer(lokal, profil, { abonnement_til: om30, stripe_subscription_id: 'sub_1', stripe_customer_id: 'cus_1' }, 'm@x.dk');
+assert(k.loebendeAbonnement && k.harBetaling, 'gamle kolonnenavne virker indtil databasen er opdateret');
 k = K.fraServer(lokal, profil, { abonnement_til: om30, aarskort_til: om300, opsagt: true }, 'm@x.dk');
 assert.strictEqual(k.kilde, 'aarskort'); assert.strictEqual(k.premiumTil, Date.parse(om300)); assert.strictEqual(k.opsagt, false);
 k = K.fraServer(lokal, { ...profil, praeferencer_samtykke: '2026-12-07T00:00:00Z', praeferencer: ['1800tal'], maks_hede: 3 }, null, 'm@x.dk');

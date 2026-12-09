@@ -29,10 +29,10 @@ jobs:
           version: latest
       - name: Tjek at hemmelighederne findes
         env:
-          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
-          STRIPE_PRIS_MAANED: ${{ secrets.STRIPE_PRIS_MAANED }}
-          STRIPE_PRIS_AAR: ${{ secrets.STRIPE_PRIS_AAR }}
+          POLAR_ACCESS_TOKEN: ${{ secrets.POLAR_ACCESS_TOKEN }}
+          POLAR_WEBHOOK_SECRET: ${{ secrets.POLAR_WEBHOOK_SECRET }}
+          POLAR_PRODUKT_MAANED: ${{ secrets.POLAR_PRODUKT_MAANED }}
+          POLAR_PRODUKT_AAR: ${{ secrets.POLAR_PRODUKT_AAR }}
           APP_URL: ${{ secrets.APP_URL }}
         run: |
           mangler=""
@@ -40,11 +40,11 @@ jobs:
             [ -z "${!n}" ] && mangler="$mangler $n"
           done
           if [ -n "$mangler" ]; then echo "::error::Disse hemmeligheder mangler i GitHub:$mangler"; exit 1; fi
-          # Stripe kan komme bagefter: login og bøger virker uden. Betaling virker først, når de er sat.
-          for n in STRIPE_SECRET_KEY STRIPE_PRIS_MAANED STRIPE_PRIS_AAR APP_URL; do
-            [ -z "${!n}" ] && echo "::warning::$n mangler. Betaling virker først, når Stripe er sat op (OPSAETNING.md trin 3)."
+          # Polar kan komme bagefter: login og bøger virker uden. Betaling virker først, når de er sat.
+          for n in POLAR_ACCESS_TOKEN POLAR_PRODUKT_MAANED POLAR_PRODUKT_AAR APP_URL; do
+            [ -z "${!n}" ] && echo "::warning::$n mangler. Betaling virker først, når Polar er sat op (OPSAETNING.md trin 3)."
           done
-          [ -z "$STRIPE_WEBHOOK_SECRET" ] && echo "::warning::STRIPE_WEBHOOK_SECRET mangler. Kør igen, når webhooken er oprettet i Stripe (trin 5)."
+          [ -z "$POLAR_WEBHOOK_SECRET" ] && echo "::warning::POLAR_WEBHOOK_SECRET mangler. Kør igen, når webhooken er oprettet i Polar (trin 5)."
           true
       - name: Forbind til projektet
         run: supabase link --project-ref "$PROJECT_REF"
@@ -53,25 +53,32 @@ jobs:
         run: supabase db push --include-all
       - name: Gem nøgler på serveren
         env:
-          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
-          STRIPE_PRIS_MAANED: ${{ secrets.STRIPE_PRIS_MAANED }}
-          STRIPE_PRIS_AAR: ${{ secrets.STRIPE_PRIS_AAR }}
+          POLAR_ACCESS_TOKEN: ${{ secrets.POLAR_ACCESS_TOKEN }}
+          POLAR_WEBHOOK_SECRET: ${{ secrets.POLAR_WEBHOOK_SECRET }}
+          POLAR_PRODUKT_MAANED: ${{ secrets.POLAR_PRODUKT_MAANED }}
+          POLAR_PRODUKT_AAR: ${{ secrets.POLAR_PRODUKT_AAR }}
+          # sandbox (standard, ingen rigtige penge) eller production. Skift kun til production efter godkendelse.
+          POLAR_ENV: ${{ secrets.POLAR_ENV || 'sandbox' }}
           APP_URL: ${{ secrets.APP_URL }}
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: |
-          args=""
-          for n in STRIPE_SECRET_KEY STRIPE_PRIS_MAANED STRIPE_PRIS_AAR APP_URL; do [ -n "${!n}" ] && args="$args $n=${!n}"; done
-          [ -n "$STRIPE_WEBHOOK_SECRET" ] && args="$args STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET"
+          args="POLAR_ENV=$POLAR_ENV"
+          for n in POLAR_ACCESS_TOKEN POLAR_WEBHOOK_SECRET POLAR_PRODUKT_MAANED POLAR_PRODUKT_AAR APP_URL; do [ -n "${!n}" ] && args="$args $n=${!n}"; done
           if [ -n "$AZURE_SPEECH_KEY" ] && [ -n "$AZURE_SPEECH_REGION" ]; then
             args="$args AZURE_SPEECH_KEY=$AZURE_SPEECH_KEY AZURE_SPEECH_REGION=$AZURE_SPEECH_REGION"
           else
-            echo "::warning::AZURE_SPEECH_KEY/AZURE_SPEECH_REGION mangler. Premium-stemmerne virker først, når de er sat (OPSAETNING.md, trin 6)."
+            echo "::warning::AZURE_SPEECH_KEY/AZURE_SPEECH_REGION mangler. Premium-stemmerne virker først, når de er sat (OPSAETNING.md, Premium-stemmer)."
           fi
-          if [ -n "$args" ]; then supabase secrets set --project-ref "$PROJECT_REF" $args; else echo "Ingen nøgler at gemme endnu."; fi
+          supabase secrets set --project-ref "$PROJECT_REF" $args
+          echo "Polar-miljø: $POLAR_ENV" >> "$GITHUB_STEP_SUMMARY"
       - name: Læg serverfunktionerne op
         run: supabase functions deploy --project-ref "$PROJECT_REF" --yes
+      # Stripe er skiftet ud med Polar: fjern den gamle webhook-funktion og de gamle nøgler, hvis de findes.
+      - name: Ryd op efter Stripe
+        run: |
+          supabase functions delete stripe-webhook --project-ref "$PROJECT_REF" --yes 2>/dev/null || true
+          supabase secrets unset --project-ref "$PROJECT_REF" --yes STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET STRIPE_PRIS_MAANED STRIPE_PRIS_AAR 2>/dev/null || true
       # Bøgerne: fra et privat indholdsrepo, hvis INDHOLD_REPO er sat (anbefalet ved lancering), ellers fra serier/ her.
       - name: Hent privat indhold
         if: ${{ inputs.boeger && env.INDHOLD_REPO != '' }}
@@ -94,5 +101,5 @@ jobs:
             node supabase/boeger.mjs "$kilde" --upload
       - name: Adresser
         run: |
-          echo "Webhook til Stripe: https://$PROJECT_REF.supabase.co/functions/v1/stripe-webhook" >> "$GITHUB_STEP_SUMMARY"
+          echo "Webhook til Polar: https://$PROJECT_REF.supabase.co/functions/v1/polar-webhook" >> "$GITHUB_STEP_SUMMARY"
           echo "Supabase URL til config.js: https://$PROJECT_REF.supabase.co" >> "$GITHUB_STEP_SUMMARY"

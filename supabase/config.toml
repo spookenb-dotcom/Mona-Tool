@@ -11,8 +11,8 @@ enable_signup = true
 otp_length = 6
 otp_expiry = 3600
 
-# Stripe kalder webhooken uden Supabase-login. Signaturen tjekkes i koden i stedet.
-[functions.stripe-webhook]
+# Polar kalder webhooken uden Supabase-login. Signaturen tjekkes i koden i stedet.
+[functions.polar-webhook]
 verify_jwt = false
 
 # Funktionerne tjekker selv login (auth.getUser), så den gamle JWT-kontrol slås fra.

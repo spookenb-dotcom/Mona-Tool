@@ -411,8 +411,8 @@
       knapper = (forlaeng ? `<p class="hint">${T('Betalt til {d}. Fornyes ikke automatisk.', { d: datoKort(k.premiumTil) })}</p>` : '') +
         `<label class="check kSamtykke"><input type="checkbox" id="kSamtykke"><span>${T('Jeg accepterer <a href="handelsbetingelser.html" target="_blank">handelsbetingelserne</a> og at {p} starter med det samme, så fortrydelsesretten bortfalder.', { p: esc(P.navn) })}</span></label>` +
         (forlaeng ? '' : `<button class="btn primary" data-koeb="maaned">${T('{p} kr. om måneden', { p: P.pris })}</button><p class="hint kMetode">${T('Kort, Apple Pay eller Google Pay. Kan opsiges når som helst.')}</p>`) +
-        `<button class="btn${forlaeng ? ' primary' : ''}" data-koeb="aar">${T(forlaeng ? 'Forlæng et år: {p} kr.' : '{p} kr. for et år', { p: P.prisAar })}</button><p class="hint kMetode">${T('Også MobilePay. Betales én gang og fornyes ikke.')}</p>` +
-        (k.harStripe && server ? `<p class="hint"><a href="#" id="kKvitteringer">${T('Se kvitteringer')}</a></p>` : '');
+        `<button class="btn${forlaeng ? ' primary' : ''}" data-koeb="aar">${T(forlaeng ? 'Forlæng et år: {p} kr.' : '{p} kr. for et år', { p: P.prisAar })}</button><p class="hint kMetode">${T('Betales én gang og fornyes ikke.')}</p>` +
+        (k.harBetaling && server ? `<p class="hint"><a href="#" id="kKvitteringer">${T('Se kvitteringer')}</a></p>` : '');
     }
     $('#kPlaner').innerHTML = `
       <div class="plan${premium ? '' : ' aktiv'}"><h3>${T(G.navn)}${premium ? '' : ` <span class="maerke">${T('Din plan')}</span>`}</h3>
@@ -420,13 +420,13 @@
       <div class="plan pp${premium ? ' aktiv' : ''}"><h3>${esc(P.navn)}${premium ? ` <span class="maerke">${T('Din plan')}</span>` : ''}</h3>
         <p class="pris">${T('<strong>{p} kr.</strong> / måned <span class="hint">eller {a} kr. / år</span>', { p: P.pris, a: P.prisAar })}</p>
         <ul>${P.fordele.map(f => `<li>${esc(T(f))}</li>`).join('')}</ul>${knapper}</div>`;
-    $('#kDemoHint').textContent = T(MonaBetaling.TILSTAND === 'demo' ? 'Prototype: betalingen er en test, og der trækkes ingen penge.' : 'Betaling sker sikkert hos Stripe. Mona ser aldrig dine kortoplysninger. Sælger: The Social Blanket, CVR 46900006.');
+    $('#kDemoHint').textContent = T(MonaBetaling.TILSTAND === 'demo' ? 'Prototype: betalingen er en test, og der trækkes ingen penge.' : 'Betaling sker sikkert hos Polar. Mona ser aldrig dine kortoplysninger. Sælger: The Social Blanket, CVR 46900006.');
 
     const of = $('#kOperatorFra'); if (of) of.onclick = () => { K.slaaOperatorFra(); visKonto(); besked(T('Operator er slået fra på denne enhed.')); };
     const li = $('#kLogIndKoeb'); if (li) li.onclick = () => visLogin({ tilstand: 'gem', email: k.email, navn: k.navn });
     $('#kPlaner').querySelectorAll('[data-koeb]').forEach(b => b.onclick = async () => {
       if (!$('#kSamtykke').checked) { besked(T('Sæt flueben ved handelsbetingelserne først.'), true); $('#kSamtykke').focus(); return; }
-      b.disabled = true; besked(server ? T('Åbner Stripes betalingsside …') : '');
+      b.disabled = true; besked(server ? T('Åbner betalingssiden …') : '');
       try {
         const r = await MonaBetaling.koeb(P, b.dataset.koeb, true);
         if (r.ok) { const kk = K.hent(); K.aktiverPremium(kk, r.dage); kk.kilde = b.dataset.koeb === 'aar' ? 'aarskort' : 'abonnement'; K.gem(kk); besked(''); visKonto(); }
@@ -443,7 +443,7 @@
         else { if (!confirm(T('Opsig? Du beholder {p} til perioden udløber.', { p: P.navn }))) return; K.opsig(kk); }
         K.gem(kk); return visKonto();
       }
-      besked(T('Åbner Stripes kundeportal …'));
+      besked(T('Åbner kundeportalen …'));
       try { await MonaBetaling.administrer(); } catch (err) { besked(err.message, true); }
     };
     if (adm) adm.onclick = portal;
@@ -458,11 +458,11 @@
     K.slet(); Object.assign(kladde, { praeferencer: [], gratisSerie: null, voksen: false, maksHede: 2 }); $('#oVoksen').checked = false; startOprettelse();
   });
 
-  // Efter Stripe: vent på at serveren har fået Stripes besked (webhook), som regel få sekunder.
+  // Efter betaling: vent på at serveren har fået Polars besked (webhook), som regel få sekunder.
   async function efterBetaling(status) {
     history.replaceState(null, '', location.pathname + location.hash);
     if (status === 'annulleret') return besked(T('Betalingen blev annulleret. Der er ikke trukket noget.'));
-    besked(T('Tak for dit køb! Vi venter på bekræftelse fra Stripe …'));
+    besked(T('Tak for dit køb! Vi venter på bekræftelse fra Polar …'));
     for (let i = 0; i < 15; i++) {
       const k = await synk().catch(() => null);
       if (k && K.erPremium(k)) { visKonto(); return besked(T('Tak! {p} er aktiveret.', { p: K.PLANER.premium.navn })); }

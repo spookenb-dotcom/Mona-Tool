@@ -1,5 +1,5 @@
 // Fælles hjælpere til Monas Edge Functions (Supabase, Deno).
-import Stripe from 'npm:stripe@23';
+import { createPolar, webhooks } from 'npm:@polar-sh/sdk@1.0.2/2027-01';
 import { createClient, type SupabaseClient, type User } from 'npm:@supabase/supabase-js@2';
 
 export function miljoe(navn: string): string {
@@ -8,11 +8,19 @@ export function miljoe(navn: string): string {
   return v;
 }
 
-// Stripe-nøglen kan mangle, indtil betaling er sat op; så fejler kun betalingsfunktionerne.
-export const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') || 'sk_mangler', {
-  httpClient: Stripe.createFetchHttpClient(),
+// Polar (merchant of record). POLAR_ENV=sandbox under test (sandbox.polar.sh), production når der tages rigtige penge.
+// Nøglen kan mangle, indtil betaling er sat op; så fejler kun betalingsfunktionerne.
+export const POLAR_ENV = Deno.env.get('POLAR_ENV') === 'production' ? 'production' : 'sandbox';
+export const polar = createPolar({
+  accessToken: Deno.env.get('POLAR_ACCESS_TOKEN') || 'polar_mangler',
+  ...(POLAR_ENV === 'sandbox' ? { environment: 'sandbox' as const } : {}),
 });
-export const kryptering = Stripe.createSubtleCryptoProvider();
+export { webhooks };
+
+/** Polar-produkternes id'er (fra GitHub-hemmelighederne, se OPSAETNING.md). */
+export function produktIder() {
+  return { maaned: Deno.env.get('POLAR_PRODUKT_MAANED') || '', aar: Deno.env.get('POLAR_PRODUKT_AAR') || '' };
+}
 
 /** Klient med service-nøglen. Den omgår RLS, så den bruges kun på serveren. */
 // Nye projekter har nøglen i SUPABASE_SECRET_KEYS (JSON); den gamle SUPABASE_SERVICE_ROLE_KEY bruges, hvis den findes.
@@ -50,20 +58,6 @@ export async function hentAdgang(id: string) {
   const { data, error } = await admin.from('adgang').select('*').eq('id', id).maybeSingle();
   if (error) throw error;
   return data;
-}
-
-/** Find eller opret Stripe-kunden til brugeren. */
-export async function stripeKunde(u: User): Promise<string> {
-  const a = await hentAdgang(u.id);
-  if (a?.stripe_customer_id) return a.stripe_customer_id;
-  const k = await stripe.customers.create({
-    email: u.email,
-    metadata: { bruger_id: u.id },
-    preferred_locales: ['da'],
-  });
-  const { error } = await admin.from('adgang').update({ stripe_customer_id: k.id }).eq('id', u.id);
-  if (error) throw error;
-  return k.id;
 }
 
 /** Standardsvar for en funktion: CORS, kun POST, fejl som dansk JSON. */

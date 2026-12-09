@@ -1,6 +1,6 @@
 # Konti og betaling i Mona
 
-Status: **rigtig login og betaling er bygget og klar til test** (Supabase + Stripe). Den aktiveres, når `config.js` er udfyldt.
+Status: **rigtig login og betaling er bygget og klar til test** (Supabase + Polar). Den aktiveres, når `config.js` er udfyldt.
 Indtil da kører appen som prototype, hvor kontoen kun ligger på enheden, og betalingen er en test.
 **Opsætning trin for trin: [OPSAETNING.md](OPSAETNING.md).**
 
@@ -26,7 +26,7 @@ hele serien med Premium) og ophavsretsfrie klassikere, der frit må scannes. Flo
   stopper *Lav e-bog*, når gratis-grænsen er nået. Ren logik kan testes med `node test/konto.test.js`.
 - `katalog.js`: de 7 serier fra udkastet, nøgleord, hedeskala, klassikere og anbefalinger (`MonaKatalog`).
   Bøgerne er ikke skrevet endnu (`UDKAST = true`).
-- `betaling.js`: køb (`MonaBetaling.koeb`) og kundeportal. `TILSTAND` er `'stripe'`, når `config.js` er udfyldt, ellers `'demo'` med et test-kasseapparat.
+- `betaling.js`: køb (`MonaBetaling.koeb`) og kundeportal. `TILSTAND` er `'polar'`, når `config.js` er udfyldt, ellers `'demo'` med et test-kasseapparat.
 - `config.js`, `server.js`: forbindelse til Supabase (`MonaServer`): login med kode på e-mail, profil, adgang og serverfunktioner.
 - `supabase/`: database, adgangsregler og serverfunktioner. Se OPSAETNING.md.
 
@@ -36,29 +36,33 @@ Til lydbogsdelen: brug `MonaKonto.valgtStemme()`. Den giver altid en stemme, bru
 ## Sådan virker den rigtige løsning
 
 - **Login:** e-mail med 6-cifret kode (Supabase Auth). Ingen adgangskode. Kontoen følger med på mobil og pc.
-- **Database:** `profiler` (navn, gratis serie, stemme, 18+, og emner/hede kun med samtykke), `adgang` (Stripe-kunde,
+- **Database:** `profiler` (navn, gratis serie, stemme, 18+, og emner/hede kun med samtykke), `adgang` (Polar-kunde,
   abonnement, årskort, `premium_til`) og `betalinger` (engangskøb). Brugeren kan kun læse sine egne rækker og kan aldrig
   selv ændre `adgang`. Den gratis serie kan kun vælges én gang.
-- **Køb:** appen kalder `betaling-checkout`, som opretter en Stripe Checkout-side. Månedsabonnement betales med kort,
-  Apple Pay eller Google Pay. Årskortet er et engangskøb, der også kan betales med MobilePay, og som ikke fornyes.
-- **Premium tændes kun af webhooken** (`stripe-webhook`, med signaturtjek), ikke når brugeren kommer tilbage fra Stripe.
-- **Opsigelse, kortskift og kvitteringer:** Stripes kundeportal (`betaling-portal`).
+- **Køb:** appen kalder `betaling-checkout`, som opretter en Polar Checkout-side og kobler Polar-kunden til Mona-kontoen
+  (`external_customer_id` = bruger-id). Månedsabonnementet betales med kort, Apple Pay eller Google Pay. Årskortet er et
+  engangskøb, som ikke fornyes.
+- **Premium tændes kun af webhooken** (`polar-webhook`, med Standard Webhooks-signaturtjek), ikke når brugeren kommer
+  tilbage fra Polar. Webhooken reagerer kun på Monas to produkt-id'er.
+- **Opsigelse, kortskift og kvitteringer:** Polars kundeportal (`betaling-portal`).
+- **Polar er merchant of record:** Polar sælger til kunden, opkræver og afregner moms (også EU-moms) og sender kvitteringer.
+  Vi får udbetalingen minus Polars gebyr.
 - **Slet konto:** `slet-konto` stopper abonnementet og sletter login, profil og adgang.
 - **Operator** (test-/ejerkonto): alt låst op. Med server sættes `adgang.operator` kun i SQL Editor; i prototypen med operator-koden på `konto.html#operator`. Se OPSAETNING.md.
 - E-bog-grænsen for gratisbrugere tælles stadig på enheden, fordi scanningen foregår helt lokalt.
 
-**MobilePay:** Stripe understøtter MobilePay, men kun til enkeltbetalinger, ikke til løbende abonnement
-([Stripe-dokumentation](https://docs.stripe.com/payments/mobilepay)). Derfor årskortet.
+**MobilePay:** Polars betalingsside tilbyder ikke MobilePay som en fast mulighed (tjek i sandboxen). Appen lover det derfor ikke længere.
+Årskortet beholdes som et engangskøb for dem, der ikke vil have et løbende abonnement.
 
 ### 3. Moms, vilkår og privatliv
-- Priser til forbrugere skal vises inkl. 25 % moms. Stripe Tax kan beregne moms for salg til andre EU-lande.
+- Priser til forbrugere skal vises inkl. 25 % moms. Polar beregner og afregner momsen som merchant of record.
 - Handelsbetingelser med 14 dages fortrydelsesret (digitale ydelser kræver brugerens samtykke til, at levering starter straks),
   og nem opsigelse.
 - Privatlivspolitik (GDPR): hvad gemmes (e-mail, præferencer, betalingsstatus), hvor, og hvordan man sletter sin konto.
-  Kortdata håndteres udelukkende af Stripe.
+  Kortdata håndteres udelukkende af Polar (via Stripe).
 
 ### 4. Hvis appen kommer i Google Play eller App Store
-- Android-APK'en, der installeres direkte, og web-appen må bruge Stripe uden videre.
+- Android-APK'en, der installeres direkte, og web-appen må bruge Polar uden videre.
 - Google Play: i EØS må apps fra 2026 bruge alternativ betaling eller linke til egen hjemmeside ved siden af Googles egen.
   Google tager et servicegebyr (10 % af første 1 mio. USD om året, også på abonnementer) uanset betalingsmetode,
   plus 5 % ekstra hvis Googles egen betaling bruges ([Android Developers Blog, juni 2026](https://android-developers.googleblog.com/2026/06/play-expanded-billing.html)).
