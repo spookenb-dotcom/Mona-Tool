@@ -26,9 +26,14 @@
   const HEDE = ['Ingen romantik eller sex', 'Romantik uden sex', 'Kys og varme, døren lukkes', 'Sanselige scener', 'Tydelige sexscener', 'Meget erotisk'];
   const HEDE_EN = ['No romance or sex', 'Romance without sex', 'Kisses and warmth, the door closes', 'Sensual scenes', 'Explicit sex scenes', 'Very erotic'];
   const VOKSEN_FRA = 3; // hede 3–5 kræver 18+
+  // Google Play-udgaven (Android-appen sætter MonaPlay/ i user agent): Play tillader ikke eksplicit sex,
+  // så her vises kun serier med højst hede 3, og der kan ikke købes noget i appen. Hede 4–5 findes kun på hjemmesiden.
+  // Til test i en browser: localStorage.monaPlayTest = '1'.
+  const PLAY = (() => { try { return /\bMonaPlay\//.test(root.navigator.userAgent || '') || root.localStorage.getItem('monaPlayTest') === '1'; } catch (e) { return false; } })();
+  const MAKS_HEDE = PLAY ? 3 : 5;
 
   // lang: 'en' = engelsk hovedkatalog (vises først), 'da' = danske serier, som altid kan vælges.
-  const SERIER = [
+  const ALLE_SERIER = [
     { id: 'queens-nights', lang: 'en', titel: "The Queen's Nights", epoke: 'Copenhagen 1770–72', hede: [5, 5], farve: '#7a2f45',
       tone: 'Steamy, dangerous, court intrigue',
       beskrivelse: 'When the royal physician Struensee abolishes censorship in 1770, Copenhagen is flooded with scandalous pamphlets, and at court people live the way the pamphlets describe. Chambermaid Sophie Leth serves the young English-born queen, sees everything and takes what she wants while power slips.',
@@ -187,6 +192,8 @@
       boeger: [{ nr: 1, titel: 'Afrejsen', kilde: 'serier/isens-folk/bog1.md' }], antalBoeger: 6 },
   ];
 
+  const SERIER = PLAY ? ALLE_SERIER.filter(s => s.hede[1] <= MAKS_HEDE) : ALLE_SERIER;
+
   // Ophavsretsfrie klassikere (forfatteren død for over 70 år siden), som må scannes og læses frit. lang som i SERIER.
   const KLASSIKERE = [
     { lang: 'da', titel: 'Valdemar Seier', forfatter: 'B.S. Ingemann', noegleord: ['hoffet', 'spaending', 'krig', 'eventyr'] },
@@ -216,7 +223,7 @@
   // Må serien vises? Dens laveste hede skal være højst brugerens maks, og hede 3+ kræver 18+.
   function passerHede(serie, maksHede, voksen) {
     if (!serie.hede) return true;
-    const maks = voksen ? maksHede : Math.min(maksHede, VOKSEN_FRA - 1);
+    const maks = Math.min(MAKS_HEDE, voksen ? maksHede : Math.min(maksHede, VOKSEN_FRA - 1));
     return serie.hede[0] <= maks;
   }
   function anbefal(liste, praef, udelad, filter) {
@@ -233,6 +240,6 @@
   function paaSprog(lang, liste) { return (liste || SERIER).filter(s => (s.lang || 'da') === lang); }
   function hedeTekst(h) { return h[0] === h[1] ? String(h[0]) : h[0] + '–' + h[1]; }
 
-  const api = { UDKAST, GRUPPER, NOEGLEORD, HEDE, HEDE_EN, VOKSEN_FRA, SERIER, KLASSIKERE, point, passerHede, anbefal, ordNavn, hedeNavn, hedeTekst, paaSprog };
+  const api = { UDKAST, GRUPPER, NOEGLEORD, HEDE, HEDE_EN, VOKSEN_FRA, PLAY, MAKS_HEDE, SERIER, KLASSIKERE, point, passerHede, anbefal, ordNavn, hedeNavn, hedeTekst, paaSprog };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MonaKatalog = api;
 })(typeof window !== 'undefined' ? window : globalThis);
