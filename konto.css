@@ -136,3 +136,63 @@ header.medKonto > .langBtn{grid-column:3;grid-row:1;float:none;margin:0;align-se
   header.medKonto .kontoKnap{position:absolute;top:1rem;right:1.2rem;max-width:45%;overflow:hidden;text-overflow:ellipsis}
   header.medKonto .headRow h1{flex:1 1 100%;padding-right:46%;font-size:1.35rem}
 }
+
+/* ===== Ny navigation (dec. 2026): Bibliotek som forside, store omslag, ark med detaljer ===== */
+.bibTitel{font:700 1.35rem Georgia,serif;margin:1.4rem 0 .4rem;color:#2b1d22}
+.hylde h4{display:flex;align-items:center;gap:.4rem;margin:1.2rem 0 .55rem;font-size:1.02rem}
+.hylde .hedeGruppe h4{border:0;padding:0}
+.hyldeHint{margin:.2rem 0 .5rem}
+.hylde .hedeFilter{display:flex;gap:.45rem;overflow-x:auto;padding:.2rem 0 .3rem;scrollbar-width:none}
+.hylde .hedeFilter::-webkit-scrollbar{display:none}
+.hylde .hedeFilter .chip{white-space:nowrap;border-radius:999px}
+.fliser{display:flex;gap:.8rem;overflow-x:auto;scroll-snap-type:x proximity;padding:.15rem .1rem .6rem;margin:0 -1rem;padding-left:1rem;padding-right:1rem;scrollbar-width:thin}
+.flise{flex:0 0 118px;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;gap:.4rem;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;border-radius:8px}
+.flise .omslag{width:118px;height:177px;border-radius:6px;font-size:.85rem;box-shadow:0 4px 12px rgba(43,29,34,.18)}
+.flise:hover .omslag{transform:translateY(-2px);transition:transform .15s}
+.flise .fTitel{font-size:.86rem;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.flise .fMaerke{position:absolute;top:6px;right:6px;z-index:2;background:rgba(255,255,255,.93);color:#64223a;border-radius:999px;font-size:.72rem;font-weight:700;padding:.1rem .45rem}
+.flise .fMaerke.gratis{background:var(--g);color:#fff}
+.flise.alder canvas,.flise.alder .omslag>span{filter:blur(7px)}
+@media (min-width:900px){
+  .fliser{flex-wrap:wrap;overflow:visible;margin:0;padding:.15rem 0 .6rem;gap:1.1rem}
+  .flise{flex-basis:140px}.flise .omslag{width:140px;height:210px}
+}
+/* Fortsæt med at læse */
+.fortsaet{display:flex;gap:1rem;background:#fff;border:1px solid var(--line);border-radius:18px;padding:1rem;margin:.4rem 0 .6rem;box-shadow:0 6px 22px rgba(130,48,78,.08);max-width:640px}
+.fOmslag{flex:none;width:96px;height:144px;border-radius:6px;overflow:hidden;position:relative;background:linear-gradient(135deg,#82304e,#2b1d22);display:grid;place-items:center;font-size:2rem;box-shadow:0 4px 12px rgba(43,29,34,.2)}
+.fOmslag img{width:100%;height:100%;object-fit:cover}
+.fInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}
+.fInfo strong{font:700 1.15rem Georgia,serif}
+.fOver{margin:0;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--g);font-weight:700}
+.fBar{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:.45rem 0 .1rem}
+.fBar i{display:block;height:100%;background:var(--g)}
+.fInfo .row{margin-top:.6rem}
+.fInfo .btn{border-radius:999px;padding:.55rem 1.1rem;font-weight:600}
+.fInfo .btn:not(.primary){border-color:var(--g);color:var(--g)}
+.gaestKort{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#fff,#fbeef1);border:1px solid var(--line);border-radius:16px;padding:1rem;margin:.4rem 0 .6rem}
+.gaestKort p{margin:.25rem 0 0}
+.gaestKort .btn{border-radius:999px}
+/* Arket med en series detaljer: fra bunden på telefon, midt på skærmen på pc */
+.ark{border:0;padding:1.2rem 1rem 1.4rem;border-radius:22px 22px 0 0;width:100%;max-width:640px;margin:auto auto 0;max-height:88vh;overflow:auto;box-shadow:0 -8px 40px rgba(0,0,0,.25)}
+.ark::backdrop{background:rgba(43,29,34,.45)}
+.ark .arkLuk{position:sticky;top:0;float:right;background:#fff;border:1px solid var(--line);border-radius:50%;width:36px;height:36px;padding:0;font-size:1rem;z-index:2}
+.ark .serie{border:0;padding:0;flex-direction:row}
+.ark .serie .omslag{width:110px;height:165px}
+.ark .row .btn{border-radius:999px}
+@media (min-width:900px){.ark{margin:auto;border-radius:20px}}
+@media (max-width:560px){.ark .serie{flex-direction:column}.ark .serie .omslag{width:120px;height:180px}}
+/* Konto: menu i stedet for faner */
+#kontoVisning .kHero{margin-top:.3rem}
+.plusKort{background:linear-gradient(135deg,#82304e,#64223a);color:#fff;border:0}
+.plusKort strong{font:700 1.2rem Georgia,serif}
+.plusKort p{margin:.35rem 0 .8rem;opacity:.92}
+.plusKort .btn{background:#fff;color:var(--g);border:0;border-radius:999px;font-weight:600}
+.kMenu{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:1rem}
+.kMenu a{display:flex;align-items:center;gap:.8rem;padding:1rem;border-bottom:1px solid var(--line);color:#2b1d22;text-decoration:none;font-size:1rem}
+.kMenu a:last-child{border-bottom:0}
+.kMenu a:hover{background:#fdf7f8}
+.kMenu b{margin-left:auto;color:#a99;font-weight:400;font-size:1.3rem}
+.fane>.tilbage{margin-bottom:.5rem}
+.fOmslag.omslag{font-size:.8rem;display:flex;align-items:flex-end;padding:.4rem}
+.hylde .hedeFilter{flex-wrap:nowrap}
+.alderBoks input{max-width:16rem}

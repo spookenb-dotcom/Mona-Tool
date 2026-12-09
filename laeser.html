@@ -6,31 +6,29 @@
 <script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file: https://cdn.jsdelivr.net; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: blob: data:; media-src 'self' file: blob:; connect-src 'self' file: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Mona – læs og lyt</title>
+<title>MONA – mine bøger</title>
 <meta name="theme-color" content="#82304e">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="laeser.css">
 <link rel="stylesheet" href="konto.css">
+<link rel="stylesheet" href="nav.css">
 </head>
 <body class="lib">
+<script src="nav.js"></script>
 
 <!-- ===== Bibliotek ===== -->
 <div id="libView">
-  <header class="libHead">
-    <div class="headRow">
-      <h1>📚 Læs og lyt</h1>
-      <a class="navLink" href="index.html">📷 Scanner</a>
-    </div>
-    <p>Dine e-bøger og lydbøger, gemt på denne enhed.</p>
-  </header>
   <main>
-    <section class="card libSerier">
-      <p class="hint">Alle vores historiske serier, sorteret efter hede. Første kapitel er gratis.</p>
-      <a class="btn primary" href="konto.html#serier">📖 Se alle serier</a>
-    </section>
-    <section class="card">
+    <div class="sideTitel"><h1>Mine bøger</h1><p>Det du læser og lytter til, gemt på denne enhed.</p></div>
+    <div id="empty" class="tomHylde" hidden>
+      <p>Her kommer dine bøger, når du begynder at læse.</p>
+      <a class="btn primary" href="konto.html#bibliotek">📚 Find en historie i biblioteket</a>
+    </div>
+    <ul id="books" class="books"></ul>
+    <details class="card tilfoej" id="tilfoej">
+      <summary>＋ Tilføj din egen e-bog eller lydbog</summary>
       <div class="row">
         <label class="btn primary">📘 Tilføj e-bog (EPUB)
           <input id="addEpub" type="file" accept=".epub,application/epub+zip" multiple hidden>
@@ -41,9 +39,7 @@
       </div>
       <p class="hint" data-i18n>Lydbogen kobles automatisk til e-bogen med samme titel. Vælg alle MP3-filerne på én gang (et kapitel pr. fil), eller én M4B-fil med kapitler. Lav e-bogen i scanneren og tryk <em>Åbn i læseren</em>, så havner den her.</p>
       <p id="libStatus" class="hint" aria-live="polite"></p>
-    </section>
-    <ul id="books" class="books"></ul>
-    <p id="empty" class="empty" hidden>Biblioteket er tomt. Tilføj en e-bog eller lydbog ovenfor.</p>
+    </details>
   </main>
 </div>
 

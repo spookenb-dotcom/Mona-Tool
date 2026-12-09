@@ -1,0 +1,38 @@
+/* MONA – fælles navigation (nav.js). Telefon: fanebjælke i bunden. PC: menu i venstre side. */
+:root{--navH:64px;--sideW:220px}
+.mnTop{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem 1.1rem .5rem;max-width:1100px;margin:0 auto}
+.mnLogo{font:700 1.35rem/1 Georgia,"Times New Roman",serif;letter-spacing:.32em;color:var(--g);text-decoration:none;padding-left:.32em}
+.mnHoejre{display:flex;align-items:center;gap:.5rem}
+.mnTop .langBtn{background:#fff;border:1px solid var(--line);color:var(--g);border-radius:999px;padding:.3rem .8rem;font-size:.85rem}
+.mnAvatar{width:34px;height:34px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 1rem Georgia,serif;text-decoration:none}
+.monaNav{position:fixed;z-index:9;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -2px 14px rgba(130,48,78,.06)}
+.monaNav .mnLogo{display:none}
+.mnFane{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--navH);color:#7a6a70;text-decoration:none;font-size:.78rem}
+.mnIkon{font-size:1.35rem;line-height:1.6rem;padding:0 1rem;border-radius:999px}
+.mnFane.valgt{color:var(--g);font-weight:700}
+.mnFane.valgt .mnIkon{background:rgba(130,48,78,.12)}
+html.medNav body{padding-bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 12px)}
+html.medNav .player{bottom:calc(var(--navH) + env(safe-area-inset-bottom))}
+html.medNav .ttsBar{bottom:calc(var(--navH) + 1rem + env(safe-area-inset-bottom))}
+/* Mens man læser: ingen navigation */
+html.mnLaeser .mnTop,html.mnLaeser .monaNav{display:none}
+html.mnLaeser body{padding-bottom:0}
+html.mnLaeser .player{bottom:0}
+html.mnLaeser .ttsBar{bottom:calc(1rem + env(safe-area-inset-bottom))}
+/* Sidetitel med tilbage-link (fx scanneren og underpunkter under Konto) */
+.sideTitel{margin:.2rem 0 1rem}
+.sideTitel h1{margin:.2rem 0 .3rem;font:700 1.55rem Georgia,serif;color:#2b1d22}
+.sideTitel p{margin:0;color:#666}
+.tilbage{display:inline-block;color:var(--g);text-decoration:none;font-weight:600;padding:.2rem 0}
+@media (min-width:900px){
+  html.medNav body{padding-bottom:0;padding-left:var(--sideW)}
+  .monaNav{top:0;right:auto;width:var(--sideW);flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:1.4rem .9rem;gap:.25rem;box-shadow:none}
+  .monaNav .mnLogo{display:block;margin:0 0 1.6rem .6rem;font-size:1.5rem}
+  .mnFane{flex:none;flex-direction:row;justify-content:flex-start;gap:.7rem;height:auto;padding:.75rem .8rem;border-radius:12px;font-size:1rem;color:#2b1d22}
+  .mnIkon{padding:0;font-size:1.2rem;background:none!important}
+  .mnFane.valgt{background:rgba(130,48,78,.1)}
+  .mnFane:hover{background:rgba(130,48,78,.06)}
+  .mnTop .mnLogo{visibility:hidden}
+  html.medNav .player{bottom:0;margin-left:0}
+  html.mnLaeser body{padding-left:0}
+}

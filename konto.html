@@ -5,27 +5,35 @@
 <script src="i18n-en.js"></script>
 <script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mona – min konto</title>
+<title>MONA – historiske noveller</title>
 <meta name="theme-color" content="#82304e">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="konto.css">
+<link rel="stylesheet" href="nav.css">
 </head>
 <body>
-<header class="kHead">
-  <div class="headRow">
-    <h1><a href="index.html" class="hjem">Mona</a></h1>
-    <nav class="kNav" aria-label="Mona">
-      <a class="navLink" href="index.html">📷 Scanner</a>
-      <a class="navLink" href="laeser.html">📚 Læs og lyt</a>
-    </nav>
-  </div>
-  <div class="kUnder"><p>Min konto</p><span data-langbtn></span></div>
-</header>
+<script src="nav.js"></script>
 
 <main>
   <p id="kBesked" class="kBesked" role="status" hidden></p>
+
+  <!-- Bibliotek: forsiden. Alle serier som omslag, grupperet efter hede. Kan ses uden konto. -->
+  <div id="bibVisning" hidden>
+    <section id="fortsaet" class="fortsaet" hidden></section>
+    <section id="gaest" class="gaestKort" hidden>
+      <div><strong>Få en hel serie gratis</strong>
+      <p class="hint">Opret en gratis konto, vælg din serie, og læs eller lyt med det samme. Første kapitel i alle serier er altid gratis.</p></div>
+      <a class="btn primary" href="#konto">Opret gratis konto</a>
+    </section>
+    <h2 class="bibTitel">Bibliotek</h2>
+    <div id="kSerier" class="hylde"></div>
+  </div>
+  <dialog id="serieArk" class="ark" aria-label="Serie">
+    <button type="button" class="ib arkLuk" aria-label="Luk">✕</button>
+    <div id="serieArkIndhold"></div>
+  </dialog>
 
   <!-- Operator: test-/ejerkonto med alt låst op. Åbnes med konto.html#operator -->
   <section id="operatorKort" class="card" hidden>
@@ -92,12 +100,13 @@
       <h2>Velkommen, <span id="oVelkommen"></span>!</h2>
       <p>Din gratis serie er klar. Her er flere ting, vi tror du vil kunne lide.</p>
       <div id="oAnbefalet"></div>
-      <div class="row"><button class="btn primary" id="oFaerdig">Gå til min konto</button><a class="btn" href="index.html">Scan en bog</a></div>
+      <div class="row"><button class="btn primary" id="oFaerdig">Gå til biblioteket</button></div>
     </div>
   </section>
 
   <!-- Kontoen: øverst et overblik, derunder faner, så man ikke skal rulle gennem det hele -->
-  <div id="konto" hidden>
+  <div id="kontoVisning" hidden>
+    <div id="kMenuSide">
     <section class="kHero">
       <div class="kHeroTop">
         <div class="kAvatar" id="kAvatar" aria-hidden="true"></div>
@@ -109,34 +118,24 @@
       </div>
       <p id="kStatus" class="kHeroStatus"></p>
       <div id="kLoginAdvar"></div>
-      <div class="kGenveje">
-        <button type="button" class="btn primary" id="kLaesGratis" hidden></button>
-        <a class="btn" href="laeser.html">📚 Mit bibliotek</a>
-        <a class="btn" href="index.html">📷 Scan en bog</a>
-      </div>
     </section>
-
-    <nav class="faner" role="tablist" aria-label="Min konto">
-      <a role="tab" href="#serier" data-fane="serier"><span class="fIkon" aria-hidden="true">📖</span><span>Serier</span></a>
-      <a role="tab" href="#emner" data-fane="emner"><span class="fIkon" aria-hidden="true">💡</span><span>Emner</span></a>
-      <a role="tab" href="#stemme" data-fane="stemme"><span class="fIkon" aria-hidden="true">🔊</span><span>Stemme</span></a>
-      <a role="tab" href="#premium" data-fane="premium"><span class="fIkon" aria-hidden="true">★</span><span>Abonnement</span></a>
-      <a role="tab" href="#indstillinger" data-fane="indstillinger"><span class="fIkon" aria-hidden="true">⚙️</span><span>Indstillinger</span></a>
+    <div id="kPlusKort" class="card plusKort" hidden>
+      <strong>★ Mona Plus</strong>
+      <p>Alle serier, naturlige stemmer og synkronisering mellem mobil og pc.</p>
+      <a class="btn" href="#premium">Se Mona Plus</a>
+    </div>
+    <nav class="kMenu" aria-label="Konto">
+      <a href="#emner"><span aria-hidden="true">💡</span><span>Mine emner og hede</span><b aria-hidden="true">›</b></a>
+      <a href="#stemme"><span aria-hidden="true">🔊</span><span>Stemme til oplæsning</span><b aria-hidden="true">›</b></a>
+      <a href="#premium"><span aria-hidden="true">★</span><span>Abonnement</span><b aria-hidden="true">›</b></a>
+      <a href="#indstillinger"><span aria-hidden="true">⚙️</span><span>Login, sprog og privatliv</span><b aria-hidden="true">›</b></a>
+      <a href="scanner.html"><span aria-hidden="true">📷</span><span>Scan en papirbog</span><b aria-hidden="true">›</b></a>
+      <a href="mailto:support@thesocialblanket.dk?subject=Mona%20feedback&amp;body=Hvad%20skete%20der%3F%0A%0AHvad%20forventede%20du%3F%0A%0AMobil%20eller%20pc%3A%20"><span aria-hidden="true">✉️</span><span>Send feedback</span><b aria-hidden="true">›</b></a>
     </nav>
-
-    <div class="fane" role="tabpanel" data-fane="serier">
-      <section class="card">
-        <h2>Mine serier</h2>
-        <p class="hint">Tryk på en bog for at læse den. Den åbner i læseren, hvor den også kan læses højt.</p>
-        <div id="kSerier" class="serier"></div>
-      </section>
-      <section class="card">
-        <h2>Anbefalet til dig</h2>
-        <div id="kAnbefalet"></div>
-      </section>
     </div>
 
     <div class="fane" role="tabpanel" data-fane="emner" hidden>
+      <a class="tilbage" href="#konto">‹ Konto</a>
       <section class="card">
         <h2>Mine emner og hede</h2>
         <p class="hint">Anbefalingerne bygger på de emner, du har valgt. Tryk på et emne for at vælge det eller fravælge det. Det gemmes med det samme.</p>
@@ -148,9 +147,14 @@
           <p class="hint">Følsomme oplysninger. Uden flueben ligger de kun på denne enhed, og fjerner du fluebenet, slettes de fra serveren med det samme.</p>
         </div>
       </section>
+      <section class="card">
+        <h2>Anbefalet til dig</h2>
+        <div id="kAnbefalet"></div>
+      </section>
     </div>
 
     <div class="fane" role="tabpanel" data-fane="stemme" hidden>
+      <a class="tilbage" href="#konto">‹ Konto</a>
       <section class="card" id="stemmer">
         <h2>Stemme til lydbøger</h2>
         <p class="hint">Den stemme, der læser dine bøger højt. Tryk på Prøv for at høre den.</p>
@@ -160,6 +164,7 @@
     </div>
 
     <div class="fane" role="tabpanel" data-fane="premium" hidden>
+      <a class="tilbage" href="#konto">‹ Konto</a>
       <section class="card" id="premiumKort">
         <h2>Abonnement</h2>
         <div class="planer" id="kPlaner"></div>
@@ -168,6 +173,7 @@
     </div>
 
     <div class="fane" role="tabpanel" data-fane="indstillinger" hidden>
+      <a class="tilbage" href="#konto">‹ Konto</a>
       <section class="card">
         <h2>Login</h2>
         <div id="kLogin"></div>

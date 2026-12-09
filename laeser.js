@@ -318,7 +318,8 @@ function saveReadPos() {
   if (!cur || !cur.epub) return;
   clearTimeout(saveT);
   const id = cur.meta.id, spine = cur.spineIdx, frac = scrollFrac();
-  saveT = setTimeout(() => Lib.setPos(id, { spine, frac }), 400);
+  const pct = Math.round(((spine + frac) / Math.max(1, cur.epub.spine.length)) * 100);
+  saveT = setTimeout(() => Lib.setPos(id, { spine, frac, pct }), 400);
 }
 
 // ================= Læs højt (talesyntese) =================
@@ -677,6 +678,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && cur
 applyPrefs();
 (async () => {
   const m = location.hash.match(/bog=([\w-]+)/);
-  if (m && await Lib.get(m[1])) openBook(m[1], 'read'); else showLibrary();
+  if (m && await Lib.get(m[1])) openBook(m[1], /lyt=1/.test(location.hash) ? 'listen' : 'read'); else showLibrary();
 })();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js');

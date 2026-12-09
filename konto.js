@@ -181,7 +181,7 @@
   // Kontoknap i toppen af alle sider, der indlæser konto.js.
   function visKontoKnap() {
     const h = document.querySelector('header'); if (!h || document.getElementById('kontoKnap')) return;
-    if (document.querySelector('.kHead')) return; // på selve kontosiden: ingen knap, der peger på siden selv
+    if (document.querySelector('.kHead, .monaNav')) return; // navigationen har allerede en Konto-fane // på selve kontosiden: ingen knap, der peger på siden selv
     const a = el('<a id="kontoKnap" class="kontoKnap" href="konto.html"></a>');
     h.classList.add('medKonto'); h.appendChild(a);
     const opdater = () => {
