@@ -50,7 +50,7 @@
   function serieKort(s, { knap, maerke, praef } = {}) {
     const fælles = (s.noegleord || []).filter(k => (praef || []).includes(k));
     return `<div class="serie" data-id="${s.id}" style="--s:${s.farve}">
-      <div class="omslag"><span>${esc(s.titel)}</span></div>
+      <div class="omslag"><canvas data-omslag="${s.id}" role="img" aria-label="${esc(s.titel)}"></canvas><span>${esc(s.titel)}</span></div>
       <div class="sInfo">
         <div class="sTop"><strong lang="${serieSprog(s)}">${esc(s.titel)}</strong><span class="sprogMaerke" title="${T(serieSprog(s) === 'en' ? 'På engelsk' : 'På dansk')}">${serieSprog(s).toUpperCase()}</span>${maerke ? `<span class="maerke">${maerke}</span>` : ''}</div>
         <p class="hint" lang="${serieSprog(s)}" data-noi18n>${esc(s.epoke)} · ${T('hede')} ${KAT.hedeTekst(s.hede)} · ${esc(s.tone)}</p>

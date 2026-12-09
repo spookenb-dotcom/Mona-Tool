@@ -34,7 +34,7 @@ assert.strictEqual(k.plan, 'gratis'); assert.strictEqual(k.stemme, 'enhed'); ass
 
 // Anbefalinger
 const DA = KAT.paaSprog('da'), EN = KAT.paaSprog('en');
-assert.strictEqual(DA.length, 7); assert.strictEqual(EN.length, 7);
+assert.strictEqual(DA.length, 7); assert.strictEqual(EN.length, 19);
 assert.strictEqual(KAT.SERIER[0].lang, 'en', 'engelske serier står først');
 const r = KAT.anbefal(DA, ['1700tal', 'krimi', 'humor'], ['isens-folk']);
 assert.strictEqual(r[0].id, 'froeknerne-paa-valloe');
@@ -45,12 +45,16 @@ assert.deepStrictEqual(KAT.anbefal(KAT.SERIER, []).map(s => s.id), KAT.SERIER.ma
 // Hede: uden 18+ højst hede 2, selv hvis skyderen står højere
 const barn = KAT.anbefal(DA, [], [], { maksHede: 5, voksen: false }).map(s => s.id);
 assert.deepStrictEqual(barn, ['breve-fra-skansen', 'froeknerne-paa-valloe', 'isens-folk']);
-assert.deepStrictEqual(KAT.anbefal(EN, [], [], { maksHede: 5, voksen: false }).map(s => s.id), ['letters-from-scutari', 'spinsters-of-bath', 'the-long-night']);
-for (const liste of [DA, EN]) {
-  assert.strictEqual(KAT.anbefal(liste, [], [], { maksHede: 3, voksen: true }).length, 5);
-  assert.strictEqual(KAT.anbefal(liste, [], [], { maksHede: 5, voksen: true }).length, 7);
-  assert.strictEqual(KAT.anbefal(liste, [], [], { maksHede: 0, voksen: true }).length, 2);
+const NYE_EN = ['tomb-builders-scribe', 'lamps-of-pompeii', 'winter-market', 'house-of-wisdom', 'glass-of-chartres', 'gold-caravan',
+  'workshop-via-larga', 'tulip-clerk', 'snow-of-genroku', 'mill-girls-lowell', 'fire-year', 'codebreakers-hut'];
+assert.deepStrictEqual(KAT.anbefal(EN, [], [], { maksHede: 5, voksen: false }).map(s => s.id), ['letters-from-scutari', 'spinsters-of-bath', 'the-long-night', ...NYE_EN]);
+for (const [liste, h3, h5, h0] of [[DA, 5, 7, 2], [EN, 17, 19, 3]]) {
+  assert.strictEqual(KAT.anbefal(liste, [], [], { maksHede: 3, voksen: true }).length, h3);
+  assert.strictEqual(KAT.anbefal(liste, [], [], { maksHede: 5, voksen: true }).length, h5);
+  assert.strictEqual(KAT.anbefal(liste, [], [], { maksHede: 0, voksen: true }).length, h0);
 }
+// Alle serier har et omslagsbillede (Commons-navn eller adresse).
+KAT.SERIER.forEach(s => assert(s.omslag && (s.omslag.commons || s.omslag.url), 'omslag mangler: ' + s.id));
 assert.strictEqual(KAT.ordNavn('kyst', 'en'), 'Coast'); assert.strictEqual(KAT.ordNavn('kyst'), 'Kyst');
 assert.strictEqual(KAT.HEDE_EN.length, KAT.HEDE.length);
 KAT.NOEGLEORD.forEach(n => assert(n.navnEn, 'engelsk navn mangler: ' + n.id));

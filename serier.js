@@ -261,7 +261,13 @@ ${spine.join('\n')}
     const bog = parseBog(await hentTekst(info, smagsproeve, T));
     const mappe = info.kilde.replace(/[^/]+$/, '');
     const liste = await (await fetch(mappe + 'billeder.json', { cache: 'no-cache' })).json();
-    const ider = billedIder(bog).filter(id => liste[id]);
+    // Omslaget tegnes af omslag.js ud fra seriens omslagsbillede (katalogets serie.omslag) med titlerne på.
+    const O = root.MonaOmslag, forside = serie.omslag && (serie.omslag.commons || serie.omslag.url) && O ? serie.omslag : null;
+    if (forside) {
+      const kilde = Object.values(liste).find(x => (forside.commons && x.commons === forside.commons) || (forside.url && x.url === forside.url));
+      liste._forside = Object.assign({ tekst: kilde ? kilde.tekst : sprogTekst(serie.lang).forside + ': ' + (forside.commons || '') }, forside);
+    }
+    const ider = billedIder(bog).filter(id => liste[id]).concat(forside ? ['_forside'] : []);
     ider.forEach(id => { const x = liste[id]; if (x.commons && !x.side) x.side = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(x.commons.replace(/ /g, '_')); });
     try { await findAdresser(liste, ider); } catch (e) { console.warn('Commons-opslag fejlede', e); }
     const billeder = {};
@@ -274,6 +280,17 @@ ${spine.join('\n')}
       }
       catch (e) { fejl++; billeder[id] = Object.assign({ data: null }, liste[id]); console.warn('Billede mangler', id, e); }
     }
+    if (forside && billeder._forside && billeder._forside.data) {
+      try {
+        const bmp = await createImageBitmap(new Blob([billeder._forside.data], { type: billeder._forside.type }));
+        const blob = await O.somBlob({ serie, bogTitel: bog.meta.titel || info.titel, nr, billede: bmp, fokusY: forside.fokusY, forskyd: forside.forskyd, sprog: bog.meta.lang || serie.lang });
+        billeder._forside = Object.assign({}, billeder._forside, { data: new Uint8Array(await blob.arrayBuffer()), type: 'image/jpeg' });
+        const gammelt = bog.meta.omslag;
+        bog.meta.omslag = '_forside';
+        if (gammelt && !billedIder(bog).includes(gammelt)) delete billeder[gammelt]; // kun brugt som forside før
+      } catch (e) { console.warn('Omslaget kunne ikke tegnes', e); }
+    }
+    if (bog.meta.omslag !== '_forside') delete billeder._forside;
     status(T('Laver e-bogen …'));
     const titel = bogTitel(serie, nr, bog, smagsproeve);
     const epub = await byggEpub(bog, billeder, root.JSZip, smagsproeve
