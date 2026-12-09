@@ -3,6 +3,8 @@
 (function () {
   const $ = s => document.querySelector(s);
   const K = MonaKonto, KAT = MonaKatalog, S = window.MonaServer;
+  // Google Play-udgaven skjuler alt om køb (klassen bruges af .kunWeb i konto.css).
+  if (KAT && KAT.PLAY) document.documentElement.classList.add('monaPlay');
   const server = !!(S && S.aktiv); // false: prototype uden server (config.js er tom)
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const kladde = { praeferencer: [], gratisSerie: null, voksen: false, maksHede: 2, gemPraeferencer: false };
