@@ -36,7 +36,7 @@ body.reading{background:var(--r-bg);color:var(--r-fg)}
 .rText h1,.rText h2,.rText h3{line-height:1.25;margin:1.2em 0 .7em}
 .rText img{max-width:100%;max-height:85vh;height:auto;display:block;margin:1em auto}
 .rText a{color:var(--g)}
-:root[data-theme=moerk] .rText a{color:#7fc4ae}
+:root[data-theme=moerk] .rText a{color:#e79bb5}
 .rText blockquote{margin:1em 1.5em;color:var(--r-mute)}
 .rText table{border-collapse:collapse;max-width:100%}
 .rText td,.rText th{border:1px solid var(--r-line);padding:.3em .5em}
@@ -61,33 +61,33 @@ body.reading{background:var(--r-bg);color:var(--r-fg)}
 .tocList button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--r-line);border-radius:0;color:inherit;padding:.65rem .3rem}
 .tocList button:hover{background:rgba(127,127,127,.12)}
 .tocList button.on{font-weight:700;color:var(--g)}
-:root[data-theme=moerk] .tocList button.on{color:#7fc4ae}
+:root[data-theme=moerk] .tocList button.on{color:#e79bb5}
 
 /* Afspiller */
-.player{position:sticky;bottom:0;z-index:6;background:#203f37;color:#fff;padding:.5rem .8rem calc(.5rem + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.2)}
+.player{position:sticky;bottom:0;z-index:6;background:#7a2e48;color:#fff;padding:.5rem .8rem calc(.5rem + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.2)}
 .plMain{display:flex;align-items:center;gap:.6rem;max-width:40em;margin:0 auto}
 .plCover{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none}
 .plInfo{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .plInfo strong,.plInfo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plInfo span{font-size:.82rem;opacity:.75}
 .plSeek{display:flex;align-items:center;gap:.5rem;max-width:40em;margin:.3rem auto 0;font-size:.8rem;font-variant-numeric:tabular-nums}
-.plSeek input{flex:1;margin:0;padding:0;accent-color:#9fe0c7;border:0}
+.plSeek input{flex:1;margin:0;padding:0;accent-color:#f2b8cb;border:0}
 .plSeek span{min-width:3.2em}.plSeek span:last-child{text-align:right}
 .plBtns{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.2rem}
 .ib.big{font-size:1.15rem;min-width:3rem;height:3rem;color:#fff}
 .ib.big:disabled{opacity:.35}
-.playBtn{width:3.4rem;height:3.4rem;border-radius:50%;border:0;background:#fff;color:#203f37;font-size:1.35rem;padding:0;display:flex;align-items:center;justify-content:center}
+.playBtn{width:3.4rem;height:3.4rem;border-radius:50%;border:0;background:#fff;color:#7a2e48;font-size:1.35rem;padding:0;display:flex;align-items:center;justify-content:center}
 .plMore{max-width:40em;margin:.4rem auto 0;max-height:45vh;overflow:auto;border-top:1px solid rgba(255,255,255,.2);padding-top:.3rem}
 .plMore .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
-.plMore select{width:auto;margin:0;background:#2c5248;color:#fff;border-color:rgba(255,255,255,.3)}
-.plMore .hint{color:#cfe8df}
+.plMore select{width:auto;margin:0;background:#8a3753;color:#fff;border-color:rgba(255,255,255,.3)}
+.plMore .hint{color:#f3d6df}
 .plMore .tocList button{border-color:rgba(255,255,255,.15)}
-.plMore .tocList button.on{color:#9fe0c7}
+.plMore .tocList button.on{color:#f2b8cb}
 #plExpand{color:#fff}
 @media (max-width:560px){
   .rText{padding:1rem .95rem 1.6rem}
   .book{gap:.7rem}.cover{width:72px;height:104px}
 }
-.ttsBar{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(1rem + env(safe-area-inset-bottom));display:flex;align-items:center;gap:.8rem;background:#203f37;color:#fff;border-radius:999px;padding:.4rem .5rem .4rem 1rem;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:.95rem}
+.ttsBar{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(1rem + env(safe-area-inset-bottom));display:flex;align-items:center;gap:.8rem;background:#7a2e48;color:#fff;border-radius:999px;padding:.4rem .5rem .4rem 1rem;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:.95rem}
 .ttsBar[hidden]{display:none}
-.ttsBar .btn{background:#fff;color:#203f37;border:0;font-weight:600}
+.ttsBar .btn{background:#fff;color:#7a2e48;border:0;font-weight:600}
