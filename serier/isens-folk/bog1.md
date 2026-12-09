@@ -58,7 +58,7 @@ Oppe på dækket sang de stadig. Nede i lastrummet sad to mænd og en hund i hal
 
 ![deltagerne-1906]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Danmark-ekspeditionen forlod København 24. juni 1906 med 28 mand om bord. Skibet var et gammelt fangstskib, der havde heddet *Magdalena*, og som blev omdøbt til *Danmark*. Lederen var journalisten Ludvig Mylius-Erichsen, og skibsfører var premierløjtnant Alf Trolle. Målet var at kortlægge Grønlands nordøstkyst mellem Kap Bismarck og Kap Bridgman, ca. 730 km i fugleflugt, hvor ingen havde været før. Med var tre grønlandske fangere og slædekørere: Jørgen Brønlund, Tobias Gabrielsen og Hendrik Olsen. Ejnar Holm er opdigtet. I virkeligheden var der ingen hundepasser ved navn Holm, men alle de andre navne i bogen tilhører virkelige deltagere.
 
@@ -106,7 +106,7 @@ Den aften sejlede de. Frederikshavn blev til en række lys, og så til ingenting
 
 ![hundene]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Fotografen Martin Johannes Knudstrup tog billeder af ekspeditionens deltagere om bord på *Danmark* i Frederikshavn den 27. juni 1906. Blandt deltagerne var to malere, Achton Friis og Aage Bertelsen, som skulle tegne og male det, ekspeditionen så. Den tyske meteorolog Alfred Wegener, der senere blev berømt for teorien om kontinenternes bevægelse, var med for at måle vejret, og den unge Peter Freuchen var hyret som fyrbøder og Wegeners assistent. Han blev senere en af Danmarks mest kendte polarforskere og forfattere. Ekspeditionen havde omkring hundrede slædehunde med.
 
@@ -170,7 +170,7 @@ Matrosen grinede pludselig, højt og overrasket.
 
 ![hendrik-olsen]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > *Danmark* sejlede gennem Grønlandshavet og måtte bryde sig vej gennem drivisen langs Grønlands østkyst. Den norske islods Carl Johan Ring havde sejlet med skibet, da det var fangstskib under navnet *Magdalena*. En råk er en åben rende i isen, som et skib kan følge. Erfarne søfolk og fangere kunne "læse" himlen: mørke striber på skyerne, kaldet vandhimmel, viste åbent vand, mens et hvidt skær, isblink, viste tæt is. Hendrik Olsen var fanger, slædekører og altmuligmand på ekspeditionen.
 
@@ -220,7 +220,7 @@ Han gik ind i Villaen. Ejnar blev siddende, til solen havde rørt isen og var be
 
 ![danmarkshavn-villaen]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Den 17. august 1906 nåede *Danmark* Grønlands østkyst ved 76°46' nordlig bredde. Bugten, hvor skibet skulle overvintre, fik navnet Danmarkshavn. På land byggede deltagerne et hus, som officielt hed *Danmarks Minde*, men som alle kaldte *Villaen*. Skibets tømrer var Jens Gundahl Knudsen. Botanikeren Andreas Lundager indsamlede planter, og de to malere tegnede og malede hele vejen. Mange af deres billeder findes stadig, og nogle af dem er gengivet i denne bog. Brønlunds fortælling om den gamle fanger er digtet.
 
@@ -264,7 +264,7 @@ Han læste det igennem. Så foldede han det og lagde det i kassen under køjen. 
 
 ![aften-i-messen]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > I Danmarkshavn forsvinder solen under horisonten i begyndelsen af november og kommer først igen i februar. I den lange polarnat brugte deltagerne tiden på at skaffe kød, lave målinger og forberede forårets store slæderejse. Alfred Wegener sendte drager og en ballon op med instrumenter for at måle luften højt oppe, og det var blandt de første målinger af sin slags i Grønland. Lægen Johannes Lindhard holdt øje med mandskabets helbred. Maleren Aage Bertelsen malede deltagerne, mens de spillede og sang i messen om bord på *Danmark*. Kamikker er grønlandske skindstøvler.
 
@@ -328,7 +328,7 @@ Udenfor begyndte nordlyset at danse.
 
 ![broenlund]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Achton Friis tegnede Jørgen Brønlund i Danmarkshavn den 9. december 1906 og Hendrik Olsen dagen efter. Tegningerne kom senere med i hans bog om ekspeditionen. Planen for foråret 1907 var en stor slæderejse mod nord. Den 28. marts 1907 kørte ti mand af sted for at kortlægge kysten og undersøge den amerikanske polarforsker Robert Pearys påstand om, at en kanal skar tværs over Nordgrønland. Rejsen blev ekspeditionens store bedrift og dens store tragedie. Det handler bog 2 om. Julemiddagen i kapitlet er digtet, men bygger på, at ekspeditionen levede af egen jagt suppleret med medbragt proviant.
 

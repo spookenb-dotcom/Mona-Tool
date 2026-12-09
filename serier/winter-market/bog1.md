@@ -49,7 +49,7 @@ The young man grinned up at her. His teeth were very white in the black face.
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Jórvík, now York, was the capital of a Viking kingdom in the north of England in the 900s. It was a busy trading town of perhaps ten thousand people, with workshops making combs, leather, jewellery and coins, and merchants trading as far away as Ireland, Scandinavia and the Middle East. Eric Haraldsson, later known as Eric Bloodaxe, ruled Jórvík twice, in 947–948 and from 952 until he was driven out in 954. His wife Gunnhild has a fierce reputation in the Norse sagas. Aífe is invented.
 
@@ -87,7 +87,7 @@ He looked at her, and for a moment the grin went away.
 
 ![mynt]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Archaeologists digging at Coppergate in York between 1976 and 1981 found the remains of Viking-age houses and workshops, preserved in waterlogged soil, together with tens of thousands of objects: combs of antler and bone, leather shoes, wooden bowls, amber and jet beads, and tools for working metal. In the Viking world silver was often paid by weight, in coins or in pieces cut from jewellery and ingots, called hacksilver. Traders carried small folding scales. Coins struck in Jórvík for the Viking kings carried the king's name.
 
@@ -125,7 +125,7 @@ He was still looking at her. In the twilight his eyes were very blue.
 
 ![skib]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Coins were struck by hand. A blank disc of silver was placed between two engraved iron dies and hit hard with a hammer. Each coin carried the name of the moneyer responsible for it, so that bad coins could be traced. Making false coins was a serious crime, and later English laws ordered that a moneyer caught striking false coin should lose his hand. Jórvík had a large Irish and Gaelic population as well as Norse and English people, because the Viking kings of Dublin and York were often the same family.
 
@@ -165,7 +165,7 @@ They ran back through the frozen lanes of Jórvík in the dark, slipping on the 
 
 ![kam]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In the Viking age the year's great feast was held at midwinter, Yule in the Norse world and Christmas in the Christian one. In Jórvík, which had an archbishop and many Christians but also people who held to the old gods, the two were celebrated side by side. Archbishop Wulfstan of York was a powerful figure in the politics of the kingdom and was later arrested by the English king for supporting the Viking rulers. Viking women ran households, traded and owned property, and some ran workshops.
 
@@ -207,7 +207,7 @@ She looked at the ring, and then at him, and then, because she was the daughter 
 
 Over the river the stars were very bright, and very cold, and the ice was thickening along the banks of the Ouse. The king had come back. Nobody in Jórvík that night knew how long he would stay.
 
-> **What it was like**
+> **Historical Notes**
 >
 > Eric's second reign in Jórvík lasted only about two years. In 954 he was driven out, and according to later sources he was killed in an ambush at Stainmore in the Pennines. After that Jórvík became part of the English kingdom for good. What happens to Aífe and Ketil when the king falls is the subject of book 2.
 

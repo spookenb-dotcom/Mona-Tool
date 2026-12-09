@@ -31,7 +31,7 @@ It was the bridge, and the river, and the light coming sideways through the popl
 
 ![bron]
 
-> **What it was like**
+> **Historical Notes**
 >
 > From the mid-1870s the village of Grez-sur-Loing, south-east of Paris near the forest of Fontainebleau, became an international artists' colony. Painters from Britain, Ireland, America and above all Scandinavia stayed at the Hôtel Chevillon and the Pension Laurent by the old bridge over the Loing. They painted outdoors, *en plein air*, in the soft river light. The Irish painter John Lavery, who made the picture above, worked there in the early 1880s. Eleanor Whitcombe and Ingrid Sahlin are invented.
 
@@ -69,7 +69,7 @@ Eleanor thought about it. The honest answer was long. It had to do with her moth
 
 ![larsson]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The École des Beaux-Arts in Paris, the most prestigious art school in Europe, did not admit women as students until 1897. Women who wanted serious training paid higher fees at private studios such as the Académie Julian or the Académie Colarossi, often in separate women's classes. The French painter Rosa Bonheur (1822–1899) was famous across Europe and America for her large paintings of animals, such as *Ploughing in the Nivernais*. Among the Swedish painters at Grez was Carl Larsson, who met his wife, the painter Karin Bergöö, there.
 
@@ -101,7 +101,7 @@ Then the heron took off, with a great slow clatter of wings, and they both jumpe
 
 They spent half an hour fishing tubes of cobalt and cadmium out of the shallows, soaked to the knees, laughing so much they could hardly stand.
 
-> **What it was like**
+> **Historical Notes**
 >
 > Painting outdoors became much easier in the nineteenth century because of a small invention: the collapsible metal paint tube, patented in 1841 by the American painter John Goffe Rand. Before that, artists had to grind and mix their own paints and keep them in pig's bladders, which made working outside difficult. Ready-made tubes and lightweight folding easels allowed the Impressionists and the painters at Grez to work directly from nature.
 
@@ -147,7 +147,7 @@ Ingrid laughed softly into her hair. "In Stockholm we do not even have a word. P
 
 ![kirsebaer]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In nineteenth-century America the phrase "Boston marriage" came to be used for two independent women who shared a home, often for life, without husbands. Some of these relationships were romantic and some were not, and the world around them seldom asked. Love between women was not mentioned in the criminal laws of France or the United States, but it was hardly spoken of at all, and women who chose it risked their families and their reputations.
 
@@ -193,7 +193,7 @@ Eleanor took Ingrid's hand in the dark, where nobody could see.
 
 "Show me the morning light again tomorrow," she said. "I haven't finished learning it yet."
 
-> **What it was like**
+> **Historical Notes**
 >
 > In the 1880s the crossing from Liverpool to Boston by steamship took about ten days. The Cunard Line ran a regular service, and its *Cephalonia* entered service on the Boston route in the early 1880s. For many American women artists, a year or two of study in France was accepted by their families as an accomplishment before marriage. Choosing to stay and live as a professional painter was a far harder decision.
 

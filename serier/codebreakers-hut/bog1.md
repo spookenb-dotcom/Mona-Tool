@@ -41,7 +41,7 @@ She went home on the train and told her mother that the picture had been very go
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In January 1942 the Daily Telegraph held a competition to see who could solve its crossword in under twelve minutes. A few weeks later, several of the people who had succeeded received letters from the War Office inviting them to an interview. Bletchley Park, the secret wartime codebreaking centre, recruited people with skills in puzzles, mathematics, languages and chess. By 1945 around 9,000 people worked there, and about three-quarters of them were women. Peggy is invented.
 
@@ -73,7 +73,7 @@ She signed.
 
 ![bletchley]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Bletchley Park, a Victorian mansion in Buckinghamshire, was the home of the Government Code and Cypher School during the Second World War, known by the cover name Station X. Codebreakers worked in wooden huts on the grounds, each with its own task. Everyone who worked there signed the Official Secrets Act, and most kept their silence for more than thirty years. Many never told their families what they had done.
 
@@ -107,7 +107,7 @@ So she did. And they were there, if you knew how to look: little lazinesses, lit
 
 ![enigma]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The German Enigma machine scrambled messages using rotating wheels and plugboard wiring, with settings changed every day. Polish mathematicians first broke it in the 1930s and shared their work with Britain in 1939. At Bletchley, Hut 6 worked on German Army and Air Force Enigma. Codebreakers exploited operator mistakes, such as predictable message settings, which they called "cillies", and machines called bombes, designed by Alan Turing and Gordon Welchman, tested possible settings at high speed.
 
@@ -151,7 +151,7 @@ He was quiet for a moment.
 
 ![dans]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Life at Bletchley Park included dances, a drama society, chess clubs, music, and games of rounders on the lawn. Most staff lived in billets with local families, sometimes miles away, and travelled in by bus or bicycle for shifts around the clock. Romances and marriages between Bletchley workers were common. The strict secrecy meant that some married couples who had both worked there only discovered, decades later, what the other had done.
 
@@ -195,7 +195,7 @@ That evening, Harry came to the village on his bicycle. He stood at the back doo
 
 Peggy took his hand and drew him in out of the cold, and closed the door.
 
-> **What it was like**
+> **Historical Notes**
 >
 > Bletchley's decrypts, code-named Ultra, gave British commanders detailed knowledge of German plans and supplies in North Africa before the Second Battle of El Alamein in October and November 1942. Codebreakers often used "cribs", guessed words in a message, such as routine weather reports sent at the same time every day. After the victory, Churchill ordered church bells rung across Britain, the first time since 1940, when they had been reserved as an invasion warning. What happens when Peggy's brother is posted somewhere Bletchley knows about, and she cannot warn him, is the subject of book 2.
 

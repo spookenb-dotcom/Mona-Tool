@@ -42,7 +42,7 @@ Det var det første, han lagde mærke til ved hende. Hun lovede ikke noget, hun 
 
 ![tilbagetoget]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Natten mellem den 5. og 6. februar 1864 rømmede den danske hær Dannevirke-stillingen i hemmelighed, i sne og streng frost, for ikke at blive omringet af den overlegne preussiske og østrigske hær. Tilbagetoget kostede mange soldater frostskader. Beslutningen vakte vrede i hele landet, og overgeneral de Meza blev afsat. Hæren samledes ved Dybbøl og på Als. Niels Madsen og Karen Bech er opdigtede.
 
@@ -102,7 +102,7 @@ Hun smilede, et af de sjældne smil.
 
 »Det skulle vi skrive,« sagde hun. »Næste gang.«
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Diakonissestiftelsen i København blev grundlagt i 1863. Diakonisser var ugifte kvinder, der arbejdede som sygeplejersker og levede i et fællesskab efter kristne principper. Under krigen i 1864 blev der oprettet lazaretter i skoler, kirker og private huse, og frivillige kvinder plejede de sårede. Mange soldater dikterede deres breve hjem til andre, og tusindvis af soldaterbreve fra 1864 er bevaret i dag.
 
@@ -152,7 +152,7 @@ Hun så op. Og så begyndte hun at græde, stille, med hænderne i skødet, og h
 
 ![rolf-krake]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Dybbøl-stillingen bestod af ti skanser på bakken vest for Sønderborg. Fra marts 1864 blev de bombarderet næsten uafbrudt af preussisk artilleri, der havde langt bedre kanoner end danskerne. Panserskibet *Rolf Krake* støttede forsvaret fra Vemmingbund. Soldaterne levede i mudder, kulde og konstant fare. Krigen i 1864 var en af de første krige, der blev fotograferet.
 
@@ -196,7 +196,7 @@ Han havde aldrig følt noget for en pige før. Ikke rigtigt. De andre karle havd
 
 ![skanserne]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Den 18. april 1864 klokken 10 stormede preussiske tropper Dybbøl efter et voldsomt bombardement. Skanserne faldt i løbet af kort tid, og omkring 1.700 danske soldater blev dræbt eller såret, mens mange flere blev taget til fange. De overlevende trak sig tilbage over pontonbroen til Als. Nederlaget blev et nationalt traume, og den 18. april mindes stadig i Danmark.
 
@@ -242,7 +242,7 @@ Hun smilede, det smil, der var som et vindue, der blev åbnet.
 
 Den 29. juni gik preusserne over Alssund i både om natten, og krigen kom tilbage. Men det er en anden historie.
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Fra den 12. maj til den 26. juni 1864 var der våbenhvile, mens stormagterne forhandlede i London. Forhandlingerne mislykkedes. Natten til den 29. juni gik preussiske tropper over Alssund og erobrede Als. Ved freden i Wien den 30. oktober 1864 mistede Danmark Slesvig, Holsten og Lauenborg, omkring en tredjedel af landet. Det handler de næste bøger om.
 

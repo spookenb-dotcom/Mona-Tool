@@ -50,7 +50,7 @@ Ude i byen trykkede bogtrykkerne hele natten.
 
 ![christiansborg]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > I september 1770 afskaffede J.F. Struensee forhåndscensuren, og København blev oversvømmet af skrifter, også frække og satiriske. Struensee var kommet til hoffet som kongens læge, og i foråret 1770 var han blevet dronning Caroline Mathildes elsker. Dronningen var født i 1751 og altså kun 19 år. Kong Christian 7. var psykisk syg. Christiansborg i kapitlet er det første slot af det navn, som brændte i 1794. Sophie Leth og Hans Kjær er opdigtede.
 
@@ -100,7 +100,7 @@ Sophie stod tavs. Udenfor faldt der sne over byen.
 
 ![struensee]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Fra december 1770 styrede Struensee i praksis Danmark-Norge gennem kabinetsordrer, som blev udstedt i kongens navn. Han indførte hundredvis af reformer. Mange var moderne og fornuftige, men de blev skrevet på tysk og gennemført uden om de gamle embedsmænd, og det skabte had. Trykkefriheden betød også, at kritikken af ham kunne trykkes. Laurent Duval er opdigtet. Portrættet af Struensee er malet af Jens Juel (1745–1802).
 
@@ -144,7 +144,7 @@ Hvem der kyssede hvem først, kunne ingen af dem bagefter blive enige om. Men na
 
 ![dronningen]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Prinsesse Louise Augusta blev født den 7. juli 1771, og det var almindelig kendt ved hoffet, at Struensee var hendes far. Sommeren 1771 tilbragte hoffet på Hirschholm Slot nord for København, og hoffets frie liv dér blev senere brugt mod Struensee og dronningen. Slottet blev revet ned i 1800-tallet. Portrættet af Caroline Mathilde er malet af Peder Als (1725–1776). Sophie, Hans og Laurent er opdigtede.
 
@@ -186,7 +186,7 @@ Den 6. januar 1772 blev Livgarden endeligt opløst. Det blev forbudt at bære de
 
 ![kong-christian]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Juleaften den 24. december 1771 gjorde Livgarden til fods mytteri, fordi Struensee havde besluttet at opløse den. Gardisterne råbte "Garden eller afsked" og jagede et grenaderregiment ud af Christiansborgs slotsgård med bajonetter. Uroen bredte sig til Kongens Nytorv. Struensee gav efter, og gardisterne fik lov at gå hjem. Den 6. januar 1772 blev garden opløst helt, og dens uniformer blev forbudt. Episoden viste, at Struensees magt kunne knækkes.
 
@@ -247,7 +247,7 @@ Laurent så på hende. Så begyndte han at grine, lavt og træt.
 Bag dem stormede byens folk de huse, de kaldte Struensees, og glasset fra de knuste ruder lå som is i gaderne.
 
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Natten mellem den 16. og 17. januar 1772, efter et maskebal på Christiansborg, blev Struensee arresteret i et kup ledet af enkedronning Juliane Marie og hendes søn, arveprins Frederik. Dronning Caroline Mathilde blev også arresteret og ført til Kronborg. Om morgenen jublede byen, og vrede folkemængder stormede over 50 bordeller, som de forbandt med Struensees styre. Struensee blev dømt til døden den 25. april og henrettet på Østerfælled den 28. april 1772. Det handler bog 2 om.
 

@@ -37,7 +37,7 @@ Iuventia stared at her, and then she began to laugh too, and they held on to eac
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > On 5 February in the year 62 AD a strong earthquake struck Campania, around the Bay of Naples. The philosopher Seneca wrote that much of Pompeii collapsed, that Herculaneum was badly damaged, and that a flock of six hundred sheep died, perhaps from gas released from the ground. Nobody then knew that the earthquake was a warning from Vesuvius, which would erupt seventeen years later. Pompeii had around 160 bars and snack shops, many with jars set into a stone counter facing the street. Caesia Prima is invented.
 
@@ -77,7 +77,7 @@ She had no idea where she would find a guarantor.
 
 ![lararium]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Lucius Caecilius Iucundus was a real banker and auctioneer in Pompeii. In 1875 archaeologists found more than 150 of his wax tablets, receipts recording loans and sales, in his house. His household shrine was decorated with a marble relief showing the temple of Jupiter in the forum tilting in an earthquake, probably the one in 62 AD. Pompeians painted election notices on the walls of their city, and more than 2,500 have been found. Gaius Cuspius Pansa was a real local politician.
 
@@ -131,7 +131,7 @@ She shut the shutter in his face. But she lay awake a long time afterwards liste
 
 ![grav]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Election notices in Pompeii were painted in red or black on whitewashed walls, usually at night, by professional sign writers. Their names appear in some notices. One painter, Aemilius Celer, signed a notice on a wall with the words "Aemilius Celer wrote this alone by the light of the moon". Old notices were whitewashed over and new ones painted on top, and archaeologists have found several layers on some walls. Lucius is invented.
 
@@ -179,7 +179,7 @@ He listened, and his face went still in a way she had not seen before.
 
 ![thermopolium]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In Roman law a freed slave owed lifelong duties to their former owner, now called their patron, and freedmen and freedwomen often worked as their patrons' agents in business and politics. Many of the bars, workshops and shops of Pompeii were run by freed slaves. Aediles were the officials who looked after streets, markets and public buildings, and the elections were fought fiercely, with help from guilds, neighbours and patrons.
 
@@ -219,7 +219,7 @@ The bar opened the next morning on the Kalends of April, on time.
 
 On the wall outside, in tall red letters, in a hand that the whole of Pompeii would come to know, someone had painted: *Prima's lentils are the best in the city. Lucius wrote this, not alone, by the light of a lamp.*
 
-> **What it was like**
+> **Historical Notes**
 >
 > Pompeii was still being repaired when Vesuvius erupted in 79 AD, seventeen years after the earthquake. Some buildings had been rebuilt, others were still scaffolded or abandoned. The eruption buried the city under several metres of ash and pumice and preserved its streets, its bars and its painted walls for archaeologists to find almost two thousand years later. Prima and Lucius have seventeen years. That is the story of the next four books.
 

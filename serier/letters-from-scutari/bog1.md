@@ -33,7 +33,7 @@ On the third day Mary was sent to the wards.
 
 ![afdeling]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Crimean War (1853–1856) was fought by Britain, France and the Ottoman Empire against Russia. Wounded and sick British soldiers were shipped across the Black Sea to the huge Selimiye Barracks at Scutari (now Üsküdar, in Istanbul), which had been turned into a hospital. Florence Nightingale arrived there on 4 November 1854 with 38 nurses. A second party of about 46 women, led by Mary Stanley, arrived in December 1854, without Nightingale having asked for them. Mary Hale is invented.
 
@@ -73,7 +73,7 @@ He looked at the ceiling. A muscle was moving in his jaw.
 
 "You'll not pay," said Mary. "I'll bring paper tomorrow."
 
-> **What it was like**
+> **Historical Notes**
 >
 > The battles of the Alma (20 September), Balaclava (25 October) and Inkerman (5 November 1854) were fought near the Russian naval base of Sevastopol, which the allies besieged for almost a year. The British army was badly supplied, and in the winter of 1854–55 thousands of soldiers died from cold, hunger and disease rather than from wounds. Many soldiers could not read or write, and nurses and chaplains often wrote letters home for them. The 47th (Lancashire) Regiment of Foot fought at the Alma and at Inkerman. John Ashworth is invented.
 
@@ -127,7 +127,7 @@ Mary looked at him. Outside the broken window the wind was coming off the Sea of
 
 ![lampen]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Florence Nightingale used her own funds and money raised by *The Times* to buy shirts, blankets, food and equipment for the soldiers, and she reorganised the hospital laundry and kitchens. She made a round of the wards at night, carrying a lamp, which gave her the famous name "the Lady with the Lamp". She also helped soldiers send their pay home to their families, and encouraged them to write letters.
 
@@ -165,7 +165,7 @@ She should have rubbed it out. She should have said something sensible and nurse
 
 "Goodnight, Mrs Hale." He did not rub it out either. He put the slate under his blanket, very carefully, as if the chalk might smudge.
 
-> **What it was like**
+> **Historical Notes**
 >
 > In the winter of 1854–55 conditions at Scutari were disastrous. In February 1855 the death rate among patients reached more than 40 per cent, most of it from infectious diseases such as cholera, typhus and dysentery. In March 1855 a Sanitary Commission sent from London had the sewers flushed, the water supply cleaned and the building ventilated, and the death rate fell sharply. Nightingale later used these figures to argue for sanitary reform.
 
@@ -219,7 +219,7 @@ He had spelled *friend* wrong. She sat with the paper in her lap and laughed, ve
 
 ![dalen]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In the spring of 1855 conditions in the Crimea improved, with new supplies, a railway from the harbour at Balaclava to the siege lines, and better shelter. The photographer Roger Fenton arrived in March 1855 and took some of the first photographs ever made of a war, including *The Valley of the Shadow of Death*, a road littered with cannonballs. Soldiers who recovered at Scutari but could no longer fight were often given work behind the lines. Sevastopol finally fell in September 1855. That is the subject of book 2.
 

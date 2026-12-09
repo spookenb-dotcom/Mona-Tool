@@ -53,7 +53,7 @@ Arthur thought of his mother in Reading, who had his photograph on the mantelpie
 
 ![strand]
 
-> **What it was like**
+> **Historical Notes**
 >
 > On 5 April 1895 Oscar Wilde's libel case against the Marquess of Queensberry collapsed, and that evening Wilde was arrested at the Cadogan Hotel in London. He was charged with "gross indecency" under section 11 of the Criminal Law Amendment Act 1885, the so-called Labouchere Amendment, which made any sexual contact between men a crime punishable by up to two years in prison. His comedy *The Importance of Being Earnest* was playing to full houses at the St James's Theatre, and its manager, George Alexander, had Wilde's name removed from the posters and programmes. Arthur Pell and Daniel Rourke are invented.
 
@@ -87,7 +87,7 @@ They had been careful ever since. Separate addresses. Separate arrivals at Maide
 
 ![wilde]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Lyceum Theatre in London was managed by the actor Henry Irving, the most famous actor of his day, who in 1895 became the first actor ever to be knighted. He often played opposite Ellen Terry. Tennyson's verse drama *Becket*, with Irving in the title role, opened at the Lyceum in February 1893 and was a great success. The cheapest seats were high up in the gallery. Oscar Wilde, photographed above in 1882, was by 1895 the most celebrated playwright in London.
 
@@ -129,7 +129,7 @@ Arthur raised his head. "Are you mad?"
 
 ![retssag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Wilde's first criminal trial, together with Alfred Taylor, began at the Central Criminal Court, the Old Bailey, on 26 April 1895. Crowds gathered outside, and the newspapers reported every day in detail. The illustrated papers printed drawings of the courtroom. After the arrest, it was widely reported that a number of men left London for France, fearing that they might also be prosecuted.
 
@@ -163,7 +163,7 @@ They walked home along the Embankment without saying a word. At Waterloo Bridge 
 
 "It's not because of you," said Arthur. "It's because of them." He put his hand over Daniel's on the stone, in broad daylight, on Waterloo Bridge, where anyone could see. His hand was shaking, and he left it there anyway. "And I'm not going anywhere you're not."
 
-> **What it was like**
+> **Historical Notes**
 >
 > During cross-examination on 30 April 1895 Wilde was asked about the phrase "the love that dare not speak its name", from a poem by his friend Lord Alfred Douglas. His answer, a defence of love between an older and a younger man, drew applause and hissing from the public gallery. The jury could not agree on a verdict, and on 1 May a retrial was ordered. The scene is retold here in paraphrase.
 
@@ -209,7 +209,7 @@ Daniel bent and kissed the top of his head, very lightly.
 
 ![dom]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The retrial began on 22 May 1895, and on 25 May Oscar Wilde and Alfred Taylor were found guilty and sentenced to two years' imprisonment with hard labour, the maximum sentence. The judge said it was the worst case he had ever tried. Contemporary reports describe crowds outside the Old Bailey cheering the verdict. *The Importance of Being Earnest* had closed at the St James's Theatre earlier in May. Wilde served his sentence mostly in Reading Gaol, and died in Paris in 1900. The Labouchere Amendment remained law in England and Wales until 1967.
 

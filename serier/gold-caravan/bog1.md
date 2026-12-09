@@ -43,7 +43,7 @@ The Mansa rode at the front, on a horse with a saddle of red leather. Fode only 
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Mansa Musa ruled the empire of Mali in West Africa from about 1312 to 1337. Mali controlled the gold fields of the upper Niger and Senegal rivers and was one of the richest states in the world. In 1324 Musa made the pilgrimage to Mecca with an enormous caravan; Arab writers describe thousands of people and many camels loaded with gold. The griots, or jeliw, were hereditary keepers of history, genealogy and song, and they still are today. Fode is invented.
 
@@ -79,7 +79,7 @@ The old man looked at him over the fire, and for a moment his eyes were very bri
 
 ![karavane]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The caravan probably crossed the Sahara by way of Walata and the oases of Tuat, a journey of many weeks across open desert. Caravans relied on desert guides, often from Berber peoples such as the Massufa, who travelled at night when it was cooler and navigated by the stars, the shape of the dunes and the location of rare wells. The traveller Ibn Battuta, who crossed the desert to Mali in 1352, described the Massufa guides and the dangers of getting lost.
 
@@ -117,7 +117,7 @@ That night Fode made the first verse of the song. He sang it by the fire, and th
 
 ![bok]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Water was the greatest danger on any Saharan crossing. Wells could be filled in by sandstorms or dry up, and caravans sometimes lost hundreds of people and animals. Desert peoples passed down the knowledge of wells, routes and landmarks from generation to generation, much as griots passed down history. The salt mines of Taghaza and the oases of Tuat were important stops on the trade routes between West Africa and the Mediterranean.
 
@@ -157,7 +157,7 @@ Then the Mansa bowed his head, and knelt, and touched his forehead to the floor.
 
 ![kairo]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Mansa Musa reached Cairo in July 1324. The Egyptian official al-Umari, writing about twelve years later, recorded that Musa spent and gave away so much gold that its value in Cairo fell and had still not recovered when he wrote. He also tells the story of how Musa at first refused to kiss the ground before Sultan al-Nasir Muhammad, and then bowed with the words "I prostrate to God who created me". After this the Sultan received him with honour and seated him at his side.
 
@@ -200,7 +200,7 @@ He turned and walked back into the dark.
 
 The caravan left Cairo for Mecca the next week, south and east, towards the Red Sea and the holy cities, and Fode went with it, with his ngoni on his back and the song in his head and old Amadou walking beside him, sniffing the wind.
 
-> **What it was like**
+> **Historical Notes**
 >
 > After Mecca, Musa returned to Mali by way of Cairo, where he had to borrow money from Egyptian merchants at high interest. He brought back scholars and books, and the architect Abu Ishaq al-Sahili, who is said to have designed buildings in Timbuktu, including perhaps the first Djinguereber Mosque. On the Catalan Atlas, a map made in Majorca around 1375, Musa is shown seated on a throne holding a golden orb. The pilgrimage to Mecca and the long road home is the subject of book 2.
 

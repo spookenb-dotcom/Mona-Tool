@@ -14,10 +14,10 @@
   // ---------- Sprog ----------
   // Bøger har "lang: en" eller "lang: da" (standard) i forhovedet; EPUB'ens faste tekster følger det.
   const TEKST = {
-    da: { fakta: 'Sådan var det', hede: n => `Hede ${n} af 5`, kilder: 'Billeder og kilder', kilde: 'Kilde:', indhold: 'Indhold',
+    da: { fakta: 'Historiske noter', hede: n => `Hede ${n} af 5`, kilder: 'Billeder og kilder', kilde: 'Kilde:', indhold: 'Indhold',
       slut: 'Smagsprøven slutter her', billede: 'Billede:', forside: 'Forside', uden: 'Uden titel', smag: 'smagsprøve',
       slutnote: (bog, serie) => `Det var første kapitel af ${bog}. Hele serien ${serie} kan læses med Premium, eller vælges som din gratis serie.` },
-    en: { fakta: 'What it was like', hede: n => `Heat ${n} of 5`, kilder: 'Pictures and sources', kilde: 'Source:', indhold: 'Contents',
+    en: { fakta: 'Historical Notes', hede: n => `Heat ${n} of 5`, kilder: 'Pictures and sources', kilde: 'Source:', indhold: 'Contents',
       slut: 'The sample ends here', billede: 'Picture:', forside: 'Cover', uden: 'Untitled', smag: 'sample',
       slutnote: (bog, serie) => `That was the first chapter of ${bog}. The whole ${serie} series is included with Premium, or you can pick it as your free series.` },
   };

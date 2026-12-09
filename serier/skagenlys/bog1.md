@@ -46,7 +46,7 @@ Hun havde ikke ondt af det. Slet ikke.
 
 ![sommeraften]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Skagen blev fra 1870'erne et samlingssted for malere, der kom for det særlige lys og livet blandt fiskerne. Jernbanen til Skagen åbnede først i 1890; før det kørte man i vogn fra Frederikshavn gennem sandet. Brøndums Hotel var malernes faste tilholdssted, og Anna Ancher, født Brøndum, var datter af huset. Hun blev selv en af Danmarks betydeligste malere. Ingeborg og Thora er opdigtede.
 
@@ -104,7 +104,7 @@ Ingeborg svarede ikke. Hun lå og så op i loftet, hvor månelyset fra haven teg
 
 ![frokosten]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > P.S. Krøyer malede i 1883 *Ved frokosten*, hvor kunstnerne sidder til bords hos Brøndums. Kvinder havde ikke adgang til Kunstakademiet i København. De måtte tage private timer, ofte dyrt, og blev sjældent taget alvorligt som professionelle kunstnere. Anna Ancher er et af få eksempler på en kvinde, der alligevel blev anerkendt i sin samtid. Krøyers og Anna Anchers replikker er digtet.
 
@@ -156,7 +156,7 @@ Thora tog sin skitseblok og begyndte at tegne hende.
 
 ![ancher-annekset]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > Sønderstrand er stranden syd for Skagen ud mod Kattegat. Malerne gik ud for at male i det fri, en ny og moderne måde at arbejde på, hvor man fangede lyset direkte. Badning var på den tid strengt delt mellem mænd og kvinder, og kvinder badede helst fra badevogne. Kærlighed mellem kvinder var ikke strafbar i Danmark, men den var usynlig: der var næsten ingen ord for den, og den blev sjældent nævnt.
 
@@ -198,7 +198,7 @@ Uden for vinduet var den blå time forbi. Det var nat, og stjernerne stod over S
 
 ![anna-hvilende]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > "Den blå time" er skumringen efter solnedgang, hvor himmel og hav kan få samme blå farve. Den blev et af Skagensmalernes yndlingsmotiver; Krøyer malede flere berømte billeder i dette lys. Kvinder, der elskede kvinder, levede ofte sammen som "veninder" uden at nogen spurgte nærmere. Mange af dem var lærerinder eller kunstnere, fordi de dér kunne forsørge sig selv uden at gifte sig.
 
@@ -238,7 +238,7 @@ Kun det lys, hun så.
 
 ![brondums-have]
 
-> **Sådan var det**
+> **Historiske noter**
 >
 > I 1888 åbnede Kunstakademiets Kunstskole for Kvinder i København, efter mange års pres fra kvindelige kunstnere og deres støtter. Det blev første gang, danske kvinder kunne få en fuld kunstuddannelse. Ingeborg og Thoras vej frem mod skolen fortsætter i de næste bøger i serien.
 

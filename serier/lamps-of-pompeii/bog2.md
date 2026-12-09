@@ -31,7 +31,7 @@ She had once asked him why.
 
 ![thermopolium]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Pompeii was still being repaired many years after the earthquake of 62 AD, and some public buildings were never finished. The city had more than 150 bars and food shops, called thermopolia or popinae, with clay jars set into stone counters to hold hot food and drink. Roman marriage among ordinary people was often simple: a couple living together as husband and wife, with the intention of being married, was enough. Prima and Lucius are invented.
 
@@ -73,7 +73,7 @@ The next morning, she went to the house of the banker Iucundus, where the stewar
 
 ![lararium]
 
-> **What it was like**
+> **Historical Notes**
 >
 > In 64 AD the Emperor Nero gave his first public performance as a singer in the theatre of Neapolis, modern Naples, a city with a strong Greek culture where performing on stage was less shocking than in Rome. Roman senators thought it a disgrace for an emperor to perform like a professional entertainer. Painted notices advertising games, shows and elections covered the walls of Campanian towns. Statius Rufus is invented.
 
@@ -111,7 +111,7 @@ He turned in the dark and kissed her, and for a long time neither of them talked
 
 ![grav]
 
-> **What it was like**
+> **Historical Notes**
 >
 > Romans buried their dead outside the city walls, along the roads, and the Street of Tombs outside Pompeii's Herculaneum Gate is lined with monuments. One was built by Naevoleia Tyche, a freedwoman, for herself and her husband. Neapolis was a Greek city where Greek was still spoken, and Puteoli was the main port of Italy, where grain ships from Egypt arrived. Herculaneum, a small, wealthy town by the sea, was buried with Pompeii in 79 AD.
 
@@ -159,7 +159,7 @@ Prima stood on the quay and looked back at the dust rising over the city.
 
 "No," said Prima, in a small voice. "The gods were waiting for us to leave."
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Roman historians Tacitus and Suetonius both describe Nero's performance at Neapolis in 64 AD. Suetonius says an earthquake shook the theatre while he was singing and that he went on to the end of his song. Tacitus says the theatre collapsed after the audience had left, and no one was hurt, and that Nero wrote songs thanking the gods. Nero brought young men from Alexandria to applaud him in a special rhythmical style.
 
@@ -203,7 +203,7 @@ When she came out to see what he was doing, he was standing on Felix's mule cart
 
 ![omslag]
 
-> **What it was like**
+> **Historical Notes**
 >
 > The Great Fire of Rome began on the night of 18 to 19 July in 64 AD, near the Circus Maximus, and burned for about nine days. Tacitus says Nero was at Antium when it started, returned to organise relief, and opened his gardens to the homeless, but rumours spread that he had sung about the fall of Troy while the city burned. Pompeii's walls are covered in graffiti about love, birth, business and politics. Prima's child, and the year of the four emperors, are the subject of book 3.
 
