@@ -196,3 +196,8 @@ header.medKonto > .langBtn{grid-column:3;grid-row:1;float:none;margin:0;align-se
 .fOmslag.omslag{font-size:.8rem;display:flex;align-items:flex-end;padding:.4rem}
 .hylde .hedeFilter{flex-wrap:nowrap}
 .alderBoks input{max-width:16rem}
+
+.kTestkode{margin-top:.8rem;border-top:1px solid var(--line);padding-top:.6rem}
+.kTestkode summary{cursor:pointer;color:var(--g);font-weight:600}
+.kTestkode input{text-transform:uppercase;letter-spacing:.08em}
+.kTestkode .btn{width:100%;margin-top:.4rem}
