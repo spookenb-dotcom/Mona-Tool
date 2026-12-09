@@ -606,6 +606,9 @@
     'Din konto, din gratis serie og dit abonnement følger med, når du logger ind på en anden enhed med samme e-mail.': 'Your account, your free series and your subscription come with you when you log in on another device with the same e-mail.',
     'Sletter du kontoen, stopper et løbende abonnement, og dine valg og din gratis serie slettes fra serveren. Dine scannede bøger ligger kun på din enhed og bliver ikke slettet.': 'If you delete the account, any running subscription stops, and your choices and your free series are deleted from the server. Your scanned books are only on your device and are not deleted.',
     'Sletter du kontoen, forsvinder dine valg og din gratis serie, men ikke dine scannede bøger, som altid kun ligger på din enhed.': 'If you delete the account, your choices and your free series disappear, but not your scanned books, which are always only on your device.',
+    // ---------- Kontakt, Om os, Ansvarsfraskrivelse ----------
+    'Om os': 'About us',
+    'Ansvarsfraskrivelse': 'Disclaimer',
     // ---------- Synkronisering (dec. 2026) ----------
     'Fortsæt hvor du slap på mobil og pc': 'Continue where you left off on phone and PC',
     'Alle serier, naturlige AI-stemmer og ubegrænsede e-bøger.': 'All series, natural AI voices and unlimited e-books.',

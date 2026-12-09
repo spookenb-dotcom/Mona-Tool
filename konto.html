@@ -62,6 +62,11 @@
     <div class="row"><button class="btn" id="lAnnuller">Annuller</button></div>
   </section>
   <!-- Oprettelse: vises når der ikke er en konto -->
+  <nav id="infoLinks" class="kMenu kInfo" aria-label="MONA" hidden>
+      <a href="#kontakt"><span aria-hidden="true">✉️</span><span>Kontakt</span><b aria-hidden="true">›</b></a>
+      <a href="#om"><span aria-hidden="true">🌹</span><span>Om os</span><b aria-hidden="true">›</b></a>
+      <a href="#ansvar"><span aria-hidden="true">📜</span><span>Ansvarsfraskrivelse</span><b aria-hidden="true">›</b></a>
+  </nav>
   <section id="opret" class="card" hidden>
     <div class="trin" aria-hidden="true"><span data-t="1">1</span><span data-t="2">2</span><span data-t="3">3</span><span data-t="4">4</span></div>
 
@@ -107,6 +112,11 @@
   <!-- Kontoen: øverst et overblik, derunder faner, så man ikke skal rulle gennem det hele -->
   <div id="kontoVisning" hidden>
     <div id="kMenuSide">
+    <nav class="kMenu kInfo" aria-label="MONA">
+      <a href="#kontakt"><span aria-hidden="true">✉️</span><span>Kontakt</span><b aria-hidden="true">›</b></a>
+      <a href="#om"><span aria-hidden="true">🌹</span><span>Om os</span><b aria-hidden="true">›</b></a>
+      <a href="#ansvar"><span aria-hidden="true">📜</span><span>Ansvarsfraskrivelse</span><b aria-hidden="true">›</b></a>
+    </nav>
     <section class="kHero">
       <div class="kHeroTop">
         <div class="kAvatar" id="kAvatar" aria-hidden="true"></div>
@@ -130,8 +140,80 @@
       <a href="#premium"><span aria-hidden="true">★</span><span>Abonnement</span><b aria-hidden="true">›</b></a>
       <a href="#indstillinger"><span aria-hidden="true">⚙️</span><span>Login, sprog og privatliv</span><b aria-hidden="true">›</b></a>
       <a href="scanner.html"><span aria-hidden="true">📷</span><span>Scan en papirbog</span><b aria-hidden="true">›</b></a>
-      <a href="mailto:support@thesocialblanket.dk?subject=Mona%20feedback&amp;body=Hvad%20skete%20der%3F%0A%0AHvad%20forventede%20du%3F%0A%0AMobil%20eller%20pc%3A%20"><span aria-hidden="true">✉️</span><span>Send feedback</span><b aria-hidden="true">›</b></a>
     </nav>
+    </div>
+
+    <!-- Kontakt, Om os og Ansvarsfraskrivelse: kan ses med og uden konto -->
+    <div class="fane" role="tabpanel" data-fane="kontakt" hidden>
+      <a class="tilbage" href="#konto">‹ Konto</a>
+      <section class="card tekstside" data-lang="da" lang="da" data-noi18n>
+        <h2>Kontakt</h2>
+        <p>Vi vil rigtig gerne høre fra dig, uanset om det er ros, en fejl i en bog, et ønske til en ny serie eller et spørgsmål om dit abonnement.</p>
+        <p class="kontaktKnapper"><a class="btn primary" href="mailto:kontakt@thesocialblanket.dk?subject=MONA">✉️ Skriv til os</a>
+          <a class="btn" href="mailto:support@thesocialblanket.dk?subject=MONA%20feedback&amp;body=Hvad%20skete%20der%3F%0A%0AHvad%20forventede%20du%3F%0A%0AMobil%20eller%20pc%3A%20">🐞 Meld en fejl</a></p>
+        <p>E-mail: <a href="mailto:kontakt@thesocialblanket.dk">kontakt@thesocialblanket.dk</a><br>Vi svarer som regel inden for et par hverdage.</p>
+        <h3>Hvem står bag</h3>
+        <p>The Social Blanket<br>Nørregårdsbakken 11<br>2610 Rødovre<br>CVR 46900006</p>
+        <p class="kLinks"><a href="privatliv.html">Privatlivspolitik</a> · <a href="handelsbetingelser.html">Handelsbetingelser</a></p>
+      </section>
+      <section class="card tekstside" data-lang="en" lang="en" data-noi18n hidden>
+        <h2>Contact</h2>
+        <p>We would love to hear from you, whether it is praise, a mistake in a book, a wish for a new series or a question about your subscription.</p>
+        <p class="kontaktKnapper"><a class="btn primary" href="mailto:kontakt@thesocialblanket.dk?subject=MONA">✉️ Write to us</a>
+          <a class="btn" href="mailto:support@thesocialblanket.dk?subject=MONA%20feedback&amp;body=What%20happened%3F%0A%0AWhat%20did%20you%20expect%3F%0A%0APhone%20or%20PC%3A%20">🐞 Report a problem</a></p>
+        <p>E-mail: <a href="mailto:kontakt@thesocialblanket.dk">kontakt@thesocialblanket.dk</a><br>We usually reply within a few working days.</p>
+        <h3>Who we are</h3>
+        <p>The Social Blanket<br>Nørregårdsbakken 11<br>2610 Rødovre, Denmark<br>CVR 46900006</p>
+        <p class="kLinks"><a href="privatliv.html">Privacy policy</a> · <a href="handelsbetingelser.html">Terms of sale</a></p>
+      </section>
+    </div>
+
+    <div class="fane" role="tabpanel" data-fane="om" hidden>
+      <a class="tilbage" href="#konto">‹ Konto</a>
+      <section class="card tekstside" data-lang="da" lang="da" data-noi18n>
+        <h2>Om os</h2>
+        <p>MONA er lavet til dig, der elsker at forsvinde ind i en anden tid. Til en kop te på sofaen, en togtur eller ti minutter før du slukker lyset.</p>
+        <p>Vi skriver korte historiske serier fra mange tider og steder: Pompeji før vulkanen, kodeknækkerne i Bletchley Park, tulipanfeberen i Haarlem, hoffet i København og meget mere. Hver bog kan læses på en aften, og hver serie følger de samme mennesker gennem flere bøger. Der er venskab, mod, hjertesorg og kærlighed, og du bestemmer selv, hvor meget hede der må være.</p>
+        <p>Undervejs finder du <em>Historiske noter</em>, der fortæller, hvordan livet virkelig var, og ægte billeder fra tiden. Du kan læse, eller lade MONA læse højt for dig.</p>
+        <p>Bag MONA står The Social Blanket, et lille dansk firma i Rødovre. Vi laver det, vi selv gerne vil bruge, og vi lytter til vores læsere. Har du en idé, så <a href="#kontakt">skriv til os</a>.</p>
+      </section>
+      <section class="card tekstside" data-lang="en" lang="en" data-noi18n hidden>
+        <h2>About us</h2>
+        <p>MONA is made for you who love to slip away into another time. For a cup of tea on the sofa, a train ride or ten minutes before you turn off the light.</p>
+        <p>We write short historical series from many times and places: Pompeii before the volcano, the codebreakers of Bletchley Park, tulip fever in Haarlem, the royal court in Copenhagen and much more. Each book can be read in an evening, and each series follows the same people through several books. There is friendship, courage, heartache and love, and you decide how much heat there should be.</p>
+        <p>Along the way you will find <em>Historical Notes</em> about what life was really like, and real pictures from the time. You can read, or let MONA read aloud to you.</p>
+        <p>MONA is made by The Social Blanket, a small Danish company in Rødovre. We make what we would love to use ourselves, and we listen to our readers. If you have an idea, please <a href="#kontakt">write to us</a>.</p>
+      </section>
+    </div>
+
+    <div class="fane" role="tabpanel" data-fane="ansvar" hidden>
+      <a class="tilbage" href="#konto">‹ Konto</a>
+      <section class="card tekstside" data-lang="da" lang="da" data-noi18n>
+        <h2>Ansvarsfraskrivelse</h2>
+        <h3>Historisk fiktion</h3>
+        <p>Historierne i MONA er fiktion. De er inspireret af virkelige steder, begivenheder og til tider virkelige personer, men personerne, deres tanker, samtaler og forhold er digtet. Vi tager os friheder med tidslinjer, detaljer og hvem der mødte hvem, så historien kan fortælles. Ligheder med nulevende personer er tilfældige.</p>
+        <p><em>Historiske noter</em> og billedtekster skrives så omhyggeligt, vi kan, men de er ikke en videnskabelig kilde. Finder du en fejl, hører vi gerne fra dig.</p>
+        <p>Historierne foregår i tider med andre normer end i dag. De kan skildre krig, vold, sygdom, fordomme og uretfærdighed, som det var dengang. Det betyder ikke, at vi bifalder det.</p>
+        <h3>Hede og 18+</h3>
+        <p>Hver serie er mærket med hede fra 🌿 (ingen romantik) til 🔥🔥🔥🔥🔥. Serier med hede 3–5 indeholder sanselige eller eksplicitte scener mellem voksne og er kun for læsere, der er fyldt 18. Alle personer i sådanne scener er voksne. Du styrer selv, hvor meget hede du vil se, under <a href="#emner">Mine emner og hede</a>.</p>
+        <h3>Oplæsning med AI-stemmer</h3>
+        <p>Når MONA læser højt, er det ikke en menneskelig oplæser. Det er enten din enheds egen stemme eller en kunstig stemme fra ElevenLabs (med Mona Plus). Stemmerne kan udtale navne, gamle ord og fremmedsprog forkert, og betoningen kan være anderledes end en oplæsers.</p>
+        <h3>Billeder</h3>
+        <p>De historiske billeder og malerierne på omslagene kommer fra Wikimedia Commons og er fri af ophavsret eller bruges efter deres licens. Kilden står ved hvert billede.</p>
+      </section>
+      <section class="card tekstside" data-lang="en" lang="en" data-noi18n hidden>
+        <h2>Disclaimer</h2>
+        <h3>Historical fiction</h3>
+        <p>The stories in MONA are fiction. They are inspired by real places, events and at times real people, but the characters, their thoughts, conversations and relationships are imagined. We take liberties with timelines, details and who met whom, so the story can be told. Any resemblance to living people is coincidental.</p>
+        <p><em>Historical Notes</em> and captions are written as carefully as we can, but they are not an academic source. If you find a mistake, we would love to hear from you.</p>
+        <p>The stories are set in times with other norms than today. They may depict war, violence, illness, prejudice and injustice as they were then. This does not mean we condone them.</p>
+        <h3>Heat and 18+</h3>
+        <p>Every series is marked with heat from 🌿 (no romance) to 🔥🔥🔥🔥🔥. Series with heat 3–5 contain sensual or explicit scenes between adults and are only for readers who are 18 or older. Everyone in such scenes is an adult. You choose how much heat you want to see under <a href="#emner">My topics and heat</a>.</p>
+        <h3>Narration with AI voices</h3>
+        <p>When MONA reads aloud, it is not a human narrator. It is either your device's own voice or an artificial voice from ElevenLabs (with Mona Plus). The voices may mispronounce names, old words and foreign languages, and the emphasis may differ from a human reader's.</p>
+        <h3>Pictures</h3>
+        <p>The historical pictures and the paintings on the covers come from Wikimedia Commons and are in the public domain or used under their licence. The source is given with each picture.</p>
+      </section>
     </div>
 
     <div class="fane" role="tabpanel" data-fane="emner" hidden>
