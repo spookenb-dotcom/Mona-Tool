@@ -1,0 +1,20 @@
+{
+ "omslag": {
+  "commons": "Fra Filippo Lippi - Madonna and Child with two Angels - Uffizi.jpg",
+  "tekst": "Madonna and Child with Two Angels. Painting by Fra Filippo Lippi, Florence, about 1465. Uffizi, Florence. Public domain.",
+  "fokusY": 0,
+  "forskyd": 0.22
+ },
+ "savonarola": {
+  "commons": "Girolamo Savonarola by Fra Bartolommeo (1497).jpg",
+  "tekst": "Girolamo Savonarola. Portrait by Fra Bartolomeo, about 1497. Public domain."
+ },
+ "dom": {
+  "commons": "Francesco rosselli (attr.), supplizio del savonarola in piazza della signoria, 1500 ca. 02 veduta di firenze.jpg",
+  "tekst": "Florence around 1500, with the dome of the cathedral. Detail of a painting attributed to Francesco Rosselli. Photograph CC BY-SA 4.0, see the licence on the image page."
+ },
+ "baal": {
+  "commons": "Unknown painter - Execution of Savonarola on the Piazza della Signoria - WGA23932.jpg",
+  "tekst": "The Piazza della Signoria in Florence, where the vanities were burned in 1497 and Savonarola was executed in 1498. Painting by an unknown artist. Public domain."
+ }
+}
