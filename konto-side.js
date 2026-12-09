@@ -17,7 +17,14 @@
   // Hede som flammer: 🔥 pr. trin (0 = 🌿 ingen hede). Grupperes efter seriens højeste hede.
   const flammer = v => (v > 0 ? '🔥'.repeat(v) : '🌿');
   const hedeMaerke = s => `<span class="flammer" title="${esc(T('Hede {h}: {t}', { h: KAT.hedeTekst(s.hede), t: hedeNavn(s.hede[1]) }))}" aria-label="${esc(T('Hede {h}', { h: KAT.hedeTekst(s.hede) }))}">${flammer(s.hede[1])}</span>`;
-  let hedeValg = 'alle'; // filter på hylden: 'alle' eller et hedetrin
+  let hedeValg = 'alle';
+  // Alder: fødselsdatoen bruges kun til at regne ud, om man er fyldt 18. Selve datoen gemmes ikke.
+  function fyldt18(dato, nu = new Date()) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dato || ''); if (!m) return null;
+    const f = new Date(+m[1], +m[2] - 1, +m[3]); if (isNaN(f) || f > nu || +m[1] < nu.getFullYear() - 120) return null;
+    return nu >= new Date(+m[1] + 18, +m[2] - 1, +m[3]);
+  }
+  let voksenOK = null; // sættes af kontosiden: bekræft 18+ fra hylden // filter på hylden: 'alle' eller et hedetrin
   const datoSprog = () => (window.MonaI18n ? MonaI18n.locale() : 'da-DK');
   function besked(tekst, fejl) { const b = $('#kBesked'); if (!b) return; b.textContent = tekst || ''; b.hidden = !tekst; b.classList.toggle('fejl', !!fejl); }
 
@@ -133,7 +140,13 @@
     $('#opret').hidden = false; $('#konto').hidden = true;
     const ordKnap = () => { $('#oOrdNaeste').textContent = T(kladde.praeferencer.length ? 'Næste' : 'Spring over'); };
     chips($('#oOrd'), kladde.praeferencer, ordKnap); ordKnap();
-    $('#oVoksen').onchange = () => { kladde.voksen = $('#oVoksen').checked; hedeVaelger($('#oHede'), kladde, () => {}); };
+    $('#oFoedt').max = new Date().toISOString().slice(0, 10);
+    $('#oFoedt').onchange = () => {
+      const v = fyldt18($('#oFoedt').value); $('#oFoedt').classList.remove('fejl');
+      if (v == null) return;
+      kladde.voksen = v; kladde.maksHede = v ? 5 : Math.min(kladde.maksHede, 2); kladde.alderTjekket = Date.now();
+      hedeVaelger($('#oHede'), kladde, () => {});
+    };
     $('#oGemPraefBoks').hidden = !server;
     $('#oGemPraef').onchange = () => { kladde.gemPraeferencer = $('#oGemPraef').checked; };
     $('#oEmailLabel').firstChild.textContent = T(server ? 'E-mail (bruges til at logge ind)' : 'E-mail (valgfri)') + ' ';
@@ -146,6 +159,7 @@
     $('#opret').onclick = e => {
       if (e.target.closest('[data-naeste]')) {
         if (trin === 1 && !$('#oNavn').value.trim()) { $('#oNavn').focus(); $('#oNavn').classList.add('fejl'); return; }
+        if (trin === 1 && fyldt18($('#oFoedt').value) == null) { $('#oFoedt').focus(); $('#oFoedt').classList.add('fejl'); return; }
         if (trin === 1 && server && !loggetInd && !/^\S+@\S+\.\S+$/.test($('#oEmail').value.trim())) { $('#oEmail').focus(); $('#oEmail').classList.add('fejl'); return; }
         visTrin(trin + 1);
       } else if (e.target.closest('[data-tilbage]')) visTrin(trin - 1);
@@ -165,6 +179,7 @@
 
   async function fuldfoerOprettelse() {
     const k = K.opret({ navn: $('#oNavn').value, email: $('#oEmail').value, praeferencer: kladde.praeferencer.slice(), gratisSerie: kladde.gratisSerie, voksen: kladde.voksen, maksHede: kladde.maksHede });
+    if (kladde.alderTjekket) { k.alderTjekket = kladde.alderTjekket; K.gem(k); }
     if (server && loggetInd) {
       k.gemPraeferencer = kladde.gemPraeferencer; k.samtykkeTid = Date.now(); k.server = true; K.gem(k);
       try { await S.gemProfil(K.tilServerProfil(k)); await synk(); } catch (e) { besked(T('Kontoen er oprettet, men kunne ikke gemmes på serveren:') + ' ' + e.message, true); }
@@ -276,6 +291,7 @@
     };
     hedeVaelger($('#kHede'), hede, () => { gemHede(); visSerier(K.hent()); });
     $('#kVoksen').checked = hede.voksen;
+    voksenOK = () => { hede.voksen = true; hede.maksHede = 5; $('#kVoksen').checked = true; hedeVaelger($('#kHede'), hede, () => { gemHede(); visSerier(K.hent()); }); gemHede(); visSerier(K.hent()); };
     $('#kVoksen').onchange = () => { hede.voksen = $('#kVoksen').checked; hedeVaelger($('#kHede'), hede, () => { gemHede(); visSerier(K.hent()); }); gemHede(); visSerier(K.hent()); };
 
     visStemmer(k);
@@ -325,12 +341,29 @@
     });
   }
 
+  // Kort for en serie med hede 3+, før man har bekræftet 18+: kun titel, epoke og flammer, sløret omslag, ingen beskrivelse.
+  function alderKort(s) {
+    return `<div class="serie alder" data-id="${s.id}" style="--s:${s.farve}">
+      <div class="omslag"><canvas data-omslag="${s.id}" role="img" aria-label="${esc(s.titel)}"></canvas><span>${esc(s.titel)}</span><b class="laas" aria-hidden="true">🔞</b></div>
+      <div class="sInfo">
+        <div class="sTop"><strong lang="${serieSprog(s)}">${esc(s.titel)}</strong>${hedeMaerke(s)}<span class="sprogMaerke">${serieSprog(s).toUpperCase()}</span><span class="maerke">18+</span></div>
+        <p class="hint" lang="${serieSprog(s)}" data-noi18n>${esc(s.epoke)}</p>
+        <p class="hint hedeLinje">${flammer(s.hede[1])} ${esc(hedeNavn(s.hede[1]))}</p>
+        <p>${T('Kun for voksne. Angiv din fødselsdato øverst for at se beskrivelsen og læse.')}</p>
+        <button class="btn" data-voksen="1">${T('Angiv alder')}</button>
+      </div></div>`;
+  }
   function visSerier(k) {
-    // Serier: dine egne først, derefter alle de andre sorteret efter hede (🌿 → 🔥🔥🔥🔥🔥), så man kan vælge efter humør.
-    const synlige = sprogFoerst(KAT.anbefal(KAT.SERIER, k.praeferencer, [], filter(k)));
-    const egne = KAT.SERIER.filter(s => s.id === k.gratisSerie).concat(synlige.filter(s => s.id !== k.gratisSerie && K.harSerie(k, s.id)));
-    const andre = synlige.filter(s => !egne.includes(s));
-    const kort = s => K.harSerie(k, s.id)
+    // Hylden viser ALLE serier: dine egne først, derefter alle de andre sorteret efter hede (🌿 → 🔥🔥🔥🔥🔥).
+    // Hede 3+ vises sløret med 18+-knap, indtil man har bekræftet sin alder.
+    const alle = sprogFoerst(KAT.anbefal(KAT.SERIER, k.praeferencer, [], null));
+    const egne = KAT.SERIER.filter(s => s.id === k.gratisSerie).concat(alle.filter(s => s.id !== k.gratisSerie && K.harSerie(k, s.id)));
+    // Har man ikke angivet alder (ældre konti), spørges der én gang øverst. Under 18: hede 3+ vises ikke.
+    const spoergAlder = !k.voksen && !k.alderTjekket;
+    const under18 = !k.voksen && !!k.alderTjekket;
+    const andre = alle.filter(s => !egne.includes(s) && !(under18 && s.hede && s.hede[0] >= KAT.VOKSEN_FRA));
+    const aldersLaast = s => spoergAlder && s.hede && s.hede[0] >= KAT.VOKSEN_FRA;
+    const kort = s => aldersLaast(s) ? alderKort(s) : K.harSerie(k, s.id)
       ? serieKort(s, { praef: k.praeferencer, maerke: s.id === k.gratisSerie ? T('Din gratis serie') : 'Premium', knap: bogKnapper(s, true) })
       : serieKort(s, { praef: k.praeferencer, maerke: '🔒 Premium', knap: (s.boeger || []).length ? bogKnapper(s, false) : '' });
     const trin = [...new Set(andre.map(s => s.hede[1]))].sort((a, b) => a - b);
@@ -341,13 +374,26 @@
         <h4><span class="flammer">${flammer(h)}</span> ${esc(hedeNavn(h))} <span class="hint">(${l.length})</span></h4>
         <div class="serier">${l.map(kort).join('')}</div></section>`;
     }).join('');
-    $('#kSerier').innerHTML = (egne.length ? `<h3>${T('Dine serier')}</h3><div class="serier">${egne.map(kort).join('')}</div>` : '') +
-      (andre.length ? `<h3>${T('Alle serier efter hede')}</h3><p class="hint">${T('Første kapitel er gratis. Hele serien med Premium.')}</p>
+    $('#kSerier').innerHTML = (spoergAlder ? `<div class="alderBoks"><strong>${T('Hvornår er du født?')}</strong>
+        <p class="hint">${T('Så kan vi vise alle serierne, også dem med hede 3–5, hvis du er fyldt 18. Vi gemmer kun, om du er fyldt 18, ikke datoen.')}</p>
+        <div class="row"><input type="date" id="kFoedt" max="${new Date().toISOString().slice(0, 10)}" aria-label="${esc(T('Fødselsdato'))}"><button class="btn primary" id="kFoedtOK">${T('Gem')}</button></div></div>` : '') +
+      (egne.length ? `<h3>${T('Dine serier')}</h3><div class="serier">${egne.map(kort).join('')}</div>` : '') +
+      (andre.length ? `<h3>${T('Alle {n} serier efter hede', { n: KAT.SERIER.length })}</h3><p class="hint">${T('Første kapitel er gratis. Hele serien med Premium.')}</p>
         <div class="hedeFilter" role="group" aria-label="${esc(T('Vælg hede'))}">` +
-        [['alle', T('Alle')]].concat(trin.map(h => [String(h), flammer(h)])).map(([v, t]) =>
+        [['alle', T('Vis alle')]].concat(trin.map(h => [String(h), flammer(h)])).map(([v, t]) =>
           `<button class="chip${String(hedeValg) === v ? ' valgt' : ''}" data-hedevalg="${v}" aria-pressed="${String(hedeValg) === v}"${v === 'alle' ? '' : ` title="${esc(hedeNavn(+v))}"`}>${t}</button>`).join('') +
         '</div>' + grupper : '') + eksempelNote();
     $('#kSerier').querySelectorAll('[data-hedevalg]').forEach(b => { b.onclick = () => { hedeValg = b.dataset.hedevalg; visSerier(K.hent()); }; });
+    $('#kSerier').querySelectorAll('[data-voksen]').forEach(b => { b.onclick = () => { const f = $('#kFoedt'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); } }; });
+    const ok = $('#kFoedtOK');
+    if (ok) ok.onclick = () => {
+      const v = fyldt18($('#kFoedt').value);
+      if (v == null) { $('#kFoedt').classList.add('fejl'); $('#kFoedt').focus(); return; }
+      { const kk = K.hent(); kk.alderTjekket = Date.now(); K.gem(kk); }
+      if (v && voksenOK) return voksenOK();
+      const kk = K.hent(); kk.voksen = v; kk.maksHede = v ? 5 : Math.min(kk.maksHede == null ? 2 : kk.maksHede, 2);
+      K.gem(kk); gemPaaServer(kk); visSerier(kk);
+    };
 
     $('#kAnbefalet').innerHTML = anbefalinger(k);
 
@@ -473,7 +519,7 @@
       if (!confirm(T('Slet din konto permanent? Et løbende abonnement stoppes, og din gratis serie og dine valg slettes. Det kan ikke fortrydes.'))) return;
       try { await S.sletKonto(); loggetInd = false; } catch (e) { besked(T('Kontoen kunne ikke slettes:') + ' ' + e.message, true); return; }
     } else if (!confirm(T('Slet kontoen på denne enhed?'))) return;
-    K.slet(); Object.assign(kladde, { praeferencer: [], gratisSerie: null, voksen: false, maksHede: 2 }); $('#oVoksen').checked = false; startOprettelse();
+    K.slet(); Object.assign(kladde, { praeferencer: [], gratisSerie: null, voksen: false, maksHede: 2 }); $('#oFoedt').value = ''; startOprettelse();
   });
 
   // Efter betaling: vent på at serveren har fået Polars besked (webhook), som regel få sekunder.

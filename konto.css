@@ -38,6 +38,11 @@ input.fejl{border-color:#c33;background:#fff5f5}
 .hedeFilter{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 .8rem}
 .hedeFilter .chip.valgt::before{content:''}
 .hedeGruppe{margin:1rem 0}
+.serie.alder .omslag canvas,.serie.alder .omslag span{filter:blur(7px)}
+.serie.alder .laas{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.6rem;z-index:1}
+.alderBoks{border:1px solid var(--line);border-radius:10px;padding:.8rem;margin:.5rem 0 1rem;background:#fff7f9}
+.alderBoks input{padding:.4rem;font:inherit}
+.libSerier{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
 .hedeGruppe h4{margin:.2rem 0 .6rem;display:flex;align-items:center;gap:.4rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
 #kSerier>h3{margin:1rem 0 .3rem}
 .laaste{margin-top:.8rem}
