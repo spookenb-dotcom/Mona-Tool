@@ -12,7 +12,7 @@ serve(async (req) => {
   if (!erPremium(await hentAdgang(u.id))) return svar({ fejl: 'Premium-stemmer kræver Mona Plus.' }, 403);
 
   const { tekst, stemme } = await req.json().catch(() => ({}));
-  const s = AZURE_STEMMER[stemme];
+  const s = (AZURE_STEMMER as Record<string, { navn: string; sprog: string }>)[stemme];
   if (!s) return svar({ fejl: 'Ukendt stemme.' }, 400);
   const ren = String(tekst || '').trim();
   if (!ren) return svar({ fejl: 'Der er ingen tekst at læse op.' }, 400);

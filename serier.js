@@ -84,8 +84,8 @@ h1+p,figure+p,aside+p{text-indent:0}
 figure{margin:1.4em 0;text-align:center;page-break-inside:avoid}
 figure img{max-width:100%;max-height:70vh}
 figcaption{font-size:.85em;font-style:italic;color:#444;margin-top:.4em;text-align:left;text-indent:0}
-aside.fakta{margin:1.6em 0;padding:.8em 1em;border:1px solid #9bb0c4;border-radius:6px;background:#eef3f7}
-aside.fakta h2{font-size:1em;margin:0 0 .4em;text-transform:uppercase;letter-spacing:.05em;color:#2d4b66}
+aside.fakta{margin:1.6em 0;padding:.8em 1em;border:1px solid #e8c3cf;border-radius:6px;background:#fbeef2}
+aside.fakta h2{font-size:1em;margin:0 0 .4em;text-transform:uppercase;letter-spacing:.05em;color:#64223a}
 aside.fakta p{text-indent:0;margin:0 0 .5em;text-align:left;font-size:.92em}
 .titelside{text-align:center;margin-top:25%}
 .titelside p{text-indent:0;text-align:center}
