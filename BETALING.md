@@ -6,7 +6,7 @@ Indtil da kører appen som prototype, hvor kontoen kun ligger på enheden, og be
 
 ## Modellen (freemium)
 
-| | Gratis | Mona Plus (forslag: 49 kr./md eller 399 kr./år) |
+| | Gratis | Mona Plus (49 kr./md eller 399 kr./år, besluttet 9. dec. 2026) |
 |---|---|---|
 | Stemme | Enhedens egen (telefon/Windows) | Premium AI-stemmer (Azure Neural, ElevenLabs) |
 | E-bøger | 3 om måneden | Ubegrænset |

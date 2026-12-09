@@ -12,7 +12,7 @@
     premium: { id: 'premium', navn: 'Mona Plus', pris: 49, interval: 'måned', prisAar: 399, bogGraense: Infinity,
       fordele: ['Premium AI-stemmer (naturlig dansk oplæsning)', 'Ubegrænset antal e-bøger og lydbøger', 'Synkronisering mellem mobil og pc', 'Alle novelleserier'] },
   };
-  // Priserne er forslag (ikke besluttet). De rigtige priser står i Polar; ret begge steder.
+  // Priserne er besluttet (9. dec. 2026). De rigtige priser står i Polar; ret begge steder, hvis de ændres.
 
   const STEMMER = [
     { id: 'enhed', navn: 'Enhedens egen stemme', udbyder: 'Telefon/pc', premium: false,

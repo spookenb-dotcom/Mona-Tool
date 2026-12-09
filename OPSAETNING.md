@@ -192,7 +192,7 @@ Brugere kan ikke selv sætte operator (databasen tillader kun serveren at ændre
 - [ ] **Egen e-mailafsender** (trin 2.5): one.com SMTP med kontakt@thesocialblanket.dk.
 - [ ] **Handelsbetingelser og privatlivspolitik**: udfyld felterne i `[klammer]` i `handelsbetingelser.html` og `privatliv.html`
       (adresse, kontakt-e-mail, dato, e-mailudbyder, loft for premium-stemmer). Få dem gerne læst igennem. Skabelonerne er ikke juridisk rådgivning.
-- [ ] **Priser**: 49 kr./md og 399 kr./år er forslag. Ændrer du dem, så ret dem i Polar og i `konto.js` (`PLANER`) og handelsbetingelserne.
+- [x] **Priser**: 49 kr./md og 399 kr./år er besluttet (9. dec. 2026). Ændrer du dem senere, så ret dem i Polar og i `konto.js` (`PLANER`) og handelsbetingelserne.
 - [ ] **Moms**: en enkeltmandsvirksomhed skal momsregistreres, når salget forventes at overstige 50.000 kr. på 12 måneder
       (virk.dk). Priserne i appen er inkl. 25 % moms. Polar er merchant of record og afregner selv moms af salget til forbrugere (også i andre EU-lande); din indtægt er udbetalingen fra Polar. Spørg revisor, hvordan den bogføres.
 - [ ] **Databehandleraftaler**: Supabase ([supabase.com/legal/dpa](https://supabase.com/legal/dpa)), Polar ([polar.sh/legal/privacy](https://polar.sh/legal/privacy)) og Microsoft Azure ([Microsoft Products and Services DPA](https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA), gælder automatisk).
