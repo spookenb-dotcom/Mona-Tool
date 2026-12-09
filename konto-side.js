@@ -14,6 +14,10 @@
   const navn = o => (UI === 'en' && o.navnEn) || T(o.navn);
   const ordNavn = id => { const k = KAT.NOEGLEORD.find(k => k.id === id); return k ? navn(k) : id; };
   const hedeNavn = v => (UI === 'en' && KAT.HEDE_EN && KAT.HEDE_EN[v]) || T(KAT.HEDE[v]);
+  // Hede som flammer: 🔥 pr. trin (0 = 🌿 ingen hede). Grupperes efter seriens højeste hede.
+  const flammer = v => (v > 0 ? '🔥'.repeat(v) : '🌿');
+  const hedeMaerke = s => `<span class="flammer" title="${esc(T('Hede {h}: {t}', { h: KAT.hedeTekst(s.hede), t: hedeNavn(s.hede[1]) }))}" aria-label="${esc(T('Hede {h}', { h: KAT.hedeTekst(s.hede) }))}">${flammer(s.hede[1])}</span>`;
+  let hedeValg = 'alle'; // filter på hylden: 'alle' eller et hedetrin
   const datoSprog = () => (window.MonaI18n ? MonaI18n.locale() : 'da-DK');
   function besked(tekst, fejl) { const b = $('#kBesked'); if (!b) return; b.textContent = tekst || ''; b.hidden = !tekst; b.classList.toggle('fejl', !!fejl); }
 
@@ -52,8 +56,9 @@
     return `<div class="serie" data-id="${s.id}" style="--s:${s.farve}">
       <div class="omslag"><canvas data-omslag="${s.id}" role="img" aria-label="${esc(s.titel)}"></canvas><span>${esc(s.titel)}</span></div>
       <div class="sInfo">
-        <div class="sTop"><strong lang="${serieSprog(s)}">${esc(s.titel)}</strong><span class="sprogMaerke" title="${T(serieSprog(s) === 'en' ? 'På engelsk' : 'På dansk')}">${serieSprog(s).toUpperCase()}</span>${maerke ? `<span class="maerke">${maerke}</span>` : ''}</div>
-        <p class="hint" lang="${serieSprog(s)}" data-noi18n>${esc(s.epoke)} · ${T('hede')} ${KAT.hedeTekst(s.hede)} · ${esc(s.tone)}</p>
+        <div class="sTop"><strong lang="${serieSprog(s)}">${esc(s.titel)}</strong>${hedeMaerke(s)}<span class="sprogMaerke" title="${T(serieSprog(s) === 'en' ? 'På engelsk' : 'På dansk')}">${serieSprog(s).toUpperCase()}</span>${maerke ? `<span class="maerke">${maerke}</span>` : ''}</div>
+        <p class="hint" lang="${serieSprog(s)}" data-noi18n>${esc(s.epoke)} · ${esc(s.tone)}</p>
+        <p class="hint hedeLinje">${flammer(s.hede[1])} ${esc(hedeNavn(s.hede[1]))}</p>
         <p lang="${serieSprog(s)}" data-noi18n>${esc(s.beskrivelse)}</p>
         <p class="hint">${s.noegleord.map(k => fælles.includes(k) ? `<b>${esc(ordNavn(k))}</b>` : esc(ordNavn(k))).join(', ')}</p>
         ${knap || ''}
@@ -321,15 +326,28 @@
   }
 
   function visSerier(k) {
-    // Serier: gratis-serien først, derefter resten (låst uden Premium).
+    // Serier: dine egne først, derefter alle de andre sorteret efter hede (🌿 → 🔥🔥🔥🔥🔥), så man kan vælge efter humør.
     const synlige = sprogFoerst(KAT.anbefal(KAT.SERIER, k.praeferencer, [], filter(k)));
     const egne = KAT.SERIER.filter(s => s.id === k.gratisSerie).concat(synlige.filter(s => s.id !== k.gratisSerie && K.harSerie(k, s.id)));
-    const laaste = synlige.filter(s => !K.harSerie(k, s.id));
-    $('#kSerier').innerHTML = egne.map(s => serieKort(s, { praef: k.praeferencer,
-      maerke: s.id === k.gratisSerie ? T('Din gratis serie') : 'Premium',
-      knap: bogKnapper(s, true) })).join('') +
-      (laaste.length ? `<details class="laaste"><summary>${T('{n} serier mere: første kapitel gratis, hele serien med Premium', { n: laaste.length })}</summary><div class="serier">` +
-        laaste.map(s => serieKort(s, { praef: k.praeferencer, maerke: '🔒 Premium', knap: (s.boeger || []).length ? bogKnapper(s, false) : '' })).join('') + '</div></details>' : '') + eksempelNote();
+    const andre = synlige.filter(s => !egne.includes(s));
+    const kort = s => K.harSerie(k, s.id)
+      ? serieKort(s, { praef: k.praeferencer, maerke: s.id === k.gratisSerie ? T('Din gratis serie') : 'Premium', knap: bogKnapper(s, true) })
+      : serieKort(s, { praef: k.praeferencer, maerke: '🔒 Premium', knap: (s.boeger || []).length ? bogKnapper(s, false) : '' });
+    const trin = [...new Set(andre.map(s => s.hede[1]))].sort((a, b) => a - b);
+    if (hedeValg !== 'alle' && !trin.includes(+hedeValg)) hedeValg = 'alle';
+    const grupper = trin.map(h => {
+      const l = andre.filter(s => s.hede[1] === h);
+      return `<section class="hedeGruppe" data-hede="${h}"${hedeValg !== 'alle' && +hedeValg !== h ? ' hidden' : ''}>
+        <h4><span class="flammer">${flammer(h)}</span> ${esc(hedeNavn(h))} <span class="hint">(${l.length})</span></h4>
+        <div class="serier">${l.map(kort).join('')}</div></section>`;
+    }).join('');
+    $('#kSerier').innerHTML = (egne.length ? `<h3>${T('Dine serier')}</h3><div class="serier">${egne.map(kort).join('')}</div>` : '') +
+      (andre.length ? `<h3>${T('Alle serier efter hede')}</h3><p class="hint">${T('Første kapitel er gratis. Hele serien med Premium.')}</p>
+        <div class="hedeFilter" role="group" aria-label="${esc(T('Vælg hede'))}">` +
+        [['alle', T('Alle')]].concat(trin.map(h => [String(h), flammer(h)])).map(([v, t]) =>
+          `<button class="chip${String(hedeValg) === v ? ' valgt' : ''}" data-hedevalg="${v}" aria-pressed="${String(hedeValg) === v}"${v === 'alle' ? '' : ` title="${esc(hedeNavn(+v))}"`}>${t}</button>`).join('') +
+        '</div>' + grupper : '') + eksempelNote();
+    $('#kSerier').querySelectorAll('[data-hedevalg]').forEach(b => { b.onclick = () => { hedeValg = b.dataset.hedevalg; visSerier(K.hent()); }; });
 
     $('#kAnbefalet').innerHTML = anbefalinger(k);
 

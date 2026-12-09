@@ -33,6 +33,13 @@ input.fejl{border-color:#c33;background:#fff5f5}
 .sTop{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 .maerke{font-size:.75rem;background:#efe8d6;color:#5a4a20;border-radius:999px;padding:.12rem .55rem;font-weight:600}
 .boeger{margin:.4rem 0 0;padding-left:1.2rem}
+.flammer{font-size:.85rem;letter-spacing:-.12em;white-space:nowrap}
+.hedeLinje{color:#8a3a1f}
+.hedeFilter{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 .8rem}
+.hedeFilter .chip.valgt::before{content:''}
+.hedeGruppe{margin:1rem 0}
+.hedeGruppe h4{margin:.2rem 0 .6rem;display:flex;align-items:center;gap:.4rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+#kSerier>h3{margin:1rem 0 .3rem}
 .laaste{margin-top:.8rem}
 .laaste summary{cursor:pointer;color:var(--g);font-weight:600;margin-bottom:.6rem}
 .laaste .serie{opacity:.75}
