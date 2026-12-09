@@ -9,8 +9,8 @@ før du selv skifter til live (trin 8).
 | Del | Tjeneste | Pris |
 |---|---|---|
 | Login og database | [Supabase](https://supabase.com), servere i EU (Frankfurt) | Gratis til test. Ca. 25 $/md (Pro) når der er rigtige kunder, fordi gratisprojekter sættes på pause efter en uge uden brug |
-| Betaling | [Stripe](https://stripe.com/dk) med kort, Apple Pay, Google Pay og MobilePay | Intet fast. Gebyr pr. betaling, se [stripe.com/dk/pricing](https://stripe.com/dk/pricing). MobilePay har sit eget gebyr |
-| E-mail med login-koder | Fx [Brevo](https://www.brevo.com) eller [Resend](https://resend.com) | Gratis op til nogle hundrede mails om dagen |
+| Betaling | [Polar](https://polar.sh) som *merchant of record*: Polar sælger på vores vegne, opkræver og afregner EU-moms og sender kvitteringer | Intet fast. Gebyr pr. betaling, se [polar.sh/pricing](https://polar.sh/pricing) |
+| E-mail med login-koder | one.com SMTP (`send.one.com`, port 465) fra kontakt@thesocialblanket.dk | Med i webhotellet |
 | Domæne | Fx .dk via en dansk udbyder | Ca. 50–100 kr./år |
 
 Sådan hænger det sammen:
@@ -19,12 +19,12 @@ Sådan hænger det sammen:
 App (GitHub Pages / dit domæne)
   ├─ login med kode på e-mail ───────────► Supabase Auth
   ├─ læser egen profil og adgang ────────► Supabase database (RLS: kun egne rækker)
-  └─ "Køb" ─► serverfunktion ─► Stripe Checkout (betalingsside)
+  └─ "Køb" ─► serverfunktion ─► Polar Checkout (betalingsside)
                                    │
-                         Stripe webhook ─► serverfunktion ─► tabellen "adgang" (Premium til og med dato)
+                          Polar webhook ─► serverfunktion ─► tabellen "adgang" (Premium til og med dato)
 ```
 
-Appen kan ikke selv give sig Premium. Det sker kun, når Stripe har bekræftet betalingen til serveren.
+Appen kan ikke selv give sig Premium. Det sker kun, når Polar har bekræftet betalingen til serveren med en signeret webhook.
 
 ---
 
@@ -58,27 +58,32 @@ Appen kan ikke selv give sig Premium. Det sker kun, når Stripe har bekræftet b
    Gør det samme med skabelonen **Confirm signup** (den bruges første gang en ny e-mail logger ind).
 4. **Til test** behøver du ikke mere: Supabase sender selv mails, men kun til e-mails, der er medlemmer af
    dit Supabase-team, og kun få i timen. Test med din egen e-mail.
-5. **Før rigtige brugere** skal mails sendes fra dit eget domæne: opret en gratis konto hos fx Brevo eller Resend,
-   bekræft domænet (de giver dig nogle DNS-linjer, du indsætter hos domæneudbyderen), og indtast SMTP-oplysningerne
-   under **Authentication → Emails → SMTP Settings**. Afsender fx `Mona <login@DIT-DOMÆNE>`.
+5. **Før rigtige brugere** skal mails sendes fra eget domæne. Mona bruger one.com's mailserver
+   ([dashboard → Authentication → SMTP](https://supabase.com/dashboard/project/aasxuryxuzojzieqfsld/auth/smtp)):
+   - *Enable custom SMTP*: til. Afsender `kontakt@thesocialblanket.dk`, navn `Mona`.
+   - Host `send.one.com`, port `465`, brugernavn `kontakt@thesocialblanket.dk`, adgangskode = postkassens adgangskode
+     (tastes kun i dashboardet, aldrig i chat eller i repoet).
+   - Gem, og hæv derefter *Rate limits → Emails sent per hour* (standard er lav), fx til 30.
+   - Test: log ind med en e-mail, der ikke er med i Supabase-teamet. Kommer mailen ikke, se
+     [Auth-loggen](https://supabase.com/dashboard/project/aasxuryxuzojzieqfsld/logs/auth-logs).
 
-## Trin 3. Stripe i testtilstand (20 min)
+## Trin 3. Polar i sandbox (15 min)
 
-1. Opret en konto på [stripe.com/dk](https://dashboard.stripe.com/register). Land: **Danmark**.
-   Du kan teste med det samme. Virksomhedsoplysningerne (enkeltmandsvirksomhed, CVR 46900006, bankkonto, MitID)
-   skal først udfyldes, når du vil tage rigtige penge.
-2. Sørg for at **Test mode** (eller *Sandbox*) er slået til øverst i Stripe Dashboard i alle de følgende trin.
-3. **Product catalog → Add product**: navn `Mona Plus`. Tilføj to priser:
-   - **49,00 DKK, Recurring, Monthly**. Under *Include tax in price* vælg **Yes** (prisen er inkl. moms).
-   - **399,00 DKK, One-off**, også inkl. moms. Beskrivelse: *12 måneder Mona Plus, fornyes ikke*.
-   Klik på hver pris og notér dens id. Den starter med `price_`.
-4. **Settings → Payments → Payment methods**: slå **Cards**, **Apple Pay**, **Google Pay** og **MobilePay** til.
-   (MobilePay kan kun bruges til årskortet, fordi den ikke understøtter løbende træk. Stripe skjuler den selv ved abonnementet.)
-5. **Settings → Billing → Customer portal**: slå til, at kunder kan *opsige abonnement* (ved periodens slut),
-   *opdatere betalingsmetode* og se *fakturahistorik*. Indsæt links til handelsbetingelser og privatlivspolitik
-   (`https://spookenb-dotcom.github.io/Mona-Tool/handelsbetingelser.html` og `…/privatliv.html`). Gem.
-6. **Settings → Branding**: logo, farve `#2f5d50`. Ikonet vises også i MobilePay.
-7. **Developers → API keys**: notér **Secret key** (`sk_test_…`). Den er hemmelig.
+Polar har en separat **sandbox** på [sandbox.polar.sh](https://sandbox.polar.sh) med egne konti, produkter og nøgler.
+Der trækkes ingen rigtige penge. Serverfunktionerne bruger sandboxen, indtil hemmeligheden `POLAR_ENV` sættes til `production`.
+
+1. Log ind på [sandbox.polar.sh](https://sandbox.polar.sh) (samme login som polar.sh) og opret en organisation, fx *The Social Blanket (test)*.
+2. **Products → New product** to gange, valuta **DKK**, priser inkl. moms:
+   - `Mona Plus – måned`: *Recurring*, **monthly**, 49 kr.
+   - `Mona Plus – år`: *One-time*, 399 kr. Beskrivelse: *12 måneder Mona Plus, fornyes ikke*.
+   Åbn hvert produkt og kopiér dets **id** (en UUID, står i adressen og under *⋯ → Copy ID*).
+3. **Settings → Customer portal**: lad kunder opsige abonnement og skifte kort. **Settings → General**: logo og farve `#2f5d50`,
+   og links til handelsbetingelser og privatlivspolitik
+   (`https://spookenb-dotcom.github.io/Mona-Tool/handelsbetingelser.html` og `…/privatliv.html`).
+4. **Settings → Developers → New token**: navn `mona-supabase`, rettigheder `checkouts:write`, `customer_sessions:write`,
+   `subscriptions:write`, `products:read`, `orders:read`. Kopiér tokenet (`polar_oat_…`). Det er hemmeligt.
+5. Til test: lav en rabatkode på 100 % under **Products → Discounts**, så kan hele flowet testes uden kort.
+   Sandboxen tager også testkortet `4242 4242 4242 4242`.
 
 ## Trin 4. Læg serveren op med ét klik (5 min)
 
@@ -89,22 +94,22 @@ Appen kan ikke selv give sig Premium. Det sker kun, når Stripe har bekræftet b
    | `SUPABASE_ACCESS_TOKEN` | tokenet fra trin 1.4 |
    | `SUPABASE_PROJECT_REF` | project ref fra trin 1.3 (fx `abcdefghijkl`) |
    | `SUPABASE_DB_PASSWORD` | databaseadgangskoden fra trin 1.2 |
-   | `STRIPE_SECRET_KEY` | `sk_test_…` fra trin 3.7 |
-   | `STRIPE_PRIS_MAANED` | `price_…` for 49 kr./md |
-   | `STRIPE_PRIS_AAR` | `price_…` for 399 kr./år |
+   | `POLAR_ACCESS_TOKEN` | `polar_oat_…` fra trin 3.4 |
+   | `POLAR_PRODUKT_MAANED` | id på *Mona Plus – måned* (trin 3.2) |
+   | `POLAR_PRODUKT_AAR` | id på *Mona Plus – år* (trin 3.2) |
+   | `POLAR_ENV` | `sandbox` (kan udelades; skift først til `production` i trin 8) |
    | `APP_URL` | `https://spookenb-dotcom.github.io/Mona-Tool` (uden / til sidst; skift til dit domæne senere) |
 
 2. **Actions → "Server: Supabase" → Run workflow** (lad fluebenet ved database stå). Efter et par minutter er
    tabellerne og serverfunktionerne oppe. Opsummeringen viser adressen til webhooken.
 
-## Trin 5. Stripe-webhook (5 min)
+## Trin 5. Polar-webhook (5 min)
 
-1. Stripe Dashboard (stadig testtilstand) → **Developers → Webhooks → Add endpoint** (eller *Add destination*).
-2. URL: `https://DIT-PROJECT-REF.supabase.co/functions/v1/stripe-webhook`
-3. Vælg hændelserne:
-   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
-   `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
-4. Gem, og kopiér **Signing secret** (`whsec_…`). Opret GitHub-hemmeligheden `STRIPE_WEBHOOK_SECRET` med den.
+1. Polar (stadig sandbox) → **Settings → Webhooks → Add endpoint**.
+2. URL: `https://DIT-PROJECT-REF.supabase.co/functions/v1/polar-webhook` (for Mona: `https://aasxuryxuzojzieqfsld.supabase.co/functions/v1/polar-webhook`). Format: **Raw**.
+3. Vælg hændelserne `order.paid`, `subscription.created`, `subscription.updated`, `subscription.active`,
+   `subscription.canceled`, `subscription.uncanceled`, `subscription.revoked` og `subscription.past_due`.
+4. Gem, og kopiér **Secret**. Opret GitHub-hemmeligheden `POLAR_WEBHOOK_SECRET` med den.
 5. Kør **Server: Supabase** igen (fluebenet ved database kan fjernes).
 
 ## Trin 6. Kobl appen på (2 min)
@@ -119,17 +124,16 @@ med kode og rigtig betaling. Står filen tom, kører appen videre som prototype.
 
 1. **Opret konto** med din egen e-mail. Du får en mail med en kode. Tast den.
 2. **Abonnement:** sæt flueben ved handelsbetingelserne, tryk *49 kr. om måneden*. Betal med testkortet
-   `4242 4242 4242 4242`, en udløbsdato i fremtiden og CVC `123`. Du sendes tilbage, og efter få sekunder står der
-   *Mona Plus er aktiveret*.
-3. **Opsig:** *Administrer abonnement* åbner Stripes kundeportal. Opsig. Tilbage i appen står der *Opsagt. Stopper …*.
-4. **Årskort med MobilePay:** opret en ny konto (anden e-mail fra dit team), køb *399 kr. for et år* og vælg MobilePay.
-   I testtilstand viser Stripe en side, hvor du godkender eller afviser betalingen.
+   `4242 4242 4242 4242`, en udløbsdato i fremtiden og CVC `123` (eller 100 %-rabatkoden). Du sendes tilbage, og efter
+   få sekunder står der *Mona Plus er aktiveret*.
+3. **Opsig:** *Administrer abonnement* åbner Polars kundeportal. Opsig. Tilbage i appen står der *Opsagt. Stopper …*.
+4. **Årskort:** opret en ny konto (anden e-mail), køb *399 kr. for et år*. Premium gælder 365 dage og fornyes ikke.
 5. **Afvist kort:** prøv `4000 0000 0000 0002`. Der må ikke komme Premium.
 6. **Anden enhed:** log ind med samme e-mail på en anden enhed. Serie og Premium følger med.
 7. **Slet konto** under *Data*. Abonnementet stoppes, og kontoen forsvinder i Supabase (Authentication → Users).
 
-Kan noget ikke lade sig gøre: Supabase → **Edge Functions → stripe-webhook → Logs**, og Stripe → **Developers → Webhooks**
-(viser om Stripe fik svar 200). Send fejlen til Claude.
+Kan noget ikke lade sig gøre: Supabase → **Edge Functions → polar-webhook → Logs**, og Polar → **Settings → Webhooks → Deliveries**
+(viser om Polar fik svar 200). Send fejlen til Claude.
 
 ## Bøger bag login
 
@@ -185,16 +189,16 @@ Brugere kan ikke selv sætte operator (databasen tillader kun serveren at ændre
 - [ ] **Domæne**: køb det i firmaets navn (CVR 46900006). Sæt det op under GitHub → Settings → Pages → *Custom domain*
       (udbyderen skal have en CNAME-linje til `spookenb-dotcom.github.io`). Opdatér *Site URL*, *Redirect URLs* (trin 2)
       og `APP_URL` (trin 4), og kør workflowet igen.
-- [ ] **Egen e-mailafsender** (trin 2.5).
+- [ ] **Egen e-mailafsender** (trin 2.5): one.com SMTP med kontakt@thesocialblanket.dk.
 - [ ] **Handelsbetingelser og privatlivspolitik**: udfyld felterne i `[klammer]` i `handelsbetingelser.html` og `privatliv.html`
       (adresse, kontakt-e-mail, dato, e-mailudbyder, loft for premium-stemmer). Få dem gerne læst igennem. Skabelonerne er ikke juridisk rådgivning.
-- [ ] **Priser**: 49 kr./md og 399 kr./år er forslag. Ændrer du dem, så ret dem i Stripe og i `konto.js` (`PLANER`) og handelsbetingelserne.
+- [x] **Priser**: 49 kr./md og 399 kr./år er besluttet (9. dec. 2026). Ændrer du dem senere, så ret dem i Polar og i `konto.js` (`PLANER`) og handelsbetingelserne.
 - [ ] **Moms**: en enkeltmandsvirksomhed skal momsregistreres, når salget forventes at overstige 50.000 kr. på 12 måneder
-      (virk.dk). Priserne i appen er inkl. 25 % moms. Sælger du til andre EU-lande, så overvej Stripe Tax (EU-moms/OSS).
-- [ ] **Databehandleraftaler**: accepter Supabase' DPA (Project Settings → Legal/Compliance) og Stripes DPA (stripe.com/legal/dpa).
-- [ ] **Stripe live**: udfyld virksomhedsoplysningerne i Stripe, slå testtilstand fra, og opret produktet, priserne,
-      kundeportalen og webhooken igen i live (Stripe kan kopiere produkter fra test). Skift GitHub-hemmelighederne
-      `STRIPE_SECRET_KEY` (`sk_live_…`), `STRIPE_PRIS_MAANED`, `STRIPE_PRIS_AAR` og `STRIPE_WEBHOOK_SECRET`, og kør workflowet.
+      (virk.dk). Priserne i appen er inkl. 25 % moms. Polar er merchant of record og afregner selv moms af salget til forbrugere (også i andre EU-lande); din indtægt er udbetalingen fra Polar. Spørg revisor, hvordan den bogføres.
+- [ ] **Databehandleraftaler**: Supabase ([supabase.com/legal/dpa](https://supabase.com/legal/dpa)), Polar ([polar.sh/legal/privacy](https://polar.sh/legal/privacy)) og Microsoft Azure ([Microsoft Products and Services DPA](https://www.microsoft.com/licensing/docs/view/Microsoft-Products-and-Services-Data-Protection-Addendum-DPA), gælder automatisk).
+- [ ] **Polar live** (kræver godkendelse fra ejeren): på [polar.sh](https://polar.sh/dashboard/the-social-blanket) oprettes de samme
+      to produkter, kundeportal-indstillinger, et nyt token og en ny webhook. Skift GitHub-hemmelighederne
+      `POLAR_ACCESS_TOKEN`, `POLAR_PRODUKT_MAANED`, `POLAR_PRODUKT_AAR`, `POLAR_WEBHOOK_SECRET`, sæt `POLAR_ENV` til `production`, og kør workflowet.
 - [ ] **Hele bøger væk fra det offentlige repo** (se *Bøger bag login*).
 - [ ] **Azure-stemmer** sat op (se *Premium-stemmer*). ElevenLabs-stemmen i appen er ikke koblet på endnu; skjul den eller
       opret en betalt ElevenLabs-plan, før den sælges.
@@ -209,20 +213,21 @@ Brugere kan ikke selv sætte operator (databasen tillader kun serveren at ændre
 
 - **Kun på enheden**: scannede sider, tekst, e-bøger og lydbøger. Emner og hede-valg, medmindre brugeren sætter flueben ved
   *Gem mine emner på min konto*.
-- **Supabase (EU)**: e-mail, fornavn, gratis serie, valgt stemme, 18+-erklæring, abonnementsstatus og Stripe-kundenummer.
+- **Supabase (EU)**: e-mail, fornavn, gratis serie, valgt stemme, 18+-erklæring, abonnementsstatus og Polar-kundenummer.
   Emner og hede kun med udtrykkeligt samtykke. Tabellen tillader ikke at gemme dem uden samtykke, og trækkes samtykket
   tilbage, sletter databasen dem med det samme.
 - **Supabase Storage**: seriebøgerne (ingen persondata). **Stemmeforbrug**: antal tegn pr. bruger pr. måned.
 - **Microsoft Azure (EU)**: tekst, der læses op med en premium-stemme. Behandles kun, gemmes ikke.
-- **Stripe**: betaling, kort og kvitteringer. Mona ser aldrig kortdata. Kvitteringer bliver hos Stripe i 5 år (bogføringsloven),
-  også når en konto slettes.
+- **Polar** (merchant of record, bruger Stripe til kortbetalingen): betaling, kort og kvitteringer. Mona ser aldrig kortdata.
+  Ordrer og kvitteringer bliver hos Polar i 5 år (bogføringsloven), også når en konto slettes.
 
 ## Filer
 
 - `supabase/migrations/…_konti.sql`: tabeller (`profiler`, `adgang`, `betalinger`), adgangsregler (RLS) og årskort-funktion.
-- `supabase/functions/betaling-checkout`: opretter Stripe-betalingssiden.
-- `supabase/functions/stripe-webhook`: modtager Stripes beskeder og tænder/slukker Premium.
-- `supabase/functions/betaling-portal`: Stripes kundeportal (opsig, kort, kvitteringer).
+- `supabase/migrations/…_polar.sql`: kolonnerne får neutrale navne (`kunde_id`, `abonnement_id`, `betaling_id`).
+- `supabase/functions/betaling-checkout`: opretter Polar-betalingssiden.
+- `supabase/functions/polar-webhook`: modtager Polars signerede beskeder og tænder/slukker Premium.
+- `supabase/functions/betaling-portal`: Polars kundeportal (opsig, kort, kvitteringer).
 - `supabase/functions/slet-konto`: sletter kontoen og stopper abonnementet.
 - `supabase/functions/stemme`: premium-oplæsning med Azure (kun Mona Plus, månedligt loft).
 - `supabase/migrations/…_boeger_og_stemmer.sql`: bøger bag login (Storage-regler) og stemmeforbrug.

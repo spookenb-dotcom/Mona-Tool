@@ -1,37 +1,37 @@
 // Mona – ren forretningslogik til serverfunktionerne (ingen netværk, kan testes med Node).
-// Bruges af Edge Functions (Deno) og af test/server.test.mjs.
+// Bruges af Edge Functions (Deno) og af test/server.test.mjs. Betaling: Polar (merchant of record).
 
-/** Produkterne. Priserne står i Stripe; her er kun hvad de giver. */
+/** Produkterne. Priserne står i Polar; her er kun hvad de giver, og hvilken miljøvariabel der har produktets id. */
 export const PRODUKTER = {
-  maaned: { id: 'maaned', mode: 'subscription', prisEnv: 'STRIPE_PRIS_MAANED' },
-  aar: { id: 'aar', mode: 'payment', prisEnv: 'STRIPE_PRIS_AAR', dage: 365 },
+  maaned: { id: 'maaned', type: 'abonnement', produktEnv: 'POLAR_PRODUKT_MAANED' },
+  aar: { id: 'aar', type: 'engangskoeb', produktEnv: 'POLAR_PRODUKT_AAR', dage: 365 },
 };
 
-/** Abonnementsstatus hos Stripe, der giver adgang (past_due: Stripe prøver stadig at trække beløbet). */
+/** Abonnementsstatus hos Polar, der giver adgang (past_due: Polar prøver stadig at trække beløbet). */
 const AKTIVE = new Set(['active', 'trialing', 'past_due']);
 
-/**
- * Hvornår slutter den betalte periode? Siden Stripe-API 2025-03 står den på abonnementets linjer,
- * før stod den på selve abonnementet. Vi læser begge.
- * @returns {number|null} sekunder siden 1970
- */
-export function periodeSlut(sub) {
-  const linjer = (sub && sub.items && sub.items.data) || [];
-  const fraLinjer = linjer.map(l => l.current_period_end).filter(Number.isFinite);
-  if (fraLinjer.length) return Math.max(...fraLinjer);
-  return Number.isFinite(sub && sub.current_period_end) ? sub.current_period_end : null;
+/** Polar sender datoer som ISO-tekst. Returnerer ISO-tekst eller null. */
+function iso(d) {
+  if (!d) return null;
+  const t = Date.parse(d);
+  return Number.isFinite(t) ? new Date(t).toISOString() : null;
 }
 
-/** Felter i tabellen `adgang` ud fra et Stripe-abonnement. */
+/**
+ * Felter i tabellen `adgang` ud fra et Polar-abonnement.
+ * "Opsagt" hos Polar betyder at det stopper ved periodens slut (cancel_at_period_end); status er stadig active,
+ * indtil Polar sender subscription.revoked (status canceled). Så slukkes adgangen.
+ */
 export function adgangFraAbonnement(sub) {
   const aktiv = AKTIVE.has(sub.status);
-  const slut = aktiv ? periodeSlut(sub) : null;
+  // Slutdato: er abonnementet opsagt, står slutdatoen i ends_at; ellers slutter den betalte periode current_period_end.
+  const slut = aktiv ? (iso(sub.ends_at) || iso(sub.current_period_end)) : null;
   return {
-    stripe_subscription_id: sub.id,
-    stripe_customer_id: typeof sub.customer === 'string' ? sub.customer : sub.customer && sub.customer.id,
+    abonnement_id: sub.id,
+    kunde_id: sub.customer_id || (sub.customer && sub.customer.id) || null,
     abonnement_status: sub.status,
-    abonnement_til: slut ? new Date(slut * 1000).toISOString() : null,
-    opsagt: aktiv && !!(sub.cancel_at_period_end || sub.cancel_at),
+    abonnement_til: slut,
+    opsagt: aktiv && !!sub.cancel_at_period_end,
     opdateret: new Date().toISOString(),
   };
 }
@@ -46,7 +46,7 @@ export function erPremium(adgang, nu = Date.now()) {
 
 /** Har brugeren et løbende abonnement, så der ikke skal sælges et til? */
 export function harLoebendeAbonnement(adgang, nu = Date.now()) {
-  return !!(adgang && adgang.stripe_subscription_id && AKTIVE.has(adgang.abonnement_status)
+  return !!(adgang && adgang.abonnement_id && AKTIVE.has(adgang.abonnement_status)
     && adgang.abonnement_til && Date.parse(adgang.abonnement_til) > nu);
 }
 
@@ -69,28 +69,39 @@ export function returAdresse(appUrl, sti) {
   return base + sti;
 }
 
-/** Hvad skal webhooken gøre med en hændelse? Ren beslutning, så den kan testes. */
-export function webhookHandling(event) {
-  const o = event.data && event.data.object;
+/** Monas bruger-id på en Polar-ordre eller et Polar-abonnement: kundens external_id (sat ved checkout), ellers metadata. */
+export function brugerFra(o) {
+  return (o && o.customer && o.customer.external_id) || (o && o.metadata && o.metadata.bruger_id) || null;
+}
+
+/**
+ * Hvad skal webhooken gøre med en (allerede signaturtjekket) Polar-hændelse? Ren beslutning, så den kan testes.
+ * @param {{type:string,data:any}} event
+ * @param {{maaned?:string, aar?:string}} produktIder Polar-produkternes id'er fra miljøvariablerne.
+ */
+export function webhookHandling(event, produktIder = {}) {
+  const o = event && event.data;
+  if (!o) return { type: 'ignorer', grund: 'tom hændelse' };
   switch (event.type) {
-    case 'checkout.session.completed':
-    case 'checkout.session.async_payment_succeeded': {
-      const bruger = (o.metadata && o.metadata.bruger_id) || o.client_reference_id;
+    case 'order.paid': {
+      // Kun årskortet håndteres her. Abonnementets betalinger kommer som subscription.*-hændelser.
+      if (!produktIder.aar || o.product_id !== produktIder.aar) return { type: 'ignorer', grund: 'ikke årskort' };
+      if (o.billing_reason !== 'purchase') return { type: 'ignorer', grund: 'ikke et nyt køb' };
+      if (o.paid !== true && o.status !== 'paid') return { type: 'ignorer', grund: 'ikke betalt endnu' };
+      const bruger = brugerFra(o);
       if (!bruger) return { type: 'ignorer', grund: 'mangler bruger' };
-      const kunde = typeof o.customer === 'string' ? o.customer : o.customer && o.customer.id;
-      if (o.mode === 'subscription' && o.subscription) {
-        return { type: 'abonnement', bruger, kunde, abonnement: typeof o.subscription === 'string' ? o.subscription : o.subscription.id };
-      }
-      if (o.mode === 'payment' && o.metadata && o.metadata.produkt === 'aar') {
-        if (o.payment_status !== 'paid') return { type: 'ignorer', grund: 'ikke betalt endnu' };
-        return { type: 'aarskort', bruger, kunde, session: o.id, beloeb: o.amount_total, valuta: o.currency };
-      }
-      return { type: 'ignorer', grund: 'ukendt køb' };
+      return { type: 'aarskort', bruger, kunde: o.customer_id || null, ordre: o.id, beloeb: o.total_amount, valuta: o.currency };
     }
-    case 'customer.subscription.created':
-    case 'customer.subscription.updated':
-    case 'customer.subscription.deleted':
-      return { type: 'abonnement-opdateret', abonnement: o, bruger: o.metadata && o.metadata.bruger_id };
+    case 'subscription.created':
+    case 'subscription.updated':
+    case 'subscription.active':
+    case 'subscription.canceled':
+    case 'subscription.uncanceled':
+    case 'subscription.revoked':
+    case 'subscription.past_due': {
+      if (!produktIder.maaned || o.product_id !== produktIder.maaned) return { type: 'ignorer', grund: 'ikke Mona Plus-abonnement' };
+      return { type: 'abonnement', abonnement: o, bruger: brugerFra(o) };
+    }
     default:
       return { type: 'ignorer', grund: 'hændelse bruges ikke' };
   }

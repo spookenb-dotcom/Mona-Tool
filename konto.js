@@ -1,6 +1,6 @@
 // Mona – konto, abonnement og adgang til funktioner.
 // Kontoen gemmes i browserens localStorage, så appen også virker uden net. Er serveren sat op (config.js),
-// er den lokale konto en kopi: Premium kommer fra serveren (Supabase), som kun Stripe-webhooken kan ændre.
+// er den lokale konto en kopi: Premium kommer fra serveren (Supabase), som kun betalings-webhooken (Polar) kan ændre.
 // Uden server er det en prototype, hvor alt kan ændres af brugeren selv (se BETALING.md og OPSAETNING.md).
 (function (root) {
   'use strict';
@@ -12,7 +12,7 @@
     premium: { id: 'premium', navn: 'Mona Plus', pris: 49, interval: 'måned', prisAar: 399, bogGraense: Infinity,
       fordele: ['Premium AI-stemmer (naturlig dansk oplæsning)', 'Ubegrænset antal e-bøger og lydbøger', 'Synkronisering mellem mobil og pc', 'Alle novelleserier'] },
   };
-  // Priserne er forslag (ikke besluttet). De rigtige priser står i Stripe; ret begge steder.
+  // Priserne er besluttet (9. dec. 2026). De rigtige priser står i Polar; ret begge steder, hvis de ændres.
 
   const STEMMER = [
     { id: 'enhed', navn: 'Enhedens egen stemme', udbyder: 'Telefon/pc', premium: false,
@@ -92,8 +92,9 @@
     k.premiumTil = premiumTil;
     k.kilde = k.operator ? 'operator' : !premiumTil ? null : abonnementTil === premiumTil ? 'abonnement' : 'aarskort';
     k.opsagt = k.kilde === 'abonnement' ? !!adgang.opsagt : false;
-    k.harStripe = !!(adgang && adgang.stripe_customer_id);
-    k.loebendeAbonnement = !!(adgang && adgang.stripe_subscription_id && abonnementTil > Date.now());
+    // kunde_id/abonnement_id (Polar). De gamle stripe_*-navne læses også, indtil databasen er opdateret.
+    k.harBetaling = !!(adgang && (adgang.kunde_id || adgang.stripe_customer_id));
+    k.loebendeAbonnement = !!(adgang && (adgang.abonnement_id || adgang.stripe_subscription_id) && abonnementTil > Date.now());
     if (!k.voksen && k.maksHede > 2) k.maksHede = 2;
     return k;
   }
