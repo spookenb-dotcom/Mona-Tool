@@ -93,3 +93,20 @@ body.reading{background:var(--r-bg);color:var(--r-fg)}
 .ttsBar{position:fixed;z-index:15;left:50%;transform:translateX(-50%);bottom:calc(1rem + env(safe-area-inset-bottom));display:flex;align-items:center;gap:.8rem;background:#64223a;color:#fff;border-radius:999px;padding:.4rem .5rem .4rem 1rem;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:.95rem}
 .ttsBar[hidden]{display:none}
 .ttsBar .btn{background:#fff;color:#64223a;border:0;font-weight:600}
+
+/* ===== Mine bøger (dec. 2026): omslag i et gitter ===== */
+.lib .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:1rem;padding:0;list-style:none}
+.lib .book{display:flex;flex-direction:column;gap:.4rem;border:0;background:none;padding:0}
+.lib .book .cover{width:100%;aspect-ratio:2/3;height:auto;padding:0;border:0;border-radius:6px;overflow:hidden;box-shadow:0 4px 12px rgba(43,29,34,.18);background:linear-gradient(135deg,#82304e,#2b1d22);display:grid;place-items:center;font-size:2rem}
+.lib .book .cover img{width:100%;height:100%;object-fit:cover}
+.lib .book .binfo{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+.lib .book .btitle{font-size:.92rem;line-height:1.25}
+.lib .book .bauthor,.lib .book .bprog{font-size:.8rem;color:#777}
+.lib .book .row{gap:.3rem;margin:.3rem 0 0}
+.lib .book .row .btn{padding:.35rem .6rem;font-size:.85rem;border-radius:999px}
+.tomHylde{text-align:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:1.6rem 1rem;margin-bottom:1rem}
+.tomHylde p{margin:0 0 .9rem;color:#555}
+.tilfoej{margin-top:1.4rem}
+.tilfoej summary{cursor:pointer;font-weight:600;color:var(--g)}
+.tilfoej[open] summary{margin-bottom:.6rem}
+.lib .book .addA{display:none}

@@ -1,5 +1,5 @@
 // Mona – bibliotek: e-bøger og lydbøger gemt i browserens IndexedDB på enheden.
-// Bruges af både scanneren (index.html) og læseren (laeser.html).
+// Bruges af både scanneren (scanner.html) og læseren (laeser.html).
 'use strict';
 (function (root) {
   // bog: {id, title, author, added, cover (Blob|null), epub (Blob|null),
@@ -32,7 +32,7 @@
     async remove(id) { await tx('books', 'readwrite', s => s.delete(id)); await tx('pos', 'readwrite', s => s.delete(id)); },
     getPos: id => tx('pos', 'readonly', s => s.get(id)).then(p => p || {}),
     async setPos(id, patch) {
-      const p = Object.assign(await api.getPos(id), patch);
+      const p = Object.assign(await api.getPos(id), patch, { sidst: Date.now() }); // sidst: til "Fortsæt med at læse"
       await tx('pos', 'readwrite', s => s.put(p, id)); return p;
     },
     // Find bog med samme titel (bruges når scanner eller lydbog tilføjes til en eksisterende bog)

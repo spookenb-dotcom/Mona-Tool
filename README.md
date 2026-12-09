@@ -34,13 +34,13 @@ Bøger og lydfiler gemmes kun på enheden (i browseren). Lydbøger fylder meget,
 ## Start på Windows
 Hent **Mona-Setup.exe** under [Releases](https://github.com/spookenb-dotcom/Mona-Tool/releases) og dobbeltklik på den. Installationen er på dansk, kræver ikke administrator, og Python og ffmpeg følger med. Bagefter åbner *Mona* i Start-menuen scanneren i sit eget vindue med *Lav lydbog* klar. Viser Windows "Windows beskyttede din pc", så tryk *Flere oplysninger* og *Kør alligevel*. Se `windows/` for hvordan installeren bygges.
 
-Uden installer: dobbeltklik på `index.html` (åbner i Edge/Chrome). Kræver internet første gang.
+Uden installer: dobbeltklik på `index.html` (åbner biblioteket) (åbner i Edge/Chrome). Kræver internet første gang.
 
 ## Start på mobil
 Mobilen skal hente appen fra en webadresse (https). Når den er lagt online, kan den føjes til hjemmeskærmen som en app.
 
 ## Filer
-- `index.html`, `style.css` – brugerfladen
+- `konto.html` (bibliotek og konto), `laeser.html` (mine bøger og læser), `scanner.html` (scanner), `nav.js`/`nav.css` (fælles navigation), `style.css` – brugerfladen
 - `app.js` – sider, kamera (også hurtig-scan), OCR (Tesseract.js) og lagring
 - `batch.js` – sideskift-detektor, sidetal og dubletter (test: `node test/batch-test.js`)
 - `sorter.js` – sortering af sider med træk og slip

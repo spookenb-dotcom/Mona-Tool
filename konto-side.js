@@ -93,6 +93,16 @@
     }
   }
   document.addEventListener('click', e => { const k = e.target.closest('[data-laes]'); if (k) laesBog(k); });
+  // Knapper i serie-arket: "Angiv alder" og "Mona Plus" lukker arket først.
+  document.addEventListener('click', e => {
+    const v = e.target.closest('[data-voksen]'), p = e.target.closest('[data-tilplus]');
+    if (!v && !p) return;
+    const ark = $('#serieArk'); if (ark && ark.open) ark.close ? ark.close() : ark.removeAttribute('open');
+    if (v) {
+      if (!K.hent()) { location.hash = 'konto'; return; }
+      const f = $('#kFoedt'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); }
+    }
+  });
   function anbefalinger(k) {
     const serier = sprogFoerst(KAT.anbefal(KAT.SERIER, k.praeferencer, [k.gratisSerie], filter(k)).filter(s => s.point > 0)).slice(0, 3);
     const klassikere = KAT.anbefal(KAT.KLASSIKERE, k.praeferencer).filter(b => b.point > 0).slice(0, 4);
@@ -137,7 +147,7 @@
     $('#oOpret').disabled = !kladde.gratisSerie;
   }
   function startOprettelse() {
-    $('#opret').hidden = false; $('#konto').hidden = true;
+    $('#opret').hidden = false; $('#kontoVisning').hidden = true;
     const ordKnap = () => { $('#oOrdNaeste').textContent = T(kladde.praeferencer.length ? 'Næste' : 'Spring over'); };
     chips($('#oOrd'), kladde.praeferencer, ordKnap); ordKnap();
     $('#oFoedt').max = new Date().toISOString().slice(0, 10);
@@ -194,7 +204,7 @@
   let loginTilstand = 'login';
   function visLogin({ tilstand, email, navn }) {
     loginTilstand = tilstand;
-    $('#login').hidden = false; $('#opret').hidden = true; $('#konto').hidden = true;
+    $('#login').hidden = false; $('#opret').hidden = true; $('#kontoVisning').hidden = true;
     $('#lTitel').textContent = T(tilstand === 'opret' ? 'Bekræft din e-mail' : tilstand === 'gem' ? 'Gem din konto' : 'Log ind');
     $('#lTekst').textContent = T(tilstand === 'opret'
       ? 'Vi har sendt en e-mail til dig. Tryk på linket i den for at oprette kontoen.'
@@ -257,8 +267,9 @@
   function datoTekst(ms) { return new Date(ms).toLocaleDateString(datoSprog(), { day: 'numeric', month: 'long', year: 'numeric' }); }
 
   function visKonto() {
-    const k = K.hent(); if (!k) return startOprettelse();
-    $('#opret').hidden = true; $('#konto').hidden = false;
+    const k = K.hent();
+    if (!k) return aktuelFane() === 'bibliotek' ? anvend('bibliotek') : startOprettelse();
+    $('#opret').hidden = true;
     const premium = K.erPremium(k), plan = K.plan(k);
     $('#kNavn').textContent = k.navn || T('læser');
     $('#kEmail').textContent = k.email || '';
@@ -302,44 +313,103 @@
       : T(server && loggetInd ? 'Din konto, serie og dit abonnement følger dig allerede, når du logger ind. Synkronisering af selve bøgerne kommer senere.'
         : 'Prototype: der er endnu ingen server at synkronisere med. Valget huskes til den er klar.');
     $('#kSync').onchange = () => { const kk = K.hent(); kk.sync = $('#kSync').checked; K.gem(kk); };
+    $('#kPlusKort').hidden = premium;
+    anvend(aktuelFane());
   }
 
   // Genvej øverst: læs første bog i den gratis serie.
   function visGratisKnap(k) {
-    const knap = $('#kLaesGratis'), s = KAT.SERIER.find(x => x.id === k.gratisSerie), b = s && (s.boeger || [])[0];
+    const knap = $('#kLaesGratis'); if (!knap) return;
+    const s = KAT.SERIER.find(x => x.id === k.gratisSerie), b = s && (s.boeger || [])[0];
     knap.hidden = !b; if (!b) return;
     knap.textContent = T('📖 Læs {t}', { t: s.titel });
     knap.dataset.laes = s.id; knap.dataset.nr = b.nr;
   }
 
-  // ---------- Faner ----------
-  const FANER = ['serier', 'emner', 'stemme', 'premium', 'indstillinger'];
-  const GAMLE = { stemmer: 'stemme', boeger: 'serier' }; // gamle links (konto.html#stemmer) virker stadig
-  function faneFraHash() { const h = location.hash.slice(1); return FANER.includes(h) ? h : GAMLE[h] || null; }
-  function visFane(navn, { rul } = {}) {
-    if (!FANER.includes(navn)) navn = 'serier';
-    document.querySelectorAll('.faner [data-fane]').forEach(a => {
-      const valgt = a.dataset.fane === navn;
-      a.classList.toggle('valgt', valgt); a.setAttribute('aria-selected', valgt); a.tabIndex = valgt ? 0 : -1;
-    });
+  // ---------- Visninger ----------
+  // Bibliotek (forsiden, kan ses uden konto) og Konto med underpunkter. Hash-adresserne er de samme som før,
+  // så fx Polars konto.html?betaling=ok#premium og gamle links (#serier, #stemmer) stadig virker.
+  const FANER = ['bibliotek', 'konto', 'emner', 'stemme', 'premium', 'indstillinger'];
+  const GAMLE = { stemmer: 'stemme', boeger: 'bibliotek', serier: 'bibliotek', '': 'bibliotek', operator: 'konto' };
+  function faneFraHash() { const h = location.hash.slice(1); return FANER.includes(h) ? h : (h in GAMLE ? GAMLE[h] : null); }
+  function aktuelFane() { return faneFraHash() || 'bibliotek'; }
+  function anvend(navn) {
+    const k = K.hent(), bib = navn === 'bibliotek';
+    $('#bibVisning').hidden = !bib;
+    if (bib) {
+      $('#kontoVisning').hidden = true; $('#opret').hidden = true; $('#login').hidden = true;
+      visSerier(k || GAEST); visFortsaet(k);
+      return;
+    }
+    if (!k) { $('#kontoVisning').hidden = true; if ($('#opret').hidden && $('#login').hidden) startOprettelse(); return; }
+    if (!$('#login').hidden) return; // midt i et login: bliv der
+    $('#opret').hidden = true; $('#kontoVisning').hidden = false;
+    $('#kMenuSide').hidden = navn !== 'konto';
     document.querySelectorAll('.fane[data-fane]').forEach(f => { f.hidden = f.dataset.fane !== navn; });
-    if (!$('#konto').hidden && location.hash.slice(1) !== navn) history.replaceState(null, '', location.pathname + location.search + '#' + navn);
-    if (rul) { const n = $('.faner'); if (n && n.getBoundingClientRect().top < 0) n.scrollIntoView({ block: 'start' }); }
+  }
+  function visFane(navn) {
+    if (!FANER.includes(navn)) navn = GAMLE[navn] || 'bibliotek';
+    if (location.hash.slice(1) !== navn) history.replaceState(null, '', location.pathname + location.search + '#' + navn);
+    window.dispatchEvent(new HashChangeEvent('hashchange')); // nav.js markerer fanen
   }
   function startFaner() {
-    const nav = $('.faner');
-    nav.onclick = e => { const a = e.target.closest('[data-fane]'); if (!a) return; e.preventDefault(); visFane(a.dataset.fane, { rul: true }); };
-    nav.onkeydown = e => { // piletaster mellem fanerne
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const i = FANER.indexOf(faneFraHash() || 'serier'), n = FANER[(i + (e.key === 'ArrowRight' ? 1 : FANER.length - 1)) % FANER.length];
-      visFane(n); nav.querySelector(`[data-fane="${n}"]`).focus();
-    };
-    window.addEventListener('hashchange', () => { const f = faneFraHash(); if (f && !$('#konto').hidden) visFane(f, { rul: true }); });
+    window.addEventListener('hashchange', () => { anvend(aktuelFane()); scrollTo(0, 0); });
     document.querySelectorAll('#kSprog [data-sprog]').forEach(b => {
       const valgt = b.dataset.sprog === UI; b.classList.toggle('primary', valgt); b.setAttribute('aria-pressed', valgt);
       b.onclick = () => { if (!valgt && window.MonaI18n) MonaI18n.setLang(b.dataset.sprog); };
     });
   }
+
+  // Gæst (ingen konto endnu): kan se hele hylden og læse første kapitel gratis.
+  const GAEST = { gaest: true, praeferencer: [], gratisSerie: null, voksen: false, maksHede: 2 };
+
+  // "Fortsæt med at læse": den bog på enheden, man sidst havde åben. Ellers første bog i ens gratis serie.
+  async function visFortsaet(k) {
+    const boks = $('#fortsaet');
+    $('#gaest').hidden = !!k;
+    let bog = null, pos = {};
+    try {
+      const L = window.MonaLib, alle = L ? await L.all() : [];
+      const med = await Promise.all(alle.map(async b => ({ b, p: await L.getPos(b.id) })));
+      med.sort((x, y) => (y.p.sidst || 0) - (x.p.sidst || 0) || (y.b.added || 0) - (x.b.added || 0));
+      if (med.length) ({ b: bog, p: pos } = med[0]);
+    } catch (e) { /* intet bibliotek på enheden */ }
+    const gratis = k && KAT.SERIER.find(x => x.id === k.gratisSerie), gb = gratis && (gratis.boeger || [])[0];
+    if (!bog && !gb) { boks.hidden = true; return; }
+    boks.hidden = false;
+    if (bog) {
+      const pct = pos.pct != null ? Math.max(0, Math.min(100, pos.pct)) : null;
+      const lyd = bog.audio && bog.audio.length;
+      boks.innerHTML = `<div class="fOmslag"><img alt=""><span class="ph">📖</span></div>
+        <div class="fInfo"><p class="fOver">${T(pos.sidst ? 'Fortsæt med at læse' : 'Din seneste bog')}</p>
+        <strong data-noi18n>${esc(bog.title || T('Uden titel'))}</strong>
+        <span class="hint" data-noi18n>${esc(bog.author || '')}</span>
+        ${pct != null ? `<div class="fBar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span class="hint">${T('{p} % af bogen', { p: pct })}</span>` : ''}
+        <div class="row">${bog.epub ? `<a class="btn primary" href="laeser.html#bog=${encodeURIComponent(bog.id)}">${T('📖 Læs')}</a>` : ''}${lyd ? `<a class="btn" href="laeser.html#bog=${encodeURIComponent(bog.id)}&lyt=1">${T('🎧 Lyt')}</a>` : ''}</div></div>`;
+      const img = boks.querySelector('img');
+      if (bog.cover) { img.src = URL.createObjectURL(bog.cover); boks.querySelector('.ph').hidden = true; } else img.hidden = true;
+    } else {
+      boks.innerHTML = `<div class="fOmslag omslag" style="--s:${gratis.farve}"><canvas data-omslag="${gratis.id}" role="img" aria-label="${esc(gratis.titel)}"></canvas><span>${esc(gratis.titel)}</span></div>
+        <div class="fInfo"><p class="fOver">${T('Din gratis serie')}</p><strong lang="${serieSprog(gratis)}">${esc(gratis.titel)}</strong>
+        <span class="hint" data-noi18n>${esc(gratis.epoke)}</span>
+        <div class="row"><button class="btn primary" data-laes="${gratis.id}" data-nr="${gb.nr}">${T('📖 Begynd at læse')}</button></div>
+        <p class="hint laesStatus" data-status="${gratis.id}"></p></div>`;
+    }
+  }
+
+  // Arket med en series detaljer (åbnes ved tryk på et omslag).
+  let arkKort = {};
+  function aabnArk(id) {
+    const html = arkKort[id]; if (!html) return;
+    const ark = $('#serieArk');
+    $('#serieArkIndhold').innerHTML = html;
+    if (ark.showModal) { if (!ark.open) ark.showModal(); } else ark.setAttribute('open', '');
+  }
+  function lukArk() { const ark = $('#serieArk'); if (ark.close) ark.close(); else ark.removeAttribute('open'); }
+  (function () {
+    const ark = $('#serieArk'); if (!ark) return;
+    ark.addEventListener('click', e => { if (e.target === ark || e.target.closest('.arkLuk')) lukArk(); });
+  })();
 
   // Kort for en serie med hede 3+, før man har bekræftet 18+: kun titel, epoke og flammer, sløret omslag, ingen beskrivelse.
   function alderKort(s) {
@@ -363,28 +433,40 @@
     const under18 = !k.voksen && !!k.alderTjekket;
     const andre = alle.filter(s => !egne.includes(s) && !(under18 && s.hede && s.hede[0] >= KAT.VOKSEN_FRA));
     const aldersLaast = s => spoergAlder && s.hede && s.hede[0] >= KAT.VOKSEN_FRA;
-    const kort = s => aldersLaast(s) ? alderKort(s) : K.harSerie(k, s.id)
+    const detaljer = s => aldersLaast(s) ? alderKort(s) : K.harSerie(k, s.id)
       ? serieKort(s, { praef: k.praeferencer, maerke: s.id === k.gratisSerie ? T('Din gratis serie') : 'Premium', knap: bogKnapper(s, true) })
-      : serieKort(s, { praef: k.praeferencer, maerke: '🔒 Premium', knap: (s.boeger || []).length ? bogKnapper(s, false) : '' });
+      : serieKort(s, { praef: k.praeferencer, maerke: '🔒 Premium', knap: ((s.boeger || []).length ? bogKnapper(s, false) : '') +
+          (K.erPremium(k) ? '' : `<a class="btn" href="#premium" data-tilplus>${T('★ Hele serien med Mona Plus')}</a>`) });
+    arkKort = {};
+    // Hylden: store omslag. Tryk på et omslag åbner arket med beskrivelse og knapper.
+    const kort = s => {
+      arkKort[s.id] = detaljer(s);
+      const laast = aldersLaast(s), ejer = K.harSerie(k, s.id);
+      const maerke = laast ? '18+' : s.id === k.gratisSerie ? T('Gratis') : ejer ? '' : '🔒';
+      return `<button type="button" class="flise${laast ? ' alder' : ''}" data-vis="${s.id}" style="--s:${s.farve}">
+        <span class="omslag"><canvas data-omslag="${s.id}" role="img" aria-label="${esc(s.titel)}"></canvas><span>${esc(s.titel)}</span></span>
+        ${maerke ? `<span class="fMaerke${s.id === k.gratisSerie ? ' gratis' : ''}">${maerke}</span>` : ''}
+        <span class="fTitel" lang="${serieSprog(s)}">${esc(s.titel)}</span></button>`;
+    };
     const trin = [...new Set(andre.map(s => s.hede[1]))].sort((a, b) => a - b);
     if (hedeValg !== 'alle' && !trin.includes(+hedeValg)) hedeValg = 'alle';
     const grupper = trin.map(h => {
       const l = andre.filter(s => s.hede[1] === h);
       return `<section class="hedeGruppe" data-hede="${h}"${hedeValg !== 'alle' && +hedeValg !== h ? ' hidden' : ''}>
         <h4><span class="flammer">${flammer(h)}</span> ${esc(hedeNavn(h))} <span class="hint">(${l.length})</span></h4>
-        <div class="serier">${l.map(kort).join('')}</div></section>`;
+        <div class="fliser">${l.map(kort).join('')}</div></section>`;
     }).join('');
-    $('#kSerier').innerHTML = (spoergAlder ? `<div class="alderBoks"><strong>${T('Hvornår er du født?')}</strong>
+    $('#kSerier').innerHTML = (spoergAlder && !k.gaest ? `<div class="alderBoks"><strong>${T('Hvornår er du født?')}</strong>
         <p class="hint">${T('Så kan vi vise alle serierne, også dem med hede 3–5, hvis du er fyldt 18. Vi gemmer kun, om du er fyldt 18, ikke datoen.')}</p>
         <div class="row"><input type="date" id="kFoedt" max="${new Date().toISOString().slice(0, 10)}" aria-label="${esc(T('Fødselsdato'))}"><button class="btn primary" id="kFoedtOK">${T('Gem')}</button></div></div>` : '') +
-      (egne.length ? `<h3>${T('Dine serier')}</h3><div class="serier">${egne.map(kort).join('')}</div>` : '') +
-      (andre.length ? `<h3>${T('Alle {n} serier efter hede', { n: KAT.SERIER.length })}</h3><p class="hint">${T('Første kapitel er gratis. Hele serien med Premium.')}</p>
+      (egne.length ? `<section class="hedeGruppe"><h4>${T('Dine serier')}</h4><div class="fliser">${egne.map(kort).join('')}</div></section>` : '') +
+      (andre.length ? `<p class="hint hyldeHint">${T('Første kapitel er gratis. Hele serien med Premium.')}</p>
         <div class="hedeFilter" role="group" aria-label="${esc(T('Vælg hede'))}">` +
         [['alle', T('Vis alle')]].concat(trin.map(h => [String(h), flammer(h)])).map(([v, t]) =>
           `<button class="chip${String(hedeValg) === v ? ' valgt' : ''}" data-hedevalg="${v}" aria-pressed="${String(hedeValg) === v}"${v === 'alle' ? '' : ` title="${esc(hedeNavn(+v))}"`}>${t}</button>`).join('') +
         '</div>' + grupper : '') + eksempelNote();
     $('#kSerier').querySelectorAll('[data-hedevalg]').forEach(b => { b.onclick = () => { hedeValg = b.dataset.hedevalg; visSerier(K.hent()); }; });
-    $('#kSerier').querySelectorAll('[data-voksen]').forEach(b => { b.onclick = () => { const f = $('#kFoedt'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); } }; });
+    $('#kSerier').querySelectorAll('[data-vis]').forEach(b => { b.onclick = () => aabnArk(b.dataset.vis); });
     const ok = $('#kFoedtOK');
     if (ok) ok.onclick = () => {
       const v = fyldt18($('#kFoedt').value);
@@ -573,7 +655,7 @@
       } catch (e) { besked(T('Kunne ikke kontakte serveren. Viser kontoen, som den sidst var gemt på enheden.'), true); }
     }
     visKonto();
-    visFane(faneFraHash() || (new URLSearchParams(location.search).get('betaling') ? 'premium' : 'serier'));
+    visFane(location.hash.slice(1) ? aktuelFane() : (new URLSearchParams(location.search).get('betaling') ? 'premium' : 'bibliotek'));
     const status = new URLSearchParams(location.search).get('betaling');
     if (status && server) efterBetaling(status);
     if (operatorLink) visOperatorKort();

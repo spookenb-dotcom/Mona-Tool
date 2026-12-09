@@ -19,7 +19,7 @@
     'Ukendt': 'Unknown',
     'Skift til dansk': 'Switch to Danish',
 
-    // ---------- Scanner (index.html) ----------
+    // ---------- Scanner (scanner.html) ----------
     'Mona – bogscanner': 'Mona – book scanner',
     '📚 Læs og lyt': '📚 Read and listen',
     'Fotografér bogsider, få teksten genkendt og gem bogen som e-bog (EPUB).': 'Photograph book pages, get the text recognised and save the book as an e-book (EPUB).',
@@ -594,6 +594,33 @@
     'Din konto, din gratis serie og dit abonnement følger med, når du logger ind på en anden enhed med samme e-mail.': 'Your account, your free series and your subscription come with you when you log in on another device with the same e-mail.',
     'Sletter du kontoen, stopper et løbende abonnement, og dine valg og din gratis serie slettes fra serveren. Dine scannede bøger ligger kun på din enhed og bliver ikke slettet.': 'If you delete the account, any running subscription stops, and your choices and your free series are deleted from the server. Your scanned books are only on your device and are not deleted.',
     'Sletter du kontoen, forsvinder dine valg og din gratis serie, men ikke dine scannede bøger, som altid kun ligger på din enhed.': 'If you delete the account, your choices and your free series disappear, but not your scanned books, which are always only on your device.',
+    // ---------- Ny navigation (dec. 2026) ----------
+    'Bibliotek': 'Library',
+    'Mine bøger': 'My books',
+    'Konto': 'Account',
+    'MONA – historiske noveller': 'MONA – historical stories',
+    'Få en hel serie gratis': 'Get a whole series free',
+    'Opret en gratis konto, vælg din serie, og læs eller lyt med det samme. Første kapitel i alle serier er altid gratis.': 'Create a free account, pick your series and read or listen right away. The first chapter of every series is always free.',
+    'Serie': 'Series',
+    'Gå til biblioteket': 'Go to the library',
+    '★ Mona Plus': '★ Mona Plus',
+    'Alle serier, naturlige stemmer og synkronisering mellem mobil og pc.': 'All series, natural voices and sync between phone and PC.',
+    'Se Mona Plus': 'See Mona Plus',
+    'Stemme til oplæsning': 'Reading voice',
+    'Login, sprog og privatliv': 'Login, language and privacy',
+    'Scan en papirbog': 'Scan a paper book',
+    'Send feedback': 'Send feedback',
+    '‹ Konto': '‹ Account',
+    'Fortsæt med at læse': 'Continue reading',
+    'Din seneste bog': 'Your latest book',
+    '📖 Begynd at læse': '📖 Start reading',
+    '★ Hele serien med Mona Plus': '★ Whole series with Mona Plus',
+    'MONA – mine bøger': 'MONA – my books',
+    'Det du læser og lytter til, gemt på denne enhed.': 'What you read and listen to, saved on this device.',
+    'Her kommer dine bøger, når du begynder at læse.': 'Your books appear here when you start reading.',
+    '📚 Find en historie i biblioteket': '📚 Find a story in the library',
+    '＋ Tilføj din egen e-bog eller lydbog': '＋ Add your own e-book or audiobook',
+    'MONA – scan en papirbog': 'MONA – scan a paper book',
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = EN; else root.MONA_EN = EN;
 })(typeof window !== 'undefined' ? window : globalThis);
