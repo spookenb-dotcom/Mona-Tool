@@ -17,6 +17,9 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.widget.FrameLayout;
 import android.view.Window;
 import android.webkit.JsResult;
 import android.webkit.MimeTypeMap;
@@ -66,7 +69,23 @@ public class MainActivity extends Activity {
         w.setStatusBarColor(Color.parseColor("#82304e"));
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#fbf5f4"));
-        setContentView(web);
+        // Android 15+ tegner appen under status- og navigationslinjen (edge-to-edge). Rammen får linjernes højde
+        // som polstring i temafarven, så WebView'en aldrig ligger under dem.
+        final FrameLayout ramme = new FrameLayout(this);
+        ramme.setBackgroundColor(Color.parseColor("#82304e"));
+        ramme.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        if (Build.VERSION.SDK_INT >= 30) {
+            ramme.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets in) {
+                    android.graphics.Insets b = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout());
+                    v.setPadding(b.left, b.top, b.right, b.bottom);
+                    return WindowInsets.CONSUMED;
+                }
+            });
+            WindowInsetsController c = w.getInsetsController();
+            if (c != null) c.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        }
+        setContentView(ramme);
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -77,6 +96,9 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(true);
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
+        // Google Play-udgaven sender "MonaPlay/1" i user agent; siden viser så kun hede 0–3 og intet køb (se katalog.js).
+        String ua = getString(R.string.ua_suffix);
+        if (ua.length() > 0) s.setUserAgentString(s.getUserAgentString() + " " + ua);
         web.addJavascriptInterface(new Bridge(), "MonaAndroid");
         web.addJavascriptInterface(new AudiobookMaker(this, web), "MonaLydbog");
 

@@ -46,14 +46,14 @@
   }
   // Hedeskyder 0–5. Uden 18+ kan den højst stå på 2.
   function hedeVaelger(boks, tilstand, onSkift) {
-    const maks = tilstand.voksen ? 5 : KAT.VOKSEN_FRA - 1;
+    const maks = Math.min(KAT.MAKS_HEDE, tilstand.voksen ? 5 : KAT.VOKSEN_FRA - 1);
     if (tilstand.maksHede > maks) tilstand.maksHede = maks;
     boks.innerHTML = `<label>${T('Hvor meget hede må der være?')} <strong class="hTal"></strong>
-      <input type="range" min="0" max="5" step="1" value="${tilstand.maksHede}"></label>
+      <input type="range" min="0" max="${KAT.MAKS_HEDE}" step="1" value="${tilstand.maksHede}"></label>
       <p class="hint hTekst"></p>`;
     const r = boks.querySelector('input'), vis = () => {
       boks.querySelector('.hTal').textContent = T('højst {n}', { n: r.value });
-      boks.querySelector('.hTekst').textContent = hedeNavn(r.value) + (!tilstand.voksen ? '. ' + T('Hede 3–5 kræver, at du er fyldt 18.') : '');
+      boks.querySelector('.hTekst').textContent = hedeNavn(r.value) + (!tilstand.voksen ? '. ' + T(KAT.PLAY ? 'Hede 3 kræver, at du er fyldt 18.' : 'Hede 3–5 kræver, at du er fyldt 18.') : '');
     };
     r.oninput = () => { if (+r.value > maks) r.value = maks; tilstand.maksHede = +r.value; vis(); onSkift(); };
     vis();
@@ -156,7 +156,7 @@
     $('#oFoedt').onchange = () => {
       const v = fyldt18($('#oFoedt').value); $('#oFoedt').classList.remove('fejl');
       if (v == null) return;
-      kladde.voksen = v; kladde.maksHede = v ? 5 : Math.min(kladde.maksHede, 2); kladde.alderTjekket = Date.now();
+      kladde.voksen = v; kladde.maksHede = v ? KAT.MAKS_HEDE : Math.min(kladde.maksHede, 2); kladde.alderTjekket = Date.now();
       hedeVaelger($('#oHede'), kladde, () => {});
     };
     $('#oGemPraefBoks').hidden = !server;
@@ -490,7 +490,7 @@
         <div class="fliser">${l.map(kort).join('')}</div></section>`;
     }).join('');
     $('#kSerier').innerHTML = (spoergAlder && !k.gaest ? `<div class="alderBoks"><strong>${T('Hvornår er du født?')}</strong>
-        <p class="hint">${T('Så kan vi vise alle serierne, også dem med hede 3–5, hvis du er fyldt 18. Vi gemmer kun, om du er fyldt 18, ikke datoen.')}</p>
+        <p class="hint">${T('Så kan vi vise alle serierne, også dem for voksne (hede 3 og op), hvis du er fyldt 18. Vi gemmer kun, om du er fyldt 18, ikke datoen.')}</p>
         <div class="row"><input type="date" id="kFoedt" max="${new Date().toISOString().slice(0, 10)}" aria-label="${esc(T('Fødselsdato'))}"><button class="btn primary" id="kFoedtOK">${T('Gem')}</button></div></div>` : '') +
       (egne.length ? `<section class="hedeGruppe"><h4>${T('Dine serier')}</h4><div class="fliser">${egne.map(kort).join('')}</div></section>` : '') +
       (andre.length ? `<p class="hint hyldeHint">${T('Første kapitel er gratis. Hele serien med Premium.')}</p>
@@ -593,7 +593,10 @@
   function visPlaner(k) {
     const premium = K.erPremium(k), P = K.PLANER.premium, G = K.PLANER.gratis;
     let knapper = '';
-    if (server && !loggetInd) {
+    if (KAT.PLAY) {
+      // Google Play-udgaven: ingen køb, links eller henvisninger til køb uden for Play. Kun status.
+      knapper = premium && k.premiumTil ? `<p class="hint">${T('Aktiv til {d}.', { d: datoKort(k.premiumTil) })}</p>` : '';
+    } else if (server && !loggetInd) {
       knapper = `<p class="hint">${T('Log ind for at købe, så dit abonnement følger dig på alle enheder.')}</p><button class="btn primary" id="kLogIndKoeb">${T('Log ind')}</button>`;
     } else if (k.operator) {
       knapper = `<p class="hint">${T('Operator: alt er låst op, og der skal ikke betales.')}</p>` +
@@ -619,7 +622,7 @@
       <div class="plan pp${premium ? ' aktiv' : ''}"><h3>${esc(P.navn)}${premium ? ` <span class="maerke">${T('Din plan')}</span>` : ''}</h3>
         <p class="pris">${T('<strong>{p} kr.</strong> / måned <span class="hint">eller {a} kr. / år</span>', { p: P.pris, a: P.prisAar })}</p>
         <ul>${P.fordele.map(f => `<li>${esc(T(f))}</li>`).join('')}</ul>${knapper}</div>`;
-    $('#kDemoHint').textContent = T(MonaBetaling.TILSTAND === 'demo' ? 'Prototype: betalingen er en test, og der trækkes ingen penge.' : 'Betaling sker sikkert hos Polar. Mona ser aldrig dine kortoplysninger. Sælger: The Social Blanket, CVR 46900006.');
+    $('#kDemoHint').textContent = KAT.PLAY ? '' : T(MonaBetaling.TILSTAND === 'demo' ? 'Prototype: betalingen er en test, og der trækkes ingen penge.' : 'Betaling sker sikkert hos Polar. Mona ser aldrig dine kortoplysninger. Sælger: The Social Blanket, CVR 46900006.');
 
     const of = $('#kOperatorFra'); if (of) of.onclick = () => { K.slaaOperatorFra(); visKonto(); besked(T('Operator er slået fra på denne enhed.')); };
     const li = $('#kLogIndKoeb'); if (li) li.onclick = () => visLogin({ tilstand: 'gem', email: k.email, navn: k.navn });
