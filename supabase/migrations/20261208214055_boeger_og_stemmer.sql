@@ -1,5 +1,5 @@
 -- Mona: betalte bøger bag login, og forbrug af premium-stemmer (Azure).
--- Køres efter 20261207000000_konti.sql (workflowet "Server: Supabase" gør det selv).
+-- Køres efter 20261208214045_konti.sql (workflowet "Server: Supabase" gør det selv).
 
 -- ---------- Bøger ----------
 -- "boeger" er privat: hele bøger, kun for Premium eller brugerens egen gratis serie.
