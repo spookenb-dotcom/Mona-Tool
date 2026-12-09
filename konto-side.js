@@ -208,8 +208,8 @@
     $('#lTitel').textContent = T(tilstand === 'opret' ? 'Bekræft din e-mail' : tilstand === 'gem' ? 'Gem din konto' : 'Log ind');
     $('#lTekst').textContent = T(tilstand === 'opret'
       ? 'Vi har sendt en e-mail til dig. Tryk på linket i den for at oprette kontoen.'
-      : tilstand === 'gem' ? 'Få et login-link på e-mail. Så gemmes din konto, din gratis serie og dit abonnement, og du kan logge ind på andre enheder.'
-        : 'Skriv din e-mail, så sender vi et login-link. Du skal ikke huske nogen adgangskode.');
+      : tilstand === 'gem' ? 'Få en login-kode på e-mail. Så gemmes din konto, din gratis serie og dit abonnement, og du kan logge ind på andre enheder.'
+        : 'Skriv din e-mail, så sender vi en 6-cifret kode. Du skal ikke huske nogen adgangskode.');
     $('#lEmail').value = email || $('#lEmail').value || '';
     $('#lKodeBoks').hidden = true; $('#lKode').value = ''; $('#lFejl').textContent = '';
     $('#lEmail').dataset.navn = navn || '';
@@ -221,7 +221,7 @@
     $('#lSend').disabled = true; $('#lFejl').textContent = T('Sender kode …');
     try {
       await S.sendKode(email, $('#lEmail').dataset.navn || undefined);
-      $('#lKodeBoks').hidden = false; $('#lFejl').textContent = T('Vi har sendt en e-mail til {e}. Tryk på linket i den for at logge ind. Står der en kode, kan du også skrive den her. Tjek også spam.', { e: email });
+      $('#lKodeBoks').hidden = false; $('#lFejl').textContent = T('Vi har sendt en 6-cifret kode til {e}. Skriv den her for at logge ind. Kommer den ikke, så tjek spam.', { e: email });
       $('#lKode').focus();
     } catch (e) { $('#lFejl').textContent = e.message; }
     finally { $('#lSend').disabled = false; }
@@ -564,6 +564,16 @@
     }
   }
 
+  // Testkode fra et link (konto.html?kode=MONATEST#premium) huskes i fanen, også hen over login.
+  function testkode() { try { return sessionStorage.getItem('monaTestkode') || ''; } catch (e) { return ''; } }
+  function gemTestkode(k) { try { if (k) sessionStorage.setItem('monaTestkode', k); else sessionStorage.removeItem('monaTestkode'); } catch (e) {} }
+  (function () {
+    const p = new URLSearchParams(location.search);
+    const k = (p.get('kode') || '').trim();
+    if (/^[A-Za-z0-9-]{3,32}$/.test(k)) gemTestkode(k.toUpperCase());
+    if (p.get('betaling') === 'ok') gemTestkode('');
+  })();
+
   function datoKort(ms) { return new Date(ms).toLocaleDateString(datoSprog(), { day: 'numeric', month: 'short', year: 'numeric' }); }
   function visPlaner(k) {
     const premium = K.erPremium(k), P = K.PLANER.premium, G = K.PLANER.gratis;
@@ -582,7 +592,11 @@
         `<label class="check kSamtykke"><input type="checkbox" id="kSamtykke"><span>${T('Jeg accepterer <a href="handelsbetingelser.html" target="_blank">handelsbetingelserne</a> og at {p} starter med det samme, så fortrydelsesretten bortfalder.', { p: esc(P.navn) })}</span></label>` +
         (forlaeng ? '' : `<button class="btn primary" data-koeb="maaned">${T('{p} kr. om måneden', { p: P.pris })}</button><p class="hint kMetode">${T('Kort, Apple Pay eller Google Pay. Kan opsiges når som helst.')}</p>`) +
         `<button class="btn${forlaeng ? ' primary' : ''}" data-koeb="aar">${T(forlaeng ? 'Forlæng et år: {p} kr.' : '{p} kr. for et år', { p: P.prisAar })}</button><p class="hint kMetode">${T('Betales én gang og fornyes ikke.')}</p>` +
-        (k.harBetaling && server ? `<p class="hint"><a href="#" id="kKvitteringer">${T('Se kvitteringer')}</a></p>` : '');
+        (k.harBetaling && server ? `<p class="hint"><a href="#" id="kKvitteringer">${T('Se kvitteringer')}</a></p>` : '') +
+        (server ? `<details class="kTestkode"${testkode() ? ' open' : ''}><summary>${T('Har du en testkode?')}</summary>` +
+          `<label>${T('Testkode')}<input id="kKode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" value="${esc(testkode())}"></label>` +
+          `<button class="btn primary" id="kBrugKode">${T('Brug koden')}</button>` +
+          `<p class="hint">${T('Koden giver et års {p}. Dækker den hele prisen, skal der ikke bruges kort.', { p: esc(P.navn) })}</p></details>` : '');
     }
     $('#kPlaner').innerHTML = `
       <div class="plan${premium ? '' : ' aktiv'}"><h3>${T(G.navn)}${premium ? '' : ` <span class="maerke">${T('Din plan')}</span>`}</h3>
@@ -594,11 +608,17 @@
 
     const of = $('#kOperatorFra'); if (of) of.onclick = () => { K.slaaOperatorFra(); visKonto(); besked(T('Operator er slået fra på denne enhed.')); };
     const li = $('#kLogIndKoeb'); if (li) li.onclick = () => visLogin({ tilstand: 'gem', email: k.email, navn: k.navn });
-    $('#kPlaner').querySelectorAll('[data-koeb]').forEach(b => b.onclick = async () => {
+    const koebKnapper = [...$('#kPlaner').querySelectorAll('[data-koeb]')];
+    const bk = $('#kBrugKode');
+    if (bk) { bk.dataset.koeb = 'aar'; bk.dataset.medKode = '1'; koebKnapper.push(bk); }
+    koebKnapper.forEach(b => b.onclick = async () => {
       if (!$('#kSamtykke').checked) { besked(T('Sæt flueben ved handelsbetingelserne først.'), true); $('#kSamtykke').focus(); return; }
+      const kode = ($('#kKode') && $('#kKode').value.trim()) || '';
+      if (b.dataset.medKode && !kode) { besked(T('Skriv koden først.'), true); $('#kKode').focus(); return; }
+      if (kode) gemTestkode(kode);
       b.disabled = true; besked(server ? T('Åbner betalingssiden …') : '');
       try {
-        const r = await MonaBetaling.koeb(P, b.dataset.koeb, true);
+        const r = await MonaBetaling.koeb(P, b.dataset.koeb, true, kode);
         if (r.ok) { const kk = K.hent(); K.aktiverPremium(kk, r.dage); kk.kilde = b.dataset.koeb === 'aar' ? 'aarskort' : 'abonnement'; K.gem(kk); besked(''); visKonto(); }
         else if (!r.omdirigerer) besked('');
       } catch (e) { besked(e.message, true); }

@@ -32,9 +32,9 @@
     TILSTAND,
     // produkt: 'maaned' (abonnement) eller 'aar' (forudbetalt år, fornyes ikke).
     // I Polar-tilstand forlader brugeren siden; Premium tændes, når serveren får Polars besked.
-    async koeb(plan, produkt, samtykke) {
+    async koeb(plan, produkt, samtykke, kode) {
       if (TILSTAND === 'demo') return demoKasse(plan, produkt);
-      const { url } = await root.MonaServer.checkout(produkt, !!samtykke);
+      const { url } = await root.MonaServer.checkout(produkt, !!samtykke, kode || undefined);
       location.href = url;
       return { ok: false, omdirigerer: true };
     },

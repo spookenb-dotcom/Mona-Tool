@@ -106,3 +106,14 @@ export function webhookHandling(event, produktIder = {}) {
       return { type: 'ignorer', grund: 'hændelse bruges ikke' };
   }
 }
+
+// Testkode/rabatkode: kun bogstaver, tal og bindestreg. Finder rabatten med præcis den kode (uanset store/små bogstaver).
+export function rensKode(kode) {
+  const k = String(kode ?? '').trim();
+  return /^[A-Za-z0-9-]{3,32}$/.test(k) ? k : null;
+}
+export function findRabat(items, kode) {
+  const k = rensKode(kode);
+  if (!k) return null;
+  return (items || []).find(d => d && typeof d.code === 'string' && d.code.toUpperCase() === k.toUpperCase()) || null;
+}

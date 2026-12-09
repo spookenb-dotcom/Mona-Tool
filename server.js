@@ -85,7 +85,7 @@
       const { error } = await sb.from('profiler').update(felter).eq('id', u.id);
       if (error) throw new Error(dansk(error));
     },
-    async checkout(produkt, samtykke) { return kald('betaling-checkout', { produkt, samtykke }); },
+    async checkout(produkt, samtykke, kode) { return kald('betaling-checkout', kode ? { produkt, samtykke, kode } : { produkt, samtykke }); },
     async portal() { return kald('betaling-portal'); },
     async sletKonto() { const r = await kald('slet-konto'); await this.logUd().catch(() => {}); return r; },
     // Teksten til en seriebog. sti = '<serie>/bog<N>.md'. Smagsprøven (første kapitel) er offentlig;

@@ -96,3 +96,15 @@ assert.strictEqual(p.praeferencer_samtykke, new Date(nu).toISOString());
 assert(!('plan' in p) && !('premiumTil' in p), 'appen sender aldrig adgang til serveren');
 
 console.log('server: alle test ok');
+
+// Testkode: præcis match på koden, skrald afvises
+{
+  const items = [{ id: 'a', code: 'MONATEST2' }, { id: 'b', code: 'MONATEST' }, { id: 'c', code: null }];
+  assert.strictEqual(R.findRabat(items, 'monatest').id, 'b');
+  assert.strictEqual(R.findRabat(items, ' MONATEST ').id, 'b');
+  assert.strictEqual(R.findRabat(items, 'MONA'), null);
+  assert.strictEqual(R.findRabat(items, "x'; drop"), null);
+  assert.strictEqual(R.rensKode('ab'), null);
+  assert.strictEqual(R.rensKode('A-1b2'), 'A-1b2');
+  console.log('testkode: ok');
+}
