@@ -107,7 +107,7 @@ Der trækkes ingen rigtige penge. Serverfunktionerne bruger sandboxen, indtil he
 ## Trin 5. Polar-webhook (5 min)
 
 1. Polar (stadig sandbox) → **Settings → Webhooks → Add endpoint**.
-2. URL: `https://DIT-PROJECT-REF.supabase.co/functions/v1/polar-webhook` (for Mona: `https://aasxuryxuzojzieqfsld.supabase.co/functions/v1/polar-webhook`). Format: **Raw**.
+2. URL: `https://DIT-PROJECT-REF.supabase.co/functions/v1/polar-webhook` (for Mona: `https://aasxuryxuzojzieqfsld.supabase.co/functions/v1/polar-webhook`). Format: **Raw**. API-version: **2027-01** (samme som serverfunktionerne sender i `Polar-Version`-headeren).
 3. Vælg hændelserne `order.paid`, `subscription.created`, `subscription.updated`, `subscription.active`,
    `subscription.canceled`, `subscription.uncanceled`, `subscription.revoked` og `subscription.past_due`.
 4. Gem, og kopiér **Secret**. Opret GitHub-hemmeligheden `POLAR_WEBHOOK_SECRET` med den.

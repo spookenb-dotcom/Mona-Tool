@@ -108,3 +108,17 @@ console.log('server: alle test ok');
   assert.strictEqual(R.rensKode('A-1b2'), 'A-1b2');
   console.log('testkode: ok');
 }
+
+// Polar-API-version er låst (Polar kræver mindst 2026-10 fra 11. jan. 2027)
+{
+  const fs = await import('node:fs');
+  const kilde = fs.readFileSync(new URL('../supabase/functions/_shared/server.ts', import.meta.url), 'utf8');
+  const m = kilde.match(/npm:@polar-sh\/sdk@[\d.]+\/(\d{4}-\d{2})'/);
+  assert(m, 'Polar-SDK skal importeres fra en versioneret sti');
+  assert(m[1] >= '2026-10', 'Polar-API-version skal være 2026-10 eller nyere');
+  const andre = fs.readdirSync(new URL('../supabase/functions/', import.meta.url)).flatMap((d) => {
+    try { return [fs.readFileSync(new URL(`../supabase/functions/${d}/index.ts`, import.meta.url), 'utf8')]; } catch (_) { return []; }
+  });
+  assert(!andre.some((k) => /npm:@polar-sh\/sdk(@[\d.]+)?['\/]/.test(k)), 'kun _shared/server.ts importerer Polar-SDK');
+  console.log('polar-version: ok');
+}
