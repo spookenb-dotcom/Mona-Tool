@@ -1,4 +1,7 @@
 // Fælles hjælpere til Monas Edge Functions (Supabase, Deno).
+// Polar-API-version: den versionerede import sender headeren Polar-Version: 2027-01 på hvert kald.
+// Polar kræver en fast version (mindst 2026-10) fra 11. jan. 2027. Webhook-endpointet i Polar skal stå på samme version.
+// Skift kun version her og i Polar samtidig (se OPSAETNING.md, trin 5).
 import { createPolar, webhooks } from 'npm:@polar-sh/sdk@1.0.2/2027-01';
 import { createClient, type SupabaseClient, type User } from 'npm:@supabase/supabase-js@2';
 
